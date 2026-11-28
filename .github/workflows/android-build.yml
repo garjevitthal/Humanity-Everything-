@@ -123,8 +123,49 @@ jobs:
 
       - name: Fix Android Source
         run: |
-          FILE="android-src/app/src/main/java/org/oneworldhumanity/lifeguardai/MainActivity.kt"
-          sed -i 's/MODE_PRIVATE/android.content.Context.MODE_PRIVATE/g' "$FILE"
+          cat > android-src/app/src/main/java/org/oneworldhumanity/lifeguardai/MainActivity.kt <<'EOF'
+          package org.oneworldhumanity.lifeguardai
+
+          import android.content.Intent
+          import android.os.Bundle
+          import android.webkit.WebResourceRequest
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import androidx.activity.ComponentActivity
+
+          class MainActivity : ComponentActivity() {
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+
+                  val webView = WebView(this)
+                  webView.settings.javaScriptEnabled = true
+                  webView.settings.domStorageEnabled = true
+
+                  webView.webViewClient = object : WebViewClient() {
+                      override fun shouldOverrideUrlLoading(
+                          view: WebView,
+                          request: WebResourceRequest
+                      ): Boolean {
+                          val uri = request.url
+                          return when (uri.scheme) {
+                              "tel" -> {
+                                  startActivity(Intent(Intent.ACTION_DIAL, uri))
+                                  true
+                              }
+                              "sms" -> {
+                                  startActivity(Intent(Intent.ACTION_SENDTO, uri))
+                                  true
+                              }
+                              else -> false
+                          }
+                      }
+                  }
+
+                  setContentView(webView)
+                  webView.loadUrl("file:///android_asset/index.html")
+              }
+          }
+          EOF
 
       - name: Configure Java and Kotlin JVM 17
         run: |
@@ -171,4 +212,3 @@ jobs:
           name: LifeGuardAI-Unsigned-AAB-API36
           path: android-src/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
-
