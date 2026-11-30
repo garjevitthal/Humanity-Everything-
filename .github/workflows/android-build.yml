@@ -65,13 +65,24 @@ jobs:
               raise SystemExit("app/build.gradle.kts not found")
 
           t = app.read_text()
-          t, c = re.subn(r'(\bcompileSdk\s*=\s*)\d+', r'\g<1>36', t, count=1)
-          if not c:
-              t, c = re.subn(r'(\bcompileSdk\s+)\d+', r'\g<1>36', t, count=1)
 
-          t, target = re.subn(r'(\btargetSdk\s*=\s*)\d+', r'\g<1>36', t, count=1)
+          t, c = re.subn(
+              r'(\bcompileSdk\s*=\s*)\d+',
+              r'\g<1>36', t, count=1)
+
+          if not c:
+              t, c = re.subn(
+                  r'(\bcompileSdk\s+)\d+',
+                  r'\g<1>36', t, count=1)
+
+          t, target = re.subn(
+              r'(\btargetSdk\s*=\s*)\d+',
+              r'\g<1>36', t, count=1)
+
           if not target:
-              t, target = re.subn(r'(\btargetSdk\s+)\d+', r'\g<1>36', t, count=1)
+              t, target = re.subn(
+                  r'(\btargetSdk\s+)\d+',
+                  r'\g<1>36', t, count=1)
 
           if not c or not target:
               raise SystemExit("Could not update SDK levels safely")
@@ -97,6 +108,7 @@ jobs:
                   val webView = WebView(this)
                   webView.settings.javaScriptEnabled = true
                   webView.settings.domStorageEnabled = true
+
                   webView.webViewClient = object : WebViewClient() {
                       override fun shouldOverrideUrlLoading(
                           view: WebView,
@@ -116,23 +128,68 @@ jobs:
                           }
                       }
                   }
+
                   setContentView(webView)
                   webView.loadUrl("file:///android_asset/index.html")
               }
           }
           EOF
 
-      - name: Prepare Signing Key
+      - name: Prepare and Validate Signing Key
         env:
           KEYSTORE_DATA: ${{ secrets.LIFEGUARD_KEYSTORE_DATA }}
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          if [ -z "$KEYSTORE_DATA" ]; then
-            echo "LIFEGUARD_KEYSTORE_DATA secret is missing"
+          set -euo pipefail
+
+          if [ -z "${KEYSTORE_DATA:-}" ]; then
+            echo "ERROR: Keystore data secret is missing"
             exit 1
           fi
-          echo "$KEYSTORE_DATA" | base64 --decode > "$RUNNER_TEMP/lifeguard-release.jks"
-          test -s "$RUNNER_TEMP/lifeguard-release.jks"
-          echo "LIFEGUARD_KEYSTORE_FILE=$RUNNER_TEMP/lifeguard-release.jks" >> "$GITHUB_ENV"
+
+          if [ -z "${STORE_PASSWORD:-}" ] || [ -z "${KEY_ALIAS:-}" ]; then
+            echo "ERROR: Password or alias secret is missing"
+            exit 1
+          fi
+
+          B64_FILE="$RUNNER_TEMP/keystore-data.txt"
+          KEY_FILE="$RUNNER_TEMP/lifeguard-release.jks"
+
+          printf '%s' "$KEYSTORE_DATA" |
+            tr -d '[:space:]' > "$B64_FILE"
+
+          if ! grep -Eq '^[A-Za-z0-9+/]*={0,2}$' "$B64_FILE"; then
+            echo "ERROR: Invalid Base64 characters"
+            exit 1
+          fi
+
+          if ! base64 --decode "$B64_FILE" > "$KEY_FILE"; then
+            echo "ERROR: Base64 decoding failed"
+            exit 1
+          fi
+
+          if [ ! -s "$KEY_FILE" ]; then
+            echo "ERROR: Keystore file is empty"
+            exit 1
+          fi
+
+          echo "Checking JKS password..."
+
+          keytool -list \
+            -keystore "$KEY_FILE" \
+            -storepass "$STORE_PASSWORD" >/dev/null
+
+          echo "Checking key alias..."
+
+          keytool -list \
+            -keystore "$KEY_FILE" \
+            -storepass "$STORE_PASSWORD" \
+            -alias "$KEY_ALIAS" >/dev/null
+
+          echo "Signing key and alias validated."
+
+          echo "LIFEGUARD_KEYSTORE_FILE=$KEY_FILE" >> "$GITHUB_ENV"
 
       - name: Build Signed APK and AAB
         working-directory: android-src
@@ -141,10 +198,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "Signing password or alias secret is missing"
-            exit 1
-          fi
+          set -euo pipefail
 
           cat > /tmp/signing.gradle <<'EOF'
           import org.gradle.api.JavaVersion
@@ -153,11 +207,17 @@ jobs:
           allprojects {
             afterEvaluate {
               def androidExtension = extensions.findByName("android")
+
               if (androidExtension != null) {
                 androidExtension.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
                 androidExtension.compileOptions.targetCompatibility = JavaVersion.VERSION_17
 
-                def signing = androidExtension.signingConfigs.create("lifeguardRelease")
+                def signing = androidExtension.signingConfigs.findByName("lifeguardRelease")
+
+                if (signing == null) {
+                  signing = androidExtension.signingConfigs.create("lifeguardRelease")
+                }
+
                 signing.storeFile = file(System.getenv("LIFEGUARD_KEYSTORE_FILE"))
                 signing.storePassword = System.getenv("STORE_PASSWORD")
                 signing.keyAlias = System.getenv("KEY_ALIAS")
@@ -180,7 +240,8 @@ jobs:
           }
           EOF
 
-          gradle --init-script /tmp/signing.gradle --no-daemon assembleDebug assembleRelease bundleRelease
+          gradle --init-script /tmp/signing.gradle \
+            --no-daemon assembleDebug assembleRelease bundleRelease
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
