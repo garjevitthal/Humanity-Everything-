@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Java 17
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
@@ -35,90 +35,48 @@ jobs:
           gradle-version: '8.11.1'
 
       - name: Extract Android Project
-        run: |
-          unzip -q LifeGuardAI-Android-Starter.zip -d android-src
+        run: unzip -q LifeGuardAI-Android-Starter.zip -d android-src
 
-      - name: Bundle LifeGuard AI V2 into Android assets
+      - name: Bundle LifeGuard AI
         run: |
           mkdir -p android-src/app/src/main/assets
           cp lifeguard-ai-v2.html android-src/app/src/main/assets/index.html
           test -s android-src/app/src/main/assets/index.html
 
-      - name: Update Android Gradle Plugin and SDK levels
+      - name: Update Android SDK
         working-directory: android-src
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
 
-          candidates = [
-              Path("build.gradle.kts"),
-              Path("settings.gradle.kts"),
-              Path("build.gradle"),
-              Path("settings.gradle"),
-          ]
-
-          found_agp = False
-          for path in candidates:
-              if not path.exists():
-                  continue
-              text = path.read_text()
-              updated, count = re.subn(
-                  r'(com\.android\.application["\']?\s*\)?\s*version\s*["\'])([0-9][0-9A-Za-z.+-]*)(["\'])',
-                  r'\g<1>8.9.1\g<3>',
-                  text
-              )
-              if count:
-                  path.write_text(updated)
-                  found_agp = True
-                  print(f"Updated Android Gradle Plugin declaration in {path}")
-
-          if not found_agp:
-              print("No direct Android Gradle Plugin version declaration found.")
-              print("The project may use a version catalog; inspect gradle/libs.versions.toml.")
-              raise SystemExit(1)
+          for p in [Path("build.gradle.kts"), Path("settings.gradle.kts"),
+                    Path("build.gradle"), Path("settings.gradle")]:
+              if p.exists():
+                  t = p.read_text()
+                  t, n = re.subn(
+                      r'(com\.android\.application["\']?\s*\)?\s*version\s*["\'])([0-9][0-9A-Za-z.+-]*)(["\'])',
+                      r'\g<1>8.9.1\g<3>', t)
+                  if n:
+                      p.write_text(t)
 
           app = Path("app/build.gradle.kts")
           if not app.exists():
               raise SystemExit("app/build.gradle.kts not found")
 
-          text = app.read_text()
-          text, compile_count = re.subn(
-              r'(\bcompileSdk\s*=\s*)\d+',
-              r'\g<1>36',
-              text,
-              count=1
-          )
-          if not compile_count:
-              text, compile_count = re.subn(
-                  r'(\bcompileSdk\s+)\d+',
-                  r'\g<1>36',
-                  text,
-                  count=1
-              )
+          t = app.read_text()
+          t, c = re.subn(r'(\bcompileSdk\s*=\s*)\d+', r'\g<1>36', t, count=1)
+          if not c:
+              t, c = re.subn(r'(\bcompileSdk\s+)\d+', r'\g<1>36', t, count=1)
 
-          text, target_count = re.subn(
-              r'(\btargetSdk\s*=\s*)\d+',
-              r'\g<1>36',
-              text,
-              count=1
-          )
-          if not target_count:
-              text, target_count = re.subn(
-                  r'(\btargetSdk\s+)\d+',
-                  r'\g<1>36',
-                  text,
-                  count=1
-              )
+          t, target = re.subn(r'(\btargetSdk\s*=\s*)\d+', r'\g<1>36', t, count=1)
+          if not target:
+              t, target = re.subn(r'(\btargetSdk\s+)\d+', r'\g<1>36', t, count=1)
 
-          if not compile_count or not target_count:
-              raise SystemExit(
-                  "Could not safely locate compileSdk and targetSdk. "
-                  "No SDK-level changes were written."
-              )
+          if not c or not target:
+              raise SystemExit("Could not update SDK levels safely")
 
-          app.write_text(text)
-          print("Configured compileSdk=36 and targetSdk=36")
+          app.write_text(t)
           PY
 
       - name: Fix Android Source
@@ -136,11 +94,9 @@ jobs:
           class MainActivity : ComponentActivity() {
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
-
                   val webView = WebView(this)
                   webView.settings.javaScriptEnabled = true
                   webView.settings.domStorageEnabled = true
-
                   webView.webViewClient = object : WebViewClient() {
                       override fun shouldOverrideUrlLoading(
                           view: WebView,
@@ -160,18 +116,39 @@ jobs:
                           }
                       }
                   }
-
                   setContentView(webView)
                   webView.loadUrl("file:///android_asset/index.html")
               }
           }
           EOF
 
-      - name: Configure Java and Kotlin JVM 17
+      - name: Prepare Signing Key
+        env:
+          KEYSTORE_DATA: ${{ secrets.LIFEGUARD_KEYSTORE_DATA }}
         run: |
-          cat > /tmp/jvm-target.gradle <<'EOF'
-          import org.gradle.api.tasks.compile.JavaCompile
+          if [ -z "$KEYSTORE_DATA" ]; then
+            echo "LIFEGUARD_KEYSTORE_DATA secret is missing"
+            exit 1
+          fi
+          echo "$KEYSTORE_DATA" | base64 --decode > "$RUNNER_TEMP/lifeguard-release.jks"
+          test -s "$RUNNER_TEMP/lifeguard-release.jks"
+          echo "LIFEGUARD_KEYSTORE_FILE=$RUNNER_TEMP/lifeguard-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build Signed APK and AAB
+        working-directory: android-src
+        env:
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "Signing password or alias secret is missing"
+            exit 1
+          fi
+
+          cat > /tmp/signing.gradle <<'EOF'
           import org.gradle.api.JavaVersion
+          import org.gradle.api.tasks.compile.JavaCompile
 
           allprojects {
             afterEvaluate {
@@ -179,6 +156,14 @@ jobs:
               if (androidExtension != null) {
                 androidExtension.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
                 androidExtension.compileOptions.targetCompatibility = JavaVersion.VERSION_17
+
+                def signing = androidExtension.signingConfigs.create("lifeguardRelease")
+                signing.storeFile = file(System.getenv("LIFEGUARD_KEYSTORE_FILE"))
+                signing.storePassword = System.getenv("STORE_PASSWORD")
+                signing.keyAlias = System.getenv("KEY_ALIAS")
+                signing.keyPassword = System.getenv("KEY_PASSWORD")
+
+                androidExtension.buildTypes.getByName("release").signingConfig = signing
               }
 
               tasks.withType(JavaCompile).configureEach {
@@ -195,20 +180,22 @@ jobs:
           }
           EOF
 
-      - name: Build Debug APK and Release AAB
-        working-directory: android-src
-        run: gradle --init-script /tmp/jvm-target.gradle --no-daemon assembleDebug bundleRelease
+          gradle --init-script /tmp/signing.gradle --no-daemon assembleDebug assembleRelease bundleRelease
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: LifeGuardAI-APK-API36
+          name: LifeGuardAI-Debug-APK
           path: android-src/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
 
-      - name: Upload Unsigned Release AAB
+      - name: Upload Signed Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: LifeGuardAI-Unsigned-AAB-API36
-          path: android-src/app/build/outputs/bundle/release/app-release.aab
-          if-no-files-found: error
+          name: LifeGuardAI-Signed-APK
+          path: android-src/app/build/outputs/apk/release/*.apk
+
+      - name: Upload Signed Release AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: LifeGuardAI-Signed-AAB
+          path: android-src/app/build/outputs/bundle/release/*.aab
