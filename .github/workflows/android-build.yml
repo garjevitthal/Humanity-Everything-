@@ -8,23 +8,27 @@
         run: |
           set -eu
 
-          FAILED=0
-
-          for SECRET_NAME in KEYSTORE_DATA STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-            if [ -z "${!SECRET_NAME:-}" ]; then
-              echo "MISSING: $SECRET_NAME"
-              FAILED=1
-            else
-              echo "OK: $SECRET_NAME is present"
-            fi
-          done
-
-          if [ "$FAILED" -ne 0 ]; then
-            echo "Signing secrets check failed."
+          if [ -z "$KEYSTORE_DATA" ]; then
+            echo "MISSING: LIFEGUARD_KEYSTORE_DATA"
             exit 1
           fi
 
-          echo "All signing secrets are present."
+          if [ -z "$STORE_PASSWORD" ]; then
+            echo "MISSING: KEYSTORE_PASSWORD"
+            exit 1
+          fi
+
+          if [ -z "$KEY_ALIAS" ]; then
+            echo "MISSING: KEY_ALIAS"
+            exit 1
+          fi
+
+          if [ -z "$KEY_PASSWORD" ]; then
+            echo "MISSING: KEY_PASSWORD"
+            exit 1
+          fi
+
+          echo "All four signing secrets are present."
 
       - name: Prepare and Validate Signing Key
         env:
@@ -47,3 +51,5 @@
             -alias "$KEY_ALIAS" >/dev/null
 
           echo "LIFEGUARD_KEYSTORE_FILE=$KEY_FILE" >> "$GITHUB_ENV"
+
+          echo "Signing key validation successful."
