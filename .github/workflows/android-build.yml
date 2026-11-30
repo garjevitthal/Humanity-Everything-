@@ -1,5 +1,4 @@
-
-      - name: Diagnose Signing Secrets
+      - name: Prepare and Validate Signing Key
         shell: bash
         env:
           KEYSTORE_DATA: ${{ secrets.LIFEGUARD_KEYSTORE_DATA }}
@@ -9,37 +8,32 @@
         run: |
           set -euo pipefail
 
-          [ -n "$KEYSTORE_DATA" ] || { echo "MISSING: LIFEGUARD_KEYSTORE_DATA"; exit 1; }
-          [ -n "$STORE_PASSWORD" ] || { echo "MISSING: KEYSTORE_PASSWORD"; exit 1; }
-          [ -n "$KEY_ALIAS" ] || { echo "MISSING: KEY_ALIAS"; exit 1; }
-          [ -n "$KEY_PASSWORD" ] || { echo "MISSING: KEY_PASSWORD"; exit 1; }
-
-          echo "All signing secrets are present."
-
-      - name: Prepare and Validate Signing Key
-        shell: bash
-        env:
-          KEYSTORE_DATA: ${{ secrets.LIFEGUARD_KEYSTORE_DATA }}
-          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        run: |
-          set -euo pipefail
+          # 1. चेक करें कि चारों Secrets मौजूद हैं या नहीं
+          for var in KEYSTORE_DATA STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!var}" ]; then
+              echo "::error::Missing required signing secret: $var"
+              exit 1
+            fi
+          done
 
           B64_FILE="$RUNNER_TEMP/keystore-data.txt"
           KEY_FILE="$RUNNER_TEMP/lifeguard-release.jks"
 
+          # 2. Base64 से असली .jks फ़ाइल बनाएं और टेक्स्ट फ़ाइल हटा दें
           printf '%s' "$KEYSTORE_DATA" | tr -d '[:space:]' > "$B64_FILE"
           base64 --decode "$B64_FILE" > "$KEY_FILE"
+          rm -f "$B64_FILE"
 
-          test -s "$KEY_FILE"
+          # 3. चेक करें कि फ़ाइल खाली तो नहीं है
+          test -s "$KEY_FILE" || { echo "::error::Decoded keystore file is empty"; exit 1; }
 
-          echo "Keystore decoded successfully."
-          echo "Checking alias..."
-
+          # 4. Keystore, Alias और दोनों पासवर्ड को टेस्ट करें
           keytool -list \
             -keystore "$KEY_FILE" \
-            -storepass "$STORE_PASSWORD" \
+            -storepass:env STORE_PASSWORD \
+            -keypass:env KEY_PASSWORD \
             -alias "$KEY_ALIAS" >/dev/null
 
+          # 5. अगले स्टेप्स (Gradle) के लिए फ़ाइल का रास्ता सेव करें
           echo "LIFEGUARD_KEYSTORE_FILE=$KEY_FILE" >> "$GITHUB_ENV"
-          echo "Signing key validation successful."
+          echo "Signing key validated successfully."
