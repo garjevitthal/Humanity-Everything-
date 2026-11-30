@@ -1,36 +1,32 @@
 
       - name: Diagnose Signing Secrets
+        shell: bash
         env:
           KEYSTORE_DATA: ${{ secrets.LIFEGUARD_KEYSTORE_DATA }}
           STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          set -eu
-
           if [ -z "$KEYSTORE_DATA" ]; then
             echo "MISSING: LIFEGUARD_KEYSTORE_DATA"
             exit 1
           fi
-
           if [ -z "$STORE_PASSWORD" ]; then
             echo "MISSING: KEYSTORE_PASSWORD"
             exit 1
           fi
-
           if [ -z "$KEY_ALIAS" ]; then
             echo "MISSING: KEY_ALIAS"
             exit 1
           fi
-
           if [ -z "$KEY_PASSWORD" ]; then
             echo "MISSING: KEY_PASSWORD"
             exit 1
           fi
-
-          echo "All four signing secrets are present."
+          echo "All signing secrets are present."
 
       - name: Prepare and Validate Signing Key
+        shell: bash
         env:
           KEYSTORE_DATA: ${{ secrets.LIFEGUARD_KEYSTORE_DATA }}
           STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -51,5 +47,4 @@
             -alias "$KEY_ALIAS" >/dev/null
 
           echo "LIFEGUARD_KEYSTORE_FILE=$KEY_FILE" >> "$GITHUB_ENV"
-
           echo "Signing key validation successful."
