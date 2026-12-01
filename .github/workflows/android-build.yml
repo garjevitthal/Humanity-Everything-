@@ -27,8 +27,6 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
 
       - name: Install Android Packages
         run: |
@@ -235,7 +233,16 @@ jobs:
           test -n "$APK"
           test -n "$AAB"
 
-          apksigner verify "$APK"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+
+          test -n "$SDK_ROOT"
+
+          APKSIGNER=$(find "$SDK_ROOT/build-tools" \
+            -type f -name apksigner | sort -V | tail -n 1)
+
+          test -x "$APKSIGNER"
+
+          "$APKSIGNER" verify "$APK"
           jarsigner -verify "$AAB"
 
           echo "Signed APK and AAB verified"
