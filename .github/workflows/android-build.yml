@@ -14,6 +14,7 @@ jobs:
   build:
     name: Build Signed APK and AAB
     runs-on: ubuntu-latest
+    timeout-minutes: 40
 
     steps:
       - name: Checkout
@@ -26,10 +27,14 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+          accept-android-sdk-licenses: true
 
       - name: Install Android Packages
         run: |
+          set -euo pipefail
           sdkmanager --install \
             "platform-tools" \
             "platforms;android-35" \
@@ -37,12 +42,15 @@ jobs:
 
       - name: Extract Android Project
         run: |
+          set -euo pipefail
           test -f LifeGuardAI-Android-Starter.zip
           mkdir -p android-src
           unzip -q LifeGuardAI-Android-Starter.zip -d android-src
 
       - name: Find Android Project
         run: |
+          set -euo pipefail
+
           SETTINGS=$(find android-src \
             \( -name settings.gradle.kts -o -name settings.gradle \) \
             | head -1)
@@ -70,6 +78,7 @@ jobs:
           import re
 
           files = list(Path("android-src").rglob("MainActivity.kt"))
+
           if not files:
               raise SystemExit("MainActivity.kt not found")
 
@@ -154,20 +163,22 @@ jobs:
             "$RUNNER_TEMP/keystore-info.txt" | tr -d '\r')
 
           test -n "$KEY_ALIAS" || {
-            echo "::error::Alias not found"
+            echo "::error::Keystore alias not found"
             exit 1
           }
 
           echo "LIFEGUARD_KEYSTORE_FILE=$KEYSTORE" >> "$GITHUB_ENV"
           echo "LIFEGUARD_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
 
-          echo "Keystore validated successfully"
+          echo "Keystore validation successful"
 
       - name: Configure App Signing
         env:
           STORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.LIFEGUARD_KEY_PASSWORD || secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
         run: |
+          set -euo pipefail
+
           if [ "$APP_TYPE" = "kotlin" ]; then
             cat >> "$APP_GRADLE" <<'EOF'
 
@@ -220,7 +231,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          gradle -p "$PROJECT_DIR" assembleRelease bundleRelease
+          gradle -p "$PROJECT_DIR" \
+            --no-daemon \
+            assembleRelease bundleRelease
 
           APK=$(find "$PROJECT_DIR" \
             -path '*/outputs/apk/release/*.apk' \
@@ -230,22 +243,28 @@ jobs:
             -path '*/outputs/bundle/release/*.aab' \
             -type f | head -1)
 
-          test -n "$APK"
-          test -n "$AAB"
+          test -n "$APK" || {
+            echo "::error::APK not generated"
+            exit 1
+          }
+
+          test -n "$AAB" || {
+            echo "::error::AAB not generated"
+            exit 1
+          }
 
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 
-          test -n "$SDK_ROOT"
-
           APKSIGNER=$(find "$SDK_ROOT/build-tools" \
-            -type f -name apksigner | sort -V | tail -n 1)
+            -type f -name apksigner | sort -V | tail -1)
 
           test -x "$APKSIGNER"
 
-          "$APKSIGNER" verify "$APK"
+          "$APKSIGNER" verify --verbose "$APK"
           jarsigner -verify "$AAB"
 
-          echo "Signed APK and AAB verified"
+          echo "Signed APK verified"
+          echo "Signed AAB verified"
 
       - name: Upload Signed Files
         uses: actions/upload-artifact@v4
@@ -255,3 +274,4 @@ jobs:
             android-src/**/build/outputs/apk/release/*.apk
             android-src/**/build/outputs/bundle/release/*.aab
           if-no-files-found: error
+          retention-days: 14
