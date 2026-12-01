@@ -38,7 +38,7 @@ jobs:
 
       - name: Check Android ZIP
         run: |
-          ZIP_FILE="LifeGuardAI-Android-Starter (10).zip"
+          ZIP_FILE="LifeGuardAI-Android-Starter .zip"
           if [ ! -f "$ZIP_FILE" ]; then
             echo "::error::Android ZIP file not found: $ZIP_FILE"
             ls -la
@@ -48,7 +48,7 @@ jobs:
       - name: Extract Android Project
         run: |
           mkdir -p android-src
-          unzip -q "LifeGuardAI-Android-Starter (10).zip" -d android-src
+          unzip -q "LifeGuardAI-Android-Starter .zip" -d android-src
 
       - name: Verify Android Project
         run: |
