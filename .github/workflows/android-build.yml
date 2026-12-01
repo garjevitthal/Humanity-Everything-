@@ -1,3 +1,4 @@
+
 name: LifeGuard AI Android Build
 
 on:
@@ -41,7 +42,6 @@ jobs:
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "Android ZIP file not found: $ZIP_FILE"
-            echo "Files in repository:"
             ls -la
             exit 1
           fi
@@ -52,13 +52,11 @@ jobs:
         run: |
           mkdir -p android-src
           unzip -q "LifeGuardAI-Android-Starter.zip" -d android-src
-
-          echo "Extracted project files:"
           find android-src -maxdepth 3 -type f | head -100
 
       - name: Verify Android Project
         run: |
-          SETTINGS_FILE=$(find android-src -name settings.gradle.kts -o -name settings.gradle | head -1)
+          SETTINGS_FILE=$(find android-src \( -name settings.gradle.kts -o -name settings.gradle \) | head -1)
 
           if [ -z "$SETTINGS_FILE" ]; then
             echo "Android settings file not found."
@@ -67,13 +65,59 @@ jobs:
 
           PROJECT_DIR=$(dirname "$SETTINGS_FILE")
 
-          if [ ! -f "$PROJECT_DIR/app/build.gradle.kts" ] && [ ! -f "$PROJECT_DIR/app/build.gradle" ]; then
+          if [ -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
+            echo "APP_GRADLE=$PROJECT_DIR/app/build.gradle.kts" >> "$GITHUB_ENV"
+            echo "APP_GRADLE_TYPE=kotlin" >> "$GITHUB_ENV"
+          elif [ -f "$PROJECT_DIR/app/build.gradle" ]; then
+            echo "APP_GRADLE=$PROJECT_DIR/app/build.gradle" >> "$GITHUB_ENV"
+            echo "APP_GRADLE_TYPE=groovy" >> "$GITHUB_ENV"
+          else
             echo "App Gradle file not found."
             exit 1
           fi
 
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Android project verified."
+
+      - name: Set Java and Kotlin Target to 17
+        run: |
+          if [ "$APP_GRADLE_TYPE" = "kotlin" ]; then
+            cat >> "$APP_GRADLE" <<'EOF'
+
+          // LifeGuard AI: align Java and Kotlin JVM targets
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+
+          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
+          else
+            cat >> "$APP_GRADLE" <<'EOF'
+
+          // LifeGuard AI: align Java and Kotlin JVM targets
+          android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          }
+          EOF
+          fi
+
+          echo "Java and Kotlin targets configured."
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
