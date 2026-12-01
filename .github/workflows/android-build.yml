@@ -19,7 +19,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -28,11 +28,12 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK
+      - name: Install Android Packages
         run: |
-          sdkmanager "platform-tools"
-          sdkmanager "platforms;android-35"
-          sdkmanager "build-tools;35.0.0"
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Extract Android Project
         run: |
@@ -42,8 +43,12 @@ jobs:
 
       - name: Find Android Project
         run: |
-          SETTINGS=$(find android-src \( -name settings.gradle.kts -o -name settings.gradle \) | head -1)
+          SETTINGS=$(find android-src \
+            \( -name settings.gradle.kts -o -name settings.gradle \) \
+            | head -1)
+
           test -n "$SETTINGS"
+
           PROJECT_DIR=$(dirname "$SETTINGS")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
@@ -133,27 +138,23 @@ jobs:
 
           KEYSTORE="$RUNNER_TEMP/lifeguard-release.jks"
 
-          if ! printf '%s' "$KEY_DATA" | tr -d '\r\n ' | base64 --decode > "$KEYSTORE"; then
-            echo "::error::Invalid Base64 keystore data"
-            exit 1
-          fi
+          printf '%s' "$KEY_DATA" \
+            | tr -d '[:space:]' \
+            | base64 --decode > "$KEYSTORE"
 
           test -s "$KEYSTORE"
 
-          if ! keytool -list -v \
+          keytool -list -v \
             -keystore "$KEYSTORE" \
             -storepass "$STORE_PASSWORD" \
-            > "$RUNNER_TEMP/keystore-info.txt" \
-            2> "$RUNNER_TEMP/keystore-error.txt"; then
-            echo "::error::Keystore or password is incorrect"
-            cat "$RUNNER_TEMP/keystore-error.txt"
-            exit 1
-          fi
+            > "$RUNNER_TEMP/keystore-info.txt"
 
-          KEY_ALIAS=$(awk -F': ' '/^Alias name:/{print $2; exit}' "$RUNNER_TEMP/keystore-info.txt" | tr -d '\r')
+          KEY_ALIAS=$(awk -F': ' \
+            '/^Alias name:/{print $2; exit}' \
+            "$RUNNER_TEMP/keystore-info.txt" | tr -d '\r')
 
           test -n "$KEY_ALIAS" || {
-            echo "::error::Alias not found"
+            echo "::error::Keystore alias not found"
             exit 1
           }
 
@@ -164,8 +165,6 @@ jobs:
           echo "Alias detected automatically"
 
       - name: Configure App Signing
-        env:
-          STORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
         run: |
           if [ "$APP_TYPE" = "kotlin" ]; then
             cat >> "$APP_GRADLE" <<'EOF'
@@ -218,10 +217,17 @@ jobs:
           LIFEGUARD_KEY_ALIAS: ${{ env.LIFEGUARD_KEY_ALIAS }}
           STORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
         run: |
+          set -euo pipefail
+
           gradle -p "$PROJECT_DIR" assembleRelease bundleRelease
 
-          APK=$(find "$PROJECT_DIR" -path '*/outputs/apk/release/*.apk' -type f | head -1)
-          AAB=$(find "$PROJECT_DIR" -path '*/outputs/bundle/release/*.aab' -type f | head -1)
+          APK=$(find "$PROJECT_DIR" \
+            -path '*/outputs/apk/release/*.apk' \
+            -type f | head -1)
+
+          AAB=$(find "$PROJECT_DIR" \
+            -path '*/outputs/bundle/release/*.aab' \
+            -type f | head -1)
 
           test -n "$APK"
           test -n "$AAB"
