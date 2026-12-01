@@ -19,7 +19,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -127,20 +127,20 @@ jobs:
           set -euo pipefail
 
           test -n "$KEY_DATA" || {
-            echo "::error::Keystore data secret missing"
+            echo "::error::Keystore data missing"
             exit 1
           }
 
           test -n "$STORE_PASSWORD" || {
-            echo "::error::Keystore password secret missing"
+            echo "::error::Keystore password missing"
             exit 1
           }
 
           KEYSTORE="$RUNNER_TEMP/lifeguard-release.jks"
 
-          printf '%s' "$KEY_DATA" \
-            | tr -d '[:space:]' \
-            | base64 --decode > "$KEYSTORE"
+          printf '%s' "$KEY_DATA" |
+            tr -d '[:space:]' |
+            base64 --decode > "$KEYSTORE"
 
           test -s "$KEYSTORE"
 
@@ -154,7 +154,7 @@ jobs:
             "$RUNNER_TEMP/keystore-info.txt" | tr -d '\r')
 
           test -n "$KEY_ALIAS" || {
-            echo "::error::Keystore alias not found"
+            echo "::error::Alias not found"
             exit 1
           }
 
@@ -162,9 +162,11 @@ jobs:
           echo "LIFEGUARD_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
 
           echo "Keystore validated successfully"
-          echo "Alias detected automatically"
 
       - name: Configure App Signing
+        env:
+          STORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.LIFEGUARD_KEY_PASSWORD || secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
         run: |
           if [ "$APP_TYPE" = "kotlin" ]; then
             cat >> "$APP_GRADLE" <<'EOF'
@@ -175,7 +177,7 @@ jobs:
                       storeFile = file(System.getenv("LIFEGUARD_KEYSTORE_FILE"))
                       storePassword = System.getenv("STORE_PASSWORD")
                       keyAlias = System.getenv("LIFEGUARD_KEY_ALIAS")
-                      keyPassword = System.getenv("STORE_PASSWORD")
+                      keyPassword = System.getenv("KEY_PASSWORD")
                   }
               }
               buildTypes {
@@ -194,7 +196,7 @@ jobs:
                       storeFile file(System.getenv('LIFEGUARD_KEYSTORE_FILE'))
                       storePassword System.getenv('STORE_PASSWORD')
                       keyAlias System.getenv('LIFEGUARD_KEY_ALIAS')
-                      keyPassword System.getenv('STORE_PASSWORD')
+                      keyPassword System.getenv('KEY_PASSWORD')
                   }
               }
               buildTypes {
@@ -213,9 +215,8 @@ jobs:
 
       - name: Build Signed APK and AAB
         env:
-          LIFEGUARD_KEYSTORE_FILE: ${{ env.LIFEGUARD_KEYSTORE_FILE }}
-          LIFEGUARD_KEY_ALIAS: ${{ env.LIFEGUARD_KEY_ALIAS }}
           STORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.LIFEGUARD_KEY_PASSWORD || secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
 
