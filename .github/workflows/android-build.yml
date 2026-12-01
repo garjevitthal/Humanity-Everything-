@@ -46,7 +46,7 @@ jobs:
             exit 1
           fi
 
-          echo "Android ZIP found successfully."
+          echo "Android ZIP found."
 
       - name: Extract Android Project
         run: |
@@ -84,7 +84,6 @@ jobs:
           if [ "$APP_GRADLE_TYPE" = "kotlin" ]; then
             cat >> "$APP_GRADLE" <<'EOF'
 
-          // LifeGuard AI: align Java and Kotlin JVM targets
           android {
               compileOptions {
                   sourceCompatibility = JavaVersion.VERSION_17
@@ -101,7 +100,6 @@ jobs:
           else
             cat >> "$APP_GRADLE" <<'EOF'
 
-          // LifeGuard AI: align Java and Kotlin JVM targets
           android {
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -117,7 +115,27 @@ jobs:
           EOF
           fi
 
-          echo "Java and Kotlin targets configured."
+      - name: Fix MODE_PRIVATE Reference
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          files = list(Path("android-src").rglob("MainActivity.kt"))
+
+          if not files:
+              raise SystemExit("MainActivity.kt not found")
+
+          for file in files:
+              source = file.read_text()
+              updated = re.sub(
+                  r'(?<![\w.])MODE_PRIVATE\b',
+                  'android.content.Context.MODE_PRIVATE',
+                  source
+              )
+              file.write_text(updated)
+              print("Checked:", file)
+          PY
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -133,6 +151,6 @@ jobs:
         with:
           name: LifeGuardAI-Android-Release
           path: |
-            **/build/outputs/apk/release/*.apk
-            **/build/outputs/bundle/release/*.aab
+            android-src/**/build/outputs/apk/release/*.apk
+            android-src/**/build/outputs/bundle/release/*.aab
           if-no-files-found: error
