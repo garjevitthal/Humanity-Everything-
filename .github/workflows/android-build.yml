@@ -27,10 +27,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
 
-      - name: Install SDK
+      - name: Install Android SDK
         run: |
           sdkmanager "platform-tools"
           sdkmanager "platforms;android-35"
@@ -56,7 +54,7 @@ jobs:
             echo "APP_GRADLE=$PROJECT_DIR/app/build.gradle" >> "$GITHUB_ENV"
             echo "APP_TYPE=groovy" >> "$GITHUB_ENV"
           else
-            echo "App Gradle file missing"
+            echo "::error::App Gradle file missing"
             exit 1
           fi
 
@@ -65,13 +63,18 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
+
           files = list(Path("android-src").rglob("MainActivity.kt"))
           if not files:
               raise SystemExit("MainActivity.kt not found")
+
           for f in files:
               s = f.read_text()
-              s = re.sub(r'(?<![\w.])MODE_PRIVATE\b',
-                         'android.content.Context.MODE_PRIVATE', s)
+              s = re.sub(
+                  r'(?<![\w.])MODE_PRIVATE\b',
+                  'android.content.Context.MODE_PRIVATE',
+                  s
+              )
               f.write_text(s)
           PY
 
@@ -115,33 +118,54 @@ jobs:
         env:
           KEY_DATA: ${{ secrets.LIFEGUARD_KEYSTORE_DATA }}
           STORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.LIFEGUARD_KEY_ALIAS }}
         run: |
-          set -e
-          test -n "$KEY_DATA" || (echo "Keystore data secret missing"; exit 1)
-          test -n "$STORE_PASSWORD" || (echo "Keystore password secret missing"; exit 1)
+          set -euo pipefail
+
+          test -n "$KEY_DATA" || {
+            echo "::error::Keystore data secret missing"
+            exit 1
+          }
+
+          test -n "$STORE_PASSWORD" || {
+            echo "::error::Keystore password secret missing"
+            exit 1
+          }
 
           KEYSTORE="$RUNNER_TEMP/lifeguard-release.jks"
-          printf '%s' "$KEY_DATA" | tr -d '\r\n ' | base64 --decode > "$KEYSTORE"
-          test -s "$KEYSTORE"
 
-          if [ -z "$KEY_ALIAS" ]; then
-            KEY_ALIAS=$(keytool -list -v -keystore "$KEYSTORE" \
-              -storepass "$STORE_PASSWORD" 2>/dev/null |
-              awk -F': ' '/Alias name:/{print $2; exit}')
+          if ! printf '%s' "$KEY_DATA" | tr -d '\r\n ' | base64 --decode > "$KEYSTORE"; then
+            echo "::error::Invalid Base64 keystore data"
+            exit 1
           fi
 
-          test -n "$KEY_ALIAS" || (echo "Alias could not be detected"; exit 1)
+          test -s "$KEYSTORE"
 
-          keytool -list -keystore "$KEYSTORE" \
+          if ! keytool -list -v \
+            -keystore "$KEYSTORE" \
             -storepass "$STORE_PASSWORD" \
-            -alias "$KEY_ALIAS" >/dev/null
+            > "$RUNNER_TEMP/keystore-info.txt" \
+            2> "$RUNNER_TEMP/keystore-error.txt"; then
+            echo "::error::Keystore or password is incorrect"
+            cat "$RUNNER_TEMP/keystore-error.txt"
+            exit 1
+          fi
+
+          KEY_ALIAS=$(awk -F': ' '/^Alias name:/{print $2; exit}' "$RUNNER_TEMP/keystore-info.txt" | tr -d '\r')
+
+          test -n "$KEY_ALIAS" || {
+            echo "::error::Alias not found"
+            exit 1
+          }
 
           echo "LIFEGUARD_KEYSTORE_FILE=$KEYSTORE" >> "$GITHUB_ENV"
           echo "LIFEGUARD_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "Keystore and alias validated."
+
+          echo "Keystore validated successfully"
+          echo "Alias detected automatically"
 
       - name: Configure App Signing
+        env:
+          STORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
         run: |
           if [ "$APP_TYPE" = "kotlin" ]; then
             cat >> "$APP_GRADLE" <<'EOF'
@@ -150,9 +174,9 @@ jobs:
               signingConfigs {
                   create("lifeguardRelease") {
                       storeFile = file(System.getenv("LIFEGUARD_KEYSTORE_FILE"))
-                      storePassword = System.getenv("LIFEGUARD_KEYSTORE_PASSWORD")
+                      storePassword = System.getenv("STORE_PASSWORD")
                       keyAlias = System.getenv("LIFEGUARD_KEY_ALIAS")
-                      keyPassword = System.getenv("LIFEGUARD_KEYSTORE_PASSWORD")
+                      keyPassword = System.getenv("STORE_PASSWORD")
                   }
               }
               buildTypes {
@@ -169,9 +193,9 @@ jobs:
               signingConfigs {
                   lifeguardRelease {
                       storeFile file(System.getenv('LIFEGUARD_KEYSTORE_FILE'))
-                      storePassword System.getenv('LIFEGUARD_KEYSTORE_PASSWORD')
+                      storePassword System.getenv('STORE_PASSWORD')
                       keyAlias System.getenv('LIFEGUARD_KEY_ALIAS')
-                      keyPassword System.getenv('LIFEGUARD_KEYSTORE_PASSWORD')
+                      keyPassword System.getenv('STORE_PASSWORD')
                   }
               }
               buildTypes {
@@ -191,8 +215,8 @@ jobs:
       - name: Build Signed APK and AAB
         env:
           LIFEGUARD_KEYSTORE_FILE: ${{ env.LIFEGUARD_KEYSTORE_FILE }}
-          LIFEGUARD_KEYSTORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
           LIFEGUARD_KEY_ALIAS: ${{ env.LIFEGUARD_KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
         run: |
           gradle -p "$PROJECT_DIR" assembleRelease bundleRelease
 
@@ -201,8 +225,11 @@ jobs:
 
           test -n "$APK"
           test -n "$AAB"
+
           apksigner verify "$APK"
           jarsigner -verify "$AAB"
+
+          echo "Signed APK and AAB verified"
 
       - name: Upload Signed Files
         uses: actions/upload-artifact@v4
