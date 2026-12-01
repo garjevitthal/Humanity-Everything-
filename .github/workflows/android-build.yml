@@ -1,3 +1,60 @@
+
+name: LifeGuard AI Android Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Signed APK and AAB
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Build Tools
+        run: |
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Extract Android Project
+        run: |
+          test -f LifeGuardAI-Android-Starter.zip
+          mkdir -p android-src
+          unzip -q LifeGuardAI-Android-Starter.zip -d android-src
+
+      - name: Locate Gradle Project
+        run: |
+          GRADLE_FILE=$(find android-src -name gradlew -type f | head -n 1)
+          if [ -z "$GRADLE_FILE" ]; then
+            echo "::error::Gradle wrapper not found"
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$GRADLE_FILE")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          chmod +x "$GRADLE_FILE"
+
+      - name: Copy Latest Website Asset
+        run: |
+          mkdir -p "$PROJECT_DIR/app/src/main/assets"
+          cp lifeguard-ai-v2.html "$PROJECT_DIR/app/src/main/assets/index.html"
+
       - name: Prepare and Validate Signing Key
         shell: bash
         env:
@@ -8,32 +65,78 @@
         run: |
           set -euo pipefail
 
-          # 1. चेक करें कि चारों Secrets मौजूद हैं या नहीं
           for var in KEYSTORE_DATA STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [ -z "${!var}" ]; then
-              echo "::error::Missing required signing secret: $var"
+              echo "::error::Missing signing secret: $var"
               exit 1
             fi
           done
 
-          B64_FILE="$RUNNER_TEMP/keystore-data.txt"
           KEY_FILE="$RUNNER_TEMP/lifeguard-release.jks"
 
-          # 2. Base64 से असली .jks फ़ाइल बनाएं और टेक्स्ट फ़ाइल हटा दें
-          printf '%s' "$KEYSTORE_DATA" | tr -d '[:space:]' > "$B64_FILE"
-          base64 --decode "$B64_FILE" > "$KEY_FILE"
-          rm -f "$B64_FILE"
+          printf '%s' "$KEYSTORE_DATA" |
+            tr -d '[:space:]' |
+            base64 --decode > "$KEY_FILE"
 
-          # 3. चेक करें कि फ़ाइल खाली तो नहीं है
-          test -s "$KEY_FILE" || { echo "::error::Decoded keystore file is empty"; exit 1; }
+          test -s "$KEY_FILE"
 
-          # 4. Keystore, Alias और दोनों पासवर्ड को टेस्ट करें
           keytool -list \
             -keystore "$KEY_FILE" \
             -storepass:env STORE_PASSWORD \
-            -keypass:env KEY_PASSWORD \
             -alias "$KEY_ALIAS" >/dev/null
 
-          # 5. अगले स्टेप्स (Gradle) के लिए फ़ाइल का रास्ता सेव करें
           echo "LIFEGUARD_KEYSTORE_FILE=$KEY_FILE" >> "$GITHUB_ENV"
-          echo "Signing key validated successfully."
+
+          echo "Signing key validated."
+
+      - name: Build Release APK and AAB
+        run: |
+          cd "$PROJECT_DIR"
+          ./gradlew --no-daemon clean :app:assembleRelease :app:bundleRelease
+
+      - name: Sign APK and AAB
+        shell: bash
+        env:
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+
+          APK=$(find "$PROJECT_DIR/app/build/outputs/apk/release" -name '*.apk' | head -n 1)
+          AAB=$(find "$PROJECT_DIR/app/build/outputs/bundle/release" -name '*.aab' | head -n 1)
+
+          test -n "$APK"
+          test -n "$AAB"
+
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+
+          "$BT/zipalign" -p -f 4 "$APK" "$RUNNER_TEMP/aligned.apk"
+
+          "$BT/apksigner" sign \
+            --ks "$LIFEGUARD_KEYSTORE_FILE" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "$RUNNER_TEMP/LifeGuardAI-release.apk" \
+            "$RUNNER_TEMP/aligned.apk"
+
+          jarsigner \
+            -keystore "$LIFEGUARD_KEYSTORE_FILE" \
+            -storepass:env STORE_PASSWORD \
+            -keypass:env KEY_PASSWORD \
+            "$AAB" "$KEY_ALIAS"
+
+          mkdir -p release-files
+          cp "$RUNNER_TEMP/LifeGuardAI-release.apk" release-files/
+          cp "$AAB" release-files/LifeGuardAI-release.aab
+
+          "$BT/apksigner" verify --verbose release-files/LifeGuardAI-release.apk
+          jarsigner -verify release-files/LifeGuardAI-release.aab
+
+      - name: Upload APK and AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: LifeGuard-AI-Release
+          path: release-files/
+          if-no-files-found: error
