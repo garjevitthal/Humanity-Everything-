@@ -27,6 +27,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Android SDK
         run: |
@@ -36,8 +38,10 @@ jobs:
 
       - name: Check Android ZIP
         run: |
-          if [ ! -f "LifeGuardAI-Android-Starter (10).zip" ]; then
-            echo "::error::LifeGuardAI-Android-Starter (10).zip not found"
+          ZIP_FILE="LifeGuardAI-Android-Starter (10).zip"
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "::error::Android ZIP file not found: $ZIP_FILE"
+            ls -la
             exit 1
           fi
 
