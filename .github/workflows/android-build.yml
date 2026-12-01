@@ -120,17 +120,25 @@ jobs:
           set -e
           test -n "$KEY_DATA" || (echo "Keystore data secret missing"; exit 1)
           test -n "$STORE_PASSWORD" || (echo "Keystore password secret missing"; exit 1)
-          test -n "$KEY_ALIAS" || (echo "Alias secret missing"; exit 1)
 
           KEYSTORE="$RUNNER_TEMP/lifeguard-release.jks"
           printf '%s' "$KEY_DATA" | tr -d '\r\n ' | base64 --decode > "$KEYSTORE"
           test -s "$KEYSTORE"
+
+          if [ -z "$KEY_ALIAS" ]; then
+            KEY_ALIAS=$(keytool -list -v -keystore "$KEYSTORE" \
+              -storepass "$STORE_PASSWORD" 2>/dev/null |
+              awk -F': ' '/Alias name:/{print $2; exit}')
+          fi
+
+          test -n "$KEY_ALIAS" || (echo "Alias could not be detected"; exit 1)
 
           keytool -list -keystore "$KEYSTORE" \
             -storepass "$STORE_PASSWORD" \
             -alias "$KEY_ALIAS" >/dev/null
 
           echo "LIFEGUARD_KEYSTORE_FILE=$KEYSTORE" >> "$GITHUB_ENV"
+          echo "LIFEGUARD_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
           echo "Keystore and alias validated."
 
       - name: Configure App Signing
@@ -184,7 +192,7 @@ jobs:
         env:
           LIFEGUARD_KEYSTORE_FILE: ${{ env.LIFEGUARD_KEYSTORE_FILE }}
           LIFEGUARD_KEYSTORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
-          LIFEGUARD_KEY_ALIAS: ${{ secrets.LIFEGUARD_KEY_ALIAS }}
+          LIFEGUARD_KEY_ALIAS: ${{ env.LIFEGUARD_KEY_ALIAS }}
         run: |
           gradle -p "$PROJECT_DIR" assembleRelease bundleRelease
 
