@@ -1,1 +1,370 @@
 
+name: LifeGuard AI V3 Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Lifeguard-ai-v3-preview.html'
+      - '.github/workflows/android-v3-build.yml'
+      - 'LifeGuardAI-Android-Starter.zip'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build LifeGuard AI V3 APK and AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+          accept-android-sdk-licenses: true
+
+      - name: Install Android Packages
+        run: |
+          set -euo pipefail
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+      - name: Extract Android Project
+        run: |
+          set -euo pipefail
+          test -f LifeGuardAI-Android-Starter.zip
+          test -f Lifeguard-ai-v3-preview.html
+          mkdir -p android-src
+          unzip -q LifeGuardAI-Android-Starter.zip -d android-src
+
+      - name: Find Android Project
+        run: |
+          set -euo pipefail
+          SETTINGS=$(find android-src \
+            \( -name settings.gradle.kts -o -name settings.gradle \) \
+            | head -1)
+          test -n "$SETTINGS"
+          PROJECT_DIR=$(dirname "$SETTINGS")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+          if [ -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
+            echo "APP_GRADLE=$PROJECT_DIR/app/build.gradle.kts" >> "$GITHUB_ENV"
+            echo "APP_TYPE=kotlin" >> "$GITHUB_ENV"
+          elif [ -f "$PROJECT_DIR/app/build.gradle" ]; then
+            echo "APP_GRADLE=$PROJECT_DIR/app/build.gradle" >> "$GITHUB_ENV"
+            echo "APP_TYPE=groovy" >> "$GITHUB_ENV"
+          else
+            echo "::error::App Gradle file missing"
+            exit 1
+          fi
+
+      - name: Install V3 Website in Android App
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("android-src")
+          project = Path(__import__("os").environ["PROJECT_DIR"])
+          app = project / "app"
+
+          activities = list(app.rglob("MainActivity.kt"))
+          manifests = list(app.rglob("AndroidManifest.xml"))
+
+          if not activities or not manifests:
+              raise SystemExit("MainActivity.kt or AndroidManifest.xml missing")
+
+          activity = activities[0]
+          manifest = manifests[0]
+          source = activity.read_text()
+
+          match = re.search(r'(?m)^\s*package\s+([A-Za-z0-9_.]+)', source)
+          if not match:
+              raise SystemExit("Could not detect Android package name")
+          package_name = match.group(1)
+
+          assets = app / "src" / "main" / "assets"
+          assets.mkdir(parents=True, exist_ok=True)
+          (assets / "index.html").write_bytes(
+              Path("Lifeguard-ai-v3-preview.html").read_bytes()
+          )
+
+          kotlin = f'''package {package_name}
+
+          import android.app.Activity
+          import android.os.Bundle
+          import android.content.Intent
+          import android.net.Uri
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import android.webkit.WebResourceRequest
+          import android.webkit.WebChromeClient
+
+          class MainActivity : Activity() {{
+              private lateinit var webView: WebView
+
+              override fun onCreate(savedInstanceState: Bundle?) {{
+                  super.onCreate(savedInstanceState)
+
+                  webView = WebView(this)
+                  webView.settings.javaScriptEnabled = true
+                  webView.settings.domStorageEnabled = true
+                  webView.settings.allowFileAccess = true
+                  webView.webChromeClient = WebChromeClient()
+
+                  webView.webViewClient = object : WebViewClient() {{
+                      override fun shouldOverrideUrlLoading(
+                          view: WebView?,
+                          request: WebResourceRequest?
+                      ): Boolean {{
+                          val url = request?.url ?: return false
+                          val scheme = url.scheme ?: return false
+
+                          if (scheme == "file" || scheme == "about") return false
+
+                          if (scheme == "tel" || scheme == "sms" ||
+                              scheme == "https" || scheme == "http") {{
+                              return try {{
+                                  val intent = if (scheme == "tel") {{
+                                      Intent(Intent.ACTION_DIAL, url)
+                                  }} else if (scheme == "sms") {{
+                                      Intent(Intent.ACTION_SENDTO, url)
+                                  }} else {{
+                                      Intent(Intent.ACTION_VIEW, url)
+                                  }}
+                                  startActivity(intent)
+                                  true
+                              }} catch (e: Exception) {{
+                                  true
+                              }}
+                          }}
+                          return true
+                      }}
+                  }}
+
+                  setContentView(webView)
+                  webView.loadUrl("file:///android_asset/index.html")
+              }}
+
+              override fun onBackPressed() {{
+                  if (::webView.isInitialized && webView.canGoBack()) {{
+                      webView.goBack()
+                  }} else {{
+                      super.onBackPressed()
+                  }}
+              }}
+          }}
+          '''
+          activity.write_text(kotlin)
+
+          xml = manifest.read_text()
+          if "android.permission.INTERNET" not in xml:
+              xml = re.sub(
+                  r'(<manifest\\b[^>]*>)',
+                  r'\\1\\n    <uses-permission android:name="android.permission.INTERNET"/>',
+                  xml,
+                  count=1
+              )
+          manifest.write_text(xml)
+
+          gradle = Path(__import__("os").environ["APP_GRADLE"])
+          text = gradle.read_text()
+
+          if re.search(r'(?m)^\\s*versionCode\\s*[= ]', text):
+              text = re.sub(
+                  r'(?m)^(\\s*versionCode\\s*[= ]+)\\d+',
+                  r'\\g<1>3',
+                  text,
+                  count=1
+              )
+          else:
+              raise SystemExit("versionCode setting not found")
+
+          if re.search(r'(?m)^\\s*versionName\\s*[= ]', text):
+              text = re.sub(
+                  r"""(?m)^(\\s*versionName\\s*[= ]+)['"][^'"]*['"]""",
+                  r'\\g<1>"3.0.0"',
+                  text,
+                  count=1
+              )
+          else:
+              raise SystemExit("versionName setting not found")
+
+          gradle.write_text(text)
+          print("V3 HTML installed. Package:", package_name)
+          print("Version set to 3.0.0")
+          PY
+
+      - name: Fix MODE_PRIVATE
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for f in Path("android-src").rglob("*.kt"):
+              s = f.read_text()
+              s = re.sub(r'(?<![\w.])MODE_PRIVATE\b',
+                         'android.content.Context.MODE_PRIVATE', s)
+              f.write_text(s)
+          PY
+
+      - name: Configure Java 17
+        run: |
+          if [ "$APP_TYPE" = "kotlin" ]; then
+            cat >> "$APP_GRADLE" <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+
+          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
+          else
+            cat >> "$APP_GRADLE" <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          }
+          EOF
+          fi
+
+      - name: Decode and Validate Keystore
+        env:
+          KEY_DATA: ${{ secrets.LIFEGUARD_KEYSTORE_DATA }}
+          STORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEY_DATA"
+          test -n "$STORE_PASSWORD"
+
+          KEYSTORE="$RUNNER_TEMP/lifeguard-release.jks"
+          printf '%s' "$KEY_DATA" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+
+          keytool -list -v \
+            -keystore "$KEYSTORE" \
+            -storepass "$STORE_PASSWORD" \
+            > "$RUNNER_TEMP/keystore-info.txt"
+
+          KEY_ALIAS=$(awk -F': ' '/^Alias name:/{print $2; exit}' \
+            "$RUNNER_TEMP/keystore-info.txt" | tr -d '\r')
+          test -n "$KEY_ALIAS"
+
+          echo "LIFEGUARD_KEYSTORE_FILE=$KEYSTORE" >> "$GITHUB_ENV"
+          echo "LIFEGUARD_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "Keystore validation successful"
+
+      - name: Configure App Signing
+        env:
+          STORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.LIFEGUARD_KEY_PASSWORD || secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ "$APP_TYPE" = "kotlin" ]; then
+            cat >> "$APP_GRADLE" <<'EOF'
+
+          android {
+              signingConfigs {
+                  create("lifeguardRelease") {
+                      storeFile = file(System.getenv("LIFEGUARD_KEYSTORE_FILE"))
+                      storePassword = System.getenv("STORE_PASSWORD")
+                      keyAlias = System.getenv("LIFEGUARD_KEY_ALIAS")
+                      keyPassword = System.getenv("KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  getByName("release") {
+                      signingConfig = signingConfigs.getByName("lifeguardRelease")
+                  }
+              }
+          }
+          EOF
+          else
+            cat >> "$APP_GRADLE" <<'EOF'
+
+          android {
+              signingConfigs {
+                  lifeguardRelease {
+                      storeFile file(System.getenv('LIFEGUARD_KEYSTORE_FILE'))
+                      storePassword System.getenv('STORE_PASSWORD')
+                      keyAlias System.getenv('LIFEGUARD_KEY_ALIAS')
+                      keyPassword System.getenv('KEY_PASSWORD')
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.lifeguardRelease
+                  }
+              }
+          }
+          EOF
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build V3 APK and AAB
+        env:
+          STORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.LIFEGUARD_KEY_PASSWORD || secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          gradle -p "$PROJECT_DIR" --no-daemon assembleRelease bundleRelease
+
+          APK=$(find "$PROJECT_DIR" -path '*/outputs/apk/release/*.apk' -type f | head -1)
+          AAB=$(find "$PROJECT_DIR" -path '*/outputs/bundle/release/*.aab' -type f | head -1)
+
+          test -n "$APK"
+          test -n "$AAB"
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          APKSIGNER=$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -1)
+          test -x "$APKSIGNER"
+
+          "$APKSIGNER" verify --verbose "$APK"
+          jarsigner -verify "$AAB"
+
+          echo "V3 APK and AAB signatures verified"
+
+      - name: Upload V3 Release Files
+        uses: actions/upload-artifact@v4
+        with:
+          name: LifeGuardAI-V3-Release
+          path: |
+            android-src/**/build/outputs/apk/release/*.apk
+            android-src/**/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 14
