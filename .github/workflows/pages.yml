@@ -30,11 +30,12 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Prepare website
+      - name: Prepare LifeGuard AI V3 Website
         run: |
-          test -f lifeguard-ai-v2.html
+          set -e
+          test -f Lifeguard-ai-v3-preview.html
           mkdir -p _site
-          cp lifeguard-ai-v2.html _site/index.html
+          cp Lifeguard-ai-v3-preview.html _site/index.html
           touch _site/.nojekyll
 
       - name: Upload website
