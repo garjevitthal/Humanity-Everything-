@@ -1,1 +1,241 @@
-मैं तुम्हें पूरा HTML कोड एक ही कॉपी-पेस्ट ब्लॉक में दूँगा, जिसमें पुराने LifeGuard AI 3.0 के सभी फीचर, CSS और JavaScript शामिल होंगे।
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06152c">
+<title>LifeGuard AI 3.0 | One World One Humanity</title>
+<style>
+:root{--bg:#06152c;--panel:#0d2341;--cyan:#35e6ff;--blue:#168cff;--white:#f3f8ff;--muted:#a9bfd8;--line:#244568}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;color:var(--white);background:radial-gradient(circle at 50% 0,#153d68 0,#081a34 38%,#030b18 100%);min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(#45caff22 1px,transparent 1px),linear-gradient(90deg,#45caff22 1px,transparent 1px);background-size:34px 34px}
+.wrap{width:min(1100px,94%);margin:auto;position:relative}
+header{text-align:center;padding:24px 8px 12px}
+.logo{width:108px;height:108px;margin:auto auto 8px;border:1px solid #48dfff;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#1d6792,#07182e 68%);box-shadow:0 0 28px #1abfff66}
+.logo svg{width:90px;height:90px}
+h1{font-size:clamp(26px,5vw,42px);margin:8px 0;color:#fff;letter-spacing:1px}
+.tag{color:var(--cyan);font-weight:bold;letter-spacing:2px;font-size:12px}
+.sub{color:var(--muted);margin:8px 0 16px}
+.top-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+button,.btn{border:1px solid #3c9fce;background:linear-gradient(135deg,#1262a0,#12385e);color:white;border-radius:12px;padding:11px 15px;font-weight:bold;text-decoration:none;cursor:pointer;font-size:14px}
+button:hover,.btn:hover{filter:brightness(1.2)}
+section{margin:18px 0}
+.panel{background:#0b2039dd;border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 8px 28px #0005}
+.section-title{font-size:19px;margin:0 0 13px;color:var(--cyan)}
+.emergency{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.call{background:linear-gradient(135deg,#b51f39,#6e1028);border-color:#ff8291;font-size:18px}
+.call.secondary{background:linear-gradient(135deg,#a94b13,#6e2b10)}
+.contact-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+input{min-width:0;flex:1;background:#06162b;border:1px solid #3b6389;color:white;border-radius:10px;padding:12px}
+.status{color:var(--muted);font-size:13px;line-height:1.5;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
+.feature{min-height:118px;text-align:left;padding:15px;background:linear-gradient(145deg,#102e50,#09182c);border:1px solid #24547a;border-radius:15px;color:white;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.feature .emoji{font-size:27px}
+.feature strong{font-size:15px}
+.feature small{color:#a9c6df;font-size:11px}
+.feature:hover{border-color:var(--cyan);box-shadow:0 0 17px #22caff33;transform:translateY(-2px)}
+.notice{border-left:4px solid var(--cyan);padding:10px 12px;background:#0a2b46;border-radius:8px;margin:8px 0;color:#d8efff;font-size:13px}
+footer{text-align:center;color:#9bb1c8;padding:24px 8px;font-size:12px}
+.hidden{display:none}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature{min-height:112px;padding:12px}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo" aria-label="Hand holding globe with Indian flag">
+    <svg viewBox="0 0 100 100" role="img">
+      <defs><clipPath id="globe"><circle cx="50" cy="43" r="29"/></clipPath></defs>
+      <circle cx="50" cy="43" r="30" fill="#087eb4" stroke="#75eaff" stroke-width="2"/>
+      <g clip-path="url(#globe)" fill="none" stroke="#7cecff" stroke-width="1.5">
+        <ellipse cx="50" cy="43" rx="13" ry="29"/><ellipse cx="50" cy="43" rx="29" ry="12"/>
+        <path d="M21 43h58M25 29h50M25 57h50"/>
+      </g>
+      <path d="M32 66c-8 5-13 10-13 17 0 5 4 8 9 8h39c8 0 13-4 13-10 0-5-4-8-9-8H53l-7-8" fill="#d5a16d" stroke="#ffe0b8" stroke-width="2"/>
+      <path d="M65 8h25v6H65z" fill="#ff9933"/><path d="M65 14h25v6H65z" fill="#fff"/><path d="M65 20h25v6H65z" fill="#138808"/>
+      <circle cx="77.5" cy="17" r="2.2" fill="#244a9b"/>
+    </svg>
+  </div>
+  <div class="tag">ONE WORLD · ONE HUMANITY</div>
+  <h1>LifeGuard AI 3.0</h1>
+  <p class="sub">Stay Safe. Stay Connected. Help Humanity.</p>
+  <div class="top-actions">
+    <button id="langBtn" type="button" onclick="toggleLanguage()">हिन्दी / English</button>
+    <button type="button" onclick="enableAlerts()">🔔 Enable Notifications</button>
+  </div>
+</header>
+
+<section class="panel">
+  <h2 class="section-title">🚨 Emergency Support</h2>
+  <div class="emergency">
+    <a class="btn call" href="tel:112">📞 Call 112</a>
+    <a class="btn call secondary" href="tel:1930">🛡️ Cyber Fraud 1930</a>
+    <a class="btn" href="https://www.mha.gov.in/" target="_blank" rel="noopener">🇮🇳 Government Help</a>
+  </div>
+  <h3>Emergency Contact Reminder</h3>
+  <div class="contact-row">
+    <input id="trustedContact" type="tel" inputmode="tel" placeholder="Trusted contact number">
+    <button type="button" onclick="saveContact()">Save on this device</button>
+    <button type="button" onclick="prepareSMS()">Prepare SMS</button>
+  </div>
+  <p class="status" id="contactStatus">Your contact number stays in this browser on this device. SMS is prepared for you; it is not sent automatically.</p>
+</section>
+
+<section class="panel" id="notifications">
+  <h2 class="section-title">🔔 Notification Center</h2>
+  <div class="notice" id="notificationStatus">Notifications are not enabled. Enable them to receive browser notifications while this website is active.</div>
+  <div class="top-actions">
+    <button type="button" onclick="enableAlerts()">Enable Alert Notifications</button>
+    <button type="button" onclick="checkOfficialAlerts()">Check Official Updates</button>
+  </div>
+  <p class="status">Official feed connection is attempted through the LifeGuard AI server. This page checks periodically only while it remains open. It does not provide guaranteed background alerts when the browser is closed.</p>
+  <div id="alertList" class="status" aria-live="polite">No new official updates loaded yet.</div>
+</section>
+
+<section>
+<h2 class="section-title">🌍 Safety & Live Information</h2>
+<div class="grid">
+  <a class="feature" href="https://ndma.gov.in/" target="_blank" rel="noopener"><span class="emoji">🆘</span><strong>Disaster Management</strong><small>NDMA official information</small></a>
+  <a class="feature" href="https://mausam.imd.gov.in/" target="_blank" rel="noopener"><span class="emoji">🌦️</span><strong>Weather Alert</strong><small>India Meteorological Department</small></a>
+  <a class="feature" href="https://www.windy.com/-Hurricane-tracker/hurricanes?" target="_blank" rel="noopener"><span class="emoji">🌀</span><strong>Cyclone Alert</strong><small>Windy cyclone tracker</small></a>
+  <a class="feature" href="https://www.windy.com/?rain" target="_blank" rel="noopener"><span class="emoji">🌧️</span><strong>Rain Alert</strong><small>Live rain map</small></a>
+  <a class="feature" href="https://ffs.india-water.gov.in/" target="_blank" rel="noopener"><span class="emoji">🌊</span><strong>Flood Alert</strong><small>India flood forecast</small></a>
+  <a class="feature" href="https://seismo.gov.in/" target="_blank" rel="noopener"><span class="emoji">🌏</span><strong>Earthquake Alert</strong><small>National Centre for Seismology</small></a>
+  <a class="feature" href="https://fsiforestfire.gov.in/" target="_blank" rel="noopener"><span class="emoji">🔥</span><strong>Forest Fire Alert</strong><small>Forest Survey of India</small></a>
+  <a class="feature" href="https://airquality.cpcb.gov.in/" target="_blank" rel="noopener"><span class="emoji">🌫️</span><strong>Air Quality</strong><small>CPCB air quality updates</small></a>
+  <a class="feature" href="https://www.bbc.com/news/world" target="_blank" rel="noopener"><span class="emoji">📰</span><strong>International News</strong><small>BBC World News</small></a>
+  <a class="feature" href="https://cybercrime.gov.in/" target="_blank" rel="noopener"><span class="emoji">🔐</span><strong>Cyber Safety</strong><small>National Cyber Crime Portal</small></a>
+  <a class="feature" href="https://esanjeevani.mohfw.gov.in/" target="_blank" rel="noopener"><span class="emoji">🏥</span><strong>Health Support</strong><small>eSanjeevani government service</small></a>
+  <a class="feature" href="https://www.indianredcross.org/ircs/program/FirstAid/" target="_blank" rel="noopener"><span class="emoji">➕</span><strong>First Aid Guide</strong><small>Indian Red Cross</small></a>
+  <a class="feature" href="https://www.mha.gov.in/" target="_blank" rel="noopener"><span class="emoji">🇮🇳</span><strong>Home Ministry</strong><small>Ministry of Home Affairs</small></a>
+  <a class="feature" href="https://ndma.gov.in/" target="_blank" rel="noopener"><span class="emoji">📢</span><strong>National Alerts</strong><small>Official disaster updates</small></a>
+  <a class="feature" href="https://www.who.int/" target="_blank" rel="noopener"><span class="emoji">🧬</span><strong>World Health</strong><small>WHO information</small></a>
+  <a class="feature" href="https://www.un.org/" target="_blank" rel="noopener"><span class="emoji">🌐</span><strong>United Nations</strong><small>Global information</small></a>
+  <a class="feature" href="https://www.unep.org/" target="_blank" rel="noopener"><span class="emoji">🌳</span><strong>Environment</strong><small>UN Environment Programme</small></a>
+  <a class="feature" href="https://www.nationaldisastermanagement.gov.in/" target="_blank" rel="noopener"><span class="emoji">🧭</span><strong>Disaster Resources</strong><small>Safety information</small></a>
+  <a class="feature" href="https://www.india.gov.in/" target="_blank" rel="noopener"><span class="emoji">🏛️</span><strong>India Portal</strong><small>National government services</small></a>
+  <a class="feature" href="https://www.redcross.org/" target="_blank" rel="noopener"><span class="emoji">🤝</span><strong>Humanity Support</strong><small>Red Cross information</small></a>
+</div>
+</section>
+
+<section class="panel">
+<h2 class="section-title">✅ Personal Safety Checklist</h2>
+<label><input type="checkbox" class="check"> Keep emergency contacts ready</label><br><br>
+<label><input type="checkbox" class="check"> Keep phone charged</label><br><br>
+<label><input type="checkbox" class="check"> Know your local emergency services</label><br><br>
+<label><input type="checkbox" class="check"> Follow official weather and disaster advisories</label>
+<p class="status">Checklist selections are saved only in this browser.</p>
+</section>
+
+<section class="panel">
+<h2 class="section-title">ℹ️ About LifeGuard AI</h2>
+<p>LifeGuard AI is a safety-information prototype created with the vision of ONE WORLD · ONE HUMANITY. It provides quick access to emergency numbers and trusted public information resources.</p>
+<p class="status">This prototype does not track location, automatically contact emergency services, detect unconsciousness, monitor health, or send SMS automatically. External links open third-party services. Always follow official instructions and contact emergency services directly when needed.</p>
+</section>
+<footer>ONE WORLD · ONE HUMANITY<br>LifeGuard AI 3.0 — Safety Information Prototype</footer>
+</div>
+
+<script>
+"use strict";
+const API_URL="https://humanity-everything.onrender.com/api/alerts";
+const contactInput=document.getElementById("trustedContact");
+const contactStatus=document.getElementById("contactStatus");
+const notificationStatus=document.getElementById("notificationStatus");
+const alertList=document.getElementById("alertList");
+let seenAlertIds=new Set();
+let alertTimer=null;
+
+try {
+  contactInput.value=localStorage.getItem("lifeguard_trusted_contact")||"";
+  document.querySelectorAll(".check").forEach((box,i)=>{
+    box.checked=localStorage.getItem("lifeguard_check_"+i)==="true";
+    box.addEventListener("change",()=>localStorage.setItem("lifeguard_check_"+i,String(box.checked)));
+  });
+} catch(e) {}
+
+function saveContact(){
+  const number=contactInput.value.trim();
+  if(!/^[+0-9()\-\s]{7,20}$/.test(number)){
+    contactStatus.textContent="Please enter a valid contact number.";
+    return;
+  }
+  try{
+    localStorage.setItem("lifeguard_trusted_contact",number);
+    contactStatus.textContent="Trusted contact saved on this device.";
+  }catch(e){
+    contactStatus.textContent="This browser could not save the contact.";
+  }
+}
+function prepareSMS(){
+  const number=contactInput.value.trim();
+  if(!number){contactStatus.textContent="Enter and save a trusted contact number first.";return;}
+  const message="I may need help. Please contact me and check that I am safe. This message was prepared by LifeGuard AI.";
+  window.location.href="sms:"+encodeURIComponent(number)+"?body="+encodeURIComponent(message);
+}
+async function enableAlerts(){
+  if(!("Notification" in window)||!("serviceWorker" in navigator)){
+    notificationStatus.textContent="This browser does not support web notifications.";
+    return;
+  }
+  try{
+    const permission=await Notification.requestPermission();
+    if(permission!=="granted"){
+      notificationStatus.textContent="Notification permission was not granted.";
+      return;
+    }
+    await navigator.serviceWorker.register("./sw.js");
+    notificationStatus.textContent="Browser notifications enabled. Checking official updates while this page is open.";
+    await checkOfficialAlerts();
+    if(alertTimer) clearInterval(alertTimer);
+    alertTimer=setInterval(checkOfficialAlerts,5*60*1000);
+  }catch(error){
+    notificationStatus.textContent="Could not enable notifications. Please check browser permissions.";
+  }
+}
+async function checkOfficialAlerts(){
+  notificationStatus.textContent="Checking official alert feed…";
+  try{
+    const response=await fetch(API_URL,{cache:"no-store"});
+    if(!response.ok) throw new Error("Feed unavailable");
+    const data=await response.json();
+    const alerts=Array.isArray(data.alerts)?data.alerts:[];
+    if(!alerts.length){
+      alertList.textContent="No alerts were returned by the server. Check the official government websites for current advisories.";
+      notificationStatus.textContent=data.message||"Alert feed checked.";
+      return;
+    }
+    const fresh=[];
+    alerts.forEach((item,index)=>{
+      const id=String(item.id||item.link||item.title||index);
+      if(!seenAlertIds.has(id)){seenAlertIds.add(id);fresh.push(item);}
+    });
+    alertList.replaceChildren();
+    alerts.slice(0,10).forEach(item=>{
+      const p=document.createElement("div");
+      p.className="notice";
+      p.textContent=[item.title,item.area,item.source].filter(Boolean).join(" — ");
+      alertList.appendChild(p);
+    });
+    if(Notification.permission==="granted" && navigator.serviceWorker.controller){
+      const registration=await navigator.serviceWorker.ready;
+      for(const item of fresh){
+        await registration.showNotification("LifeGuard AI — Official Alert",{
+          body:[item.title,item.area,item.source].filter(Boolean).join(" | ").slice(0,240),
+          tag:String(item.id||item.title||Date.now()),
+          data:{url:item.link||"./#notifications"}
+        });
+      }
+    }
+    notificationStatus.textContent="Official feed check completed. Updates shown: "+alerts.length;
+  }catch(error){
+    notificationStatus.textContent="Official alert feed is temporarily unavailable. Please use the official links above.";
+    alertList.textContent="Could not connect to the alert server.";
+  }
+}
+function toggleLanguage(){
+  alert("Language switch is a preview control. The current website content is in English.");
+}
+</script>
+</body>
+</html>
