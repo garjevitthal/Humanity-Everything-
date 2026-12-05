@@ -28,14 +28,18 @@ html {
 body {
   margin:0;
   font-family:Arial,sans-serif;
-  background:#f4f8fd;
+  background:
+    radial-gradient(circle at 10% 10%, #d5eaff 0%, transparent 32%),
+    radial-gradient(circle at 90% 85%, #c9e2ff 0%, transparent 35%),
+    linear-gradient(135deg,#eaf4ff,#dceaff,#f4f8fd);
   color:var(--text);
 }
 
 header {
-  background:linear-gradient(120deg,#062d68,#0758bd,#1687d9);
+  background:linear-gradient(110deg,#052c78,#073b9b,#0865df);
   color:white;
   padding:22px 18px;
+  box-shadow:0 5px 18px rgba(0,35,100,.20);
 }
 
 .brand {
@@ -93,6 +97,7 @@ main {
   grid-template-columns:2fr 1fr;
   align-items:center;
   gap:12px;
+  box-shadow:0 5px 16px rgba(0,45,120,.10);
 }
 
 .emergency h2 {
@@ -128,11 +133,11 @@ h2.section {
 }
 
 .card {
-  background:white;
+  background:#fff;
   padding:13px;
-  border:1px solid #dce8f6;
+  border:1px solid #b9d5f5;
   border-radius:16px;
-  box-shadow:0 5px 18px #073b8310;
+  box-shadow:0 5px 16px rgba(0,45,120,.13);
   min-width:0;
 }
 
@@ -158,15 +163,16 @@ h2.section {
 
 button,.btn {
   border:0;
-  background:var(--blue);
+  background:linear-gradient(135deg,#0865df,#073b9b);
   color:white;
   padding:10px 12px;
   border-radius:9px;
   cursor:pointer;
-  font-weight:bold;
+  font-weight:800;
   text-decoration:none;
   display:inline-block;
   font-size:13px;
+  text-align:center;
 }
 
 .green {
@@ -174,11 +180,12 @@ button,.btn {
 }
 
 .panel {
-  background:white;
-  border:1px solid #dce8f6;
+  background:#fff;
+  border:1px solid #b9d5f5;
   border-radius:16px;
   padding:18px;
   margin-top:18px;
+  box-shadow:0 5px 16px rgba(0,45,120,.12);
 }
 
 input {
@@ -290,8 +297,8 @@ footer strong {
   }
 
   .card {
-    height:clamp(57px,8.5vh,70px);
-    padding:3px 2px;
+    height:clamp(76px,10vh,86px);
+    padding:5px 3px;
     border-radius:11px;
     text-align:center;
     display:flex;
@@ -320,11 +327,23 @@ footer strong {
 
   .card button,
   .card .btn {
-    font-size:8px;
-    padding:4px 5px;
-    margin-top:2px;
-    border-radius:6px;
-    white-space:nowrap;
+    background:linear-gradient(135deg,#0865df,#073b9b);
+    color:#fff;
+    font-size:10px;
+    font-weight:800;
+    padding:6px 8px;
+    min-height:27px;
+    border:1px solid #0649bb;
+    border-radius:7px;
+    margin-top:3px;
+    white-space:normal;
+    line-height:1.2;
+    box-shadow:0 3px 8px rgba(0,45,120,.20);
+  }
+
+  .card button:active,
+  .card .btn:active {
+    transform:scale(.97);
   }
 
   .panel {
@@ -358,7 +377,7 @@ footer strong {
 
 @media(max-width:380px) {
   .card {
-    height:56px;
+    height:74px;
   }
 
   .icon {
@@ -371,8 +390,8 @@ footer strong {
 
   .card button,
   .card .btn {
-    font-size:7px;
-    padding:3px 4px;
+    font-size:9px;
+    padding:5px 6px;
   }
 
   .call {
@@ -395,7 +414,7 @@ footer strong {
   }
 
   .card {
-    height:53px;
+    height:74px;
   }
 
   .icon {
