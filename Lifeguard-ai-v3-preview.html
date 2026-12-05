@@ -1,15 +1,14 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#073b83">
+<meta name="theme-color" content="#061329">
 <title>LifeGuard AI 3.0</title>
 
 <style>
 :root {
-  --blue:#0758bd;
+  --blue:#0865df;
   --dark:#073b83;
   --light:#eaf4ff;
   --red:#e32636;
@@ -17,35 +16,39 @@
   --text:#102b4e;
 }
 
-* {
-  box-sizing:border-box;
-}
+* { box-sizing:border-box; }
 
-html {
-  scroll-behavior:smooth;
-}
+html { scroll-behavior:smooth; }
 
 body {
   margin:0;
   font-family:Arial,sans-serif;
-  background:
-    radial-gradient(circle at 10% 10%, #d5eaff 0%, transparent 32%),
-    radial-gradient(circle at 90% 85%, #c9e2ff 0%, transparent 35%),
-    linear-gradient(135deg,#eaf4ff,#dceaff,#f4f8fd);
   color:var(--text);
+  background:
+    radial-gradient(ellipse at 12% 12%,rgba(0,210,255,.20),transparent 34%),
+    radial-gradient(ellipse at 88% 78%,rgba(35,105,255,.24),transparent 38%),
+    linear-gradient(rgba(65,160,230,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(65,160,230,.055) 1px,transparent 1px),
+    linear-gradient(135deg,#061329,#0a2144 48%,#07172f);
+  background-size:auto,auto,34px 34px,34px 34px,auto;
+  background-attachment:fixed;
 }
 
 header {
-  background:linear-gradient(110deg,#052c78,#073b9b,#0865df);
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(110deg,#05245e,#073b83,#0865df);
   color:white;
   padding:22px 18px;
-  box-shadow:0 5px 18px rgba(0,35,100,.20);
+  box-shadow:0 5px 25px rgba(0,35,100,.35);
 }
 
 .brand {
   display:flex;
   align-items:center;
   gap:12px;
+  position:relative;
+  z-index:2;
 }
 
 .logo {
@@ -57,10 +60,7 @@ header {
   font-weight:bold;
 }
 
-header h1 {
-  margin:0;
-  font-size:27px;
-}
+header h1 { margin:0; font-size:27px; }
 
 .tagline {
   font-size:12px;
@@ -70,16 +70,71 @@ header h1 {
 
 .hero {
   margin-top:18px;
+  position:relative;
+  z-index:2;
 }
 
-.hero h2 {
-  font-size:30px;
-  margin:0 0 7px;
+.hero h2 { font-size:30px; margin:0 0 7px; }
+.hero p { margin:0; font-size:14px; }
+
+.language {
+  display:flex;
+  gap:6px;
+  margin-top:12px;
+  position:relative;
+  z-index:3;
 }
 
-.hero p {
-  margin:0;
-  font-size:14px;
+.language button {
+  padding:7px 12px;
+  border:1px solid #9bcaff;
+  background:rgba(255,255,255,.14);
+  color:white;
+  border-radius:8px;
+}
+
+.language button.active {
+  background:white;
+  color:#073b83;
+}
+
+/* CSS DIGITAL GLOBE */
+.globe {
+  position:absolute;
+  width:190px;
+  height:190px;
+  right:5%;
+  top:15px;
+  border-radius:50%;
+  opacity:.55;
+  background:
+    radial-gradient(circle at 30% 28%,#b8f5ff 0%,#168bdc 18%,#06418f 52%,#02142e 75%);
+  box-shadow:
+    0 0 25px #16bfff,
+    0 0 60px rgba(0,170,255,.55),
+    inset -18px -12px 35px #020c25;
+}
+
+.globe:before,
+.globe:after {
+  content:"";
+  position:absolute;
+  inset:8px 32px;
+  border:1px solid rgba(145,230,255,.65);
+  border-radius:50%;
+}
+
+.globe:after {
+  inset:0 55px;
+  border-width:2px;
+}
+
+.globe-line {
+  position:absolute;
+  inset:25px 0;
+  border-top:1px solid rgba(145,230,255,.5);
+  border-bottom:1px solid rgba(145,230,255,.5);
+  border-radius:50%;
 }
 
 main {
@@ -97,18 +152,11 @@ main {
   grid-template-columns:2fr 1fr;
   align-items:center;
   gap:12px;
-  box-shadow:0 5px 16px rgba(0,45,120,.10);
+  box-shadow:0 5px 16px rgba(0,45,120,.18);
 }
 
-.emergency h2 {
-  margin:0 0 5px;
-  font-size:20px;
-}
-
-.emergency p {
-  margin:0;
-  font-size:14px;
-}
+.emergency h2 { margin:0 0 5px; font-size:20px; }
+.emergency p { margin:0; font-size:14px; }
 
 .call {
   background:var(--red);
@@ -124,6 +172,7 @@ main {
 h2.section {
   margin:18px 0 10px;
   font-size:21px;
+  color:#eaf4ff;
 }
 
 .grid {
@@ -137,7 +186,7 @@ h2.section {
   padding:13px;
   border:1px solid #b9d5f5;
   border-radius:16px;
-  box-shadow:0 5px 16px rgba(0,45,120,.13);
+  box-shadow:0 5px 16px rgba(0,45,120,.18);
   min-width:0;
 }
 
@@ -150,10 +199,7 @@ h2.section {
   margin-bottom:7px;
 }
 
-.card h3 {
-  margin:5px 0;
-  font-size:16px;
-}
+.card h3 { margin:5px 0; font-size:16px; }
 
 .card p {
   color:#63758d;
@@ -175,9 +221,7 @@ button,.btn {
   text-align:center;
 }
 
-.green {
-  background:var(--green);
-}
+.green { background:var(--green); }
 
 .panel {
   background:#fff;
@@ -185,7 +229,7 @@ button,.btn {
   border-radius:16px;
   padding:18px;
   margin-top:18px;
-  box-shadow:0 5px 16px rgba(0,45,120,.12);
+  box-shadow:0 5px 16px rgba(0,45,120,.16);
 }
 
 input {
@@ -208,94 +252,38 @@ input {
   border-radius:9px;
 }
 
-.checklist input {
-  width:auto;
-}
+.checklist input { width:auto; }
 
 footer {
   text-align:center;
   padding:22px;
-  color:#63758d;
+  color:#d9eaff;
 }
 
 footer strong {
   display:block;
-  color:var(--dark);
+  color:white;
   letter-spacing:2px;
 }
 
-/* MOBILE V3 LAYOUT */
+/* MOBILE */
 @media(max-width:760px) {
-  header {
-    padding:8px 12px 9px;
-  }
-
-  .brand {
-    gap:9px;
-  }
-
-  .logo {
-    padding:7px;
-    font-size:21px;
-    border-radius:11px;
-  }
-
-  header h1 {
-    font-size:21px;
-  }
-
-  .tagline {
-    font-size:9px;
-    letter-spacing:1.3px;
-  }
-
-  .hero {
-    margin-top:8px;
-  }
-
-  .hero h2 {
-    font-size:19px;
-    margin-bottom:3px;
-  }
-
-  .hero p {
-    font-size:10px;
-  }
-
-  main {
-    padding:8px;
-  }
-
-  .emergency {
-    padding:7px;
-    gap:6px;
-    border-radius:12px;
-  }
-
-  .emergency h2 {
-    font-size:13px;
-  }
-
-  .emergency p {
-    font-size:9px;
-  }
-
-  .call {
-    padding:9px 5px;
-    font-size:21px;
-    border-radius:10px;
-  }
-
-  h2.section {
-    margin:9px 0 7px;
-    font-size:14px;
-  }
-
-  .grid {
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:6px;
-  }
-
+  header { padding:8px 12px 9px; }
+  .brand { gap:9px; }
+  .logo { padding:7px; font-size:21px; border-radius:11px; }
+  header h1 { font-size:21px; }
+  .tagline { font-size:9px; letter-spacing:1.3px; }
+  .hero { margin-top:8px; }
+  .hero h2 { font-size:19px; margin-bottom:3px; }
+  .hero p { font-size:10px; }
+  .globe { width:110px; height:110px; right:5px; top:10px; opacity:.42; }
+  main { padding:8px; }
+  .emergency { padding:7px; gap:6px; border-radius:12px; }
+  .emergency h2 { font-size:13px; }
+  .emergency p { font-size:9px; }
+  .call { padding:9px 5px; font-size:21px; border-radius:10px; }
+  h2.section { margin:9px 0 7px; font-size:14px; }
+  .grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
   .card {
     height:clamp(76px,10vh,86px);
     padding:5px 3px;
@@ -307,123 +295,32 @@ footer strong {
     justify-content:center;
     overflow:hidden;
   }
-
-  .icon {
-    font-size:20px;
-    padding:1px;
-    margin:0 0 2px;
-    background:transparent;
-  }
-
-  .card h3 {
-    font-size:clamp(8px,2.5vw,11px);
-    line-height:1.1;
-    margin:2px 0;
-  }
-
-  .card p {
-    display:none;
-  }
-
-  .card button,
-  .card .btn {
-    background:linear-gradient(135deg,#0865df,#073b9b);
-    color:#fff;
+  .icon { font-size:20px; padding:1px; margin:0 0 2px; background:transparent; }
+  .card h3 { font-size:clamp(8px,2.5vw,11px); line-height:1.1; margin:2px 0; }
+  .card p { display:none; }
+  .card button,.card .btn {
     font-size:10px;
-    font-weight:800;
     padding:6px 8px;
     min-height:27px;
-    border:1px solid #0649bb;
     border-radius:7px;
     margin-top:3px;
     white-space:normal;
     line-height:1.2;
-    box-shadow:0 3px 8px rgba(0,45,120,.20);
   }
-
-  .card button:active,
-  .card .btn:active {
-    transform:scale(.97);
-  }
-
-  .panel {
-    padding:12px;
-    margin-top:12px;
-  }
-
-  .panel h2 {
-    font-size:17px;
-  }
-
-  .panel p {
-    font-size:12px;
-  }
-
-  .checklist {
-    grid-template-columns:1fr 1fr;
-    gap:6px;
-  }
-
-  .checklist label {
-    font-size:10px;
-    padding:7px;
-  }
-
-  footer {
-    padding:13px;
-    font-size:11px;
-  }
+  .panel { padding:12px; margin-top:12px; }
+  .panel h2 { font-size:17px; }
+  .panel p { font-size:12px; }
+  .checklist { grid-template-columns:1fr 1fr; gap:6px; }
+  .checklist label { font-size:10px; padding:7px; }
+  footer { padding:13px; font-size:11px; }
 }
 
 @media(max-width:380px) {
-  .card {
-    height:74px;
-  }
-
-  .icon {
-    font-size:18px;
-  }
-
-  .card h3 {
-    font-size:8px;
-  }
-
-  .card button,
-  .card .btn {
-    font-size:9px;
-    padding:5px 6px;
-  }
-
-  .call {
-    font-size:18px;
-  }
-}
-
-@media(max-height:700px) and (max-width:760px) {
-  header {
-    padding-top:5px;
-    padding-bottom:5px;
-  }
-
-  .hero {
-    margin-top:5px;
-  }
-
-  .hero h2 {
-    font-size:16px;
-  }
-
-  .card {
-    height:74px;
-  }
-
-  .icon {
-    font-size:17px;
-  }
-
-  .emergency {
-    padding:5px;
-  }
+  .card { height:74px; }
+  .icon { font-size:18px; }
+  .card h3 { font-size:8px; }
+  .card button,.card .btn { font-size:9px; padding:5px 6px; }
+  .call { font-size:18px; }
 }
 </style>
 </head>
@@ -431,6 +328,8 @@ footer strong {
 <body>
 
 <header>
+  <div class="globe"><div class="globe-line"></div></div>
+
   <div class="brand">
     <div class="logo">✚</div>
     <div>
@@ -440,8 +339,17 @@ footer strong {
   </div>
 
   <div class="hero">
-    <h2>Safety. Support. Humanity.</h2>
-    <p>Quick access to emergency assistance and safety information.</p>
+    <h2 data-en="Safety. Support. Humanity."
+        data-hi="सुरक्षा। सहायता। मानवता।">Safety. Support. Humanity.</h2>
+    <p data-en="Quick access to emergency assistance and safety information."
+       data-hi="आपातकालीन सहायता और सुरक्षा जानकारी तक आसान पहुँच।">
+       Quick access to emergency assistance and safety information.
+    </p>
+  </div>
+
+  <div class="language">
+    <button id="englishBtn" class="active" onclick="setLanguage('en')">English</button>
+    <button id="hindiBtn" onclick="setLanguage('hi')">हिंदी</button>
   </div>
 </header>
 
@@ -449,126 +357,176 @@ footer strong {
 
 <section class="emergency">
   <div>
-    <h2>Need Emergency Help?</h2>
-    <p>India National Emergency Number</p>
+    <h2 data-en="Need Emergency Help?" data-hi="आपातकालीन सहायता चाहिए?">Need Emergency Help?</h2>
+    <p data-en="India National Emergency Number" data-hi="भारत का राष्ट्रीय आपातकालीन नंबर">India National Emergency Number</p>
   </div>
   <a class="call" href="tel:112">112</a>
 </section>
 
-<h2 class="section">Emergency Assistance & Safety</h2>
+<h2 class="section" data-en="Emergency Assistance & Safety" data-hi="आपातकालीन सहायता और सुरक्षा">Emergency Assistance & Safety</h2>
 
 <div class="grid">
 
   <div class="card">
     <div class="icon">☎️</div>
-    <h3>Emergency Contact</h3>
-    <button onclick="showContact()">Set Contact</button>
+    <h3 data-en="Emergency Contact" data-hi="आपातकालीन संपर्क">Emergency Contact</h3>
+    <button onclick="showContact()" data-en="Set Contact" data-hi="संपर्क जोड़ें">Set Contact</button>
   </div>
 
   <div class="card">
     <div class="icon">✉️</div>
-    <h3>Prepare SMS Alert</h3>
-    <button onclick="prepareSMS()">Prepare SMS</button>
+    <h3 data-en="Prepare SMS Alert" data-hi="SMS अलर्ट तैयार करें">Prepare SMS Alert</h3>
+    <button onclick="prepareSMS()" data-en="Prepare SMS" data-hi="SMS तैयार करें">Prepare SMS</button>
   </div>
 
   <div class="card">
     <div class="icon">🆘</div>
-    <h3>Unconscious Alert</h3>
-    <button onclick="urgentAlert()">Open Alert</button>
+    <h3 data-en="Unconscious Alert" data-hi="बेहोशी सहायता">Unconscious Alert</h3>
+    <button onclick="urgentAlert()" data-en="Open Alert" data-hi="अलर्ट खोलें">Open Alert</button>
   </div>
 
   <div class="card">
     <div class="icon">🤝</div>
-    <h3>Sahayata / Help</h3>
-    <a class="btn" href="#help">Get Help</a>
+    <h3 data-en="Sahayata / Help" data-hi="सहायता / मदद">Sahayata / Help</h3>
+    <a class="btn" href="#help" data-en="Get Help" data-hi="मदद लें">Get Help</a>
   </div>
 
   <div class="card">
     <div class="icon">📋</div>
-    <h3>Safety Checklist</h3>
-    <a class="btn" href="#checklist">Checklist</a>
+    <h3 data-en="Safety Checklist" data-hi="सुरक्षा चेकलिस्ट">Safety Checklist</h3>
+    <a class="btn" href="#checklist" data-en="Checklist" data-hi="चेकलिस्ट">Checklist</a>
   </div>
 
   <div class="card">
     <div class="icon">📞</div>
-    <h3>Helplines</h3>
-    <a class="btn" href="#helplines">View</a>
+    <h3 data-en="Helplines" data-hi="हेल्पलाइन">Helplines</h3>
+    <a class="btn" href="#helplines" data-en="View" data-hi="देखें">View</a>
   </div>
 
   <div class="card">
     <div class="icon">🛡️</div>
-    <h3>Cyber Safety Alert</h3>
-    <a class="btn" href="https://cybercrime.gov.in/" target="_blank" rel="noopener">Official Portal</a>
+    <h3 data-en="Cyber Safety Alert" data-hi="साइबर सुरक्षा अलर्ट">Cyber Safety Alert</h3>
+    <a class="btn" href="https://cybercrime.gov.in/" target="_blank" rel="noopener" data-en="Official Portal" data-hi="आधिकारिक पोर्टल">Official Portal</a>
   </div>
 
   <div class="card">
     <div class="icon">🌿</div>
-    <h3>Nature & Environment</h3>
+    <h3 data-en="Nature & Environment" data-hi="प्रकृति और पर्यावरण">Nature & Environment</h3>
     <a class="btn" href="https://ndma.gov.in/" target="_blank" rel="noopener">NDMA</a>
   </div>
 
   <div class="card">
     <div class="icon">🐾</div>
-    <h3>Animal Protection</h3>
-    <a class="btn" href="#helplines">Safety Help</a>
+    <h3 data-en="Animal Protection" data-hi="पशु संरक्षण">Animal Protection</h3>
+    <a class="btn" href="#helplines" data-en="Safety Help" data-hi="सुरक्षा सहायता">Safety Help</a>
   </div>
 
   <div class="card">
     <div class="icon">🌬️</div>
-    <h3>Air Safety</h3>
-    <a class="btn" href="https://airquality.cpcb.gov.in/" target="_blank" rel="noopener">Air Quality</a>
+    <h3 data-en="Air Safety" data-hi="वायु सुरक्षा">Air Safety</h3>
+    <a class="btn" href="https://airquality.cpcb.gov.in/" target="_blank" rel="noopener" data-en="Air Quality" data-hi="वायु गुणवत्ता">Air Quality</a>
   </div>
 
   <div class="card">
     <div class="icon">🌐</div>
-    <h3>Travel & Public Safety</h3>
-    <a class="btn" href="https://www.mha.gov.in/" target="_blank" rel="noopener">Updates</a>
+    <h3 data-en="Travel & Public Safety" data-hi="यात्रा और सार्वजनिक सुरक्षा">Travel & Public Safety</h3>
+    <a class="btn" href="https://www.mha.gov.in/" target="_blank" rel="noopener" data-en="Updates" data-hi="अपडेट">Updates</a>
   </div>
 
   <div class="card">
     <div class="icon">🌍</div>
-    <h3>About LifeGuard AI</h3>
-    <a class="btn" href="#about">Our Mission</a>
+    <h3 data-en="About LifeGuard AI" data-hi="LifeGuard AI के बारे में">About LifeGuard AI</h3>
+    <a class="btn" href="#about" data-en="Our Mission" data-hi="हमारा उद्देश्य">Our Mission</a>
+  </div>
+
+  <!-- NEW LIVE FEATURE 1 -->
+  <div class="card">
+    <div class="icon">🌀</div>
+    <h3 data-en="Cyclone Alert" data-hi="चक्रवात अलर्ट">Cyclone Alert</h3>
+    <a class="btn" href="https://www.windy.com/-Hurricane-tracker/hurricanes?"
+       target="_blank" rel="noopener"
+       data-en="Track Cyclone" data-hi="चक्रवात देखें">Track Cyclone</a>
+  </div>
+
+  <!-- NEW LIVE FEATURE 2 -->
+  <div class="card">
+    <div class="icon">🌧️</div>
+    <h3 data-en="Rain Alert" data-hi="बारिश अलर्ट">Rain Alert</h3>
+    <a class="btn" href="https://www.windy.com/?rain"
+       target="_blank" rel="noopener"
+       data-en="Rain Updates" data-hi="बारिश अपडेट">Rain Updates</a>
+  </div>
+
+  <!-- NEW LIVE FEATURE 3 -->
+  <div class="card">
+    <div class="icon">🌐</div>
+    <h3 data-en="International News" data-hi="अंतरराष्ट्रीय समाचार">International News</h3>
+    <a class="btn" href="https://www.bbc.com/news/world"
+       target="_blank" rel="noopener"
+       data-en="Live World News" data-hi="विश्व समाचार">Live World News</a>
+  </div>
+
+  <!-- NEW LIVE FEATURE 4 -->
+  <div class="card">
+    <div class="icon">🌎</div>
+    <h3 data-en="Earthquake Alert" data-hi="भूकंप अलर्ट">Earthquake Alert</h3>
+    <a class="btn" href="https://seismo.gov.in/"
+       target="_blank" rel="noopener"
+       data-en="Live Earthquake Data" data-hi="भूकंप जानकारी">Live Earthquake Data</a>
   </div>
 
 </div>
 
 <div class="panel" id="help">
-  <h2>Sahayata / Help</h2>
-  <p>For immediate danger in India, use the national emergency number.</p>
+  <h2 data-en="Sahayata / Help" data-hi="सहायता / मदद">Sahayata / Help</h2>
+  <p data-en="For immediate danger in India, use the national emergency number."
+     data-hi="भारत में तत्काल खतरे की स्थिति में राष्ट्रीय आपातकालीन नंबर का उपयोग करें।">
+     For immediate danger in India, use the national emergency number.
+  </p>
   <a class="btn" href="tel:112">Call 112</a>
 </div>
 
 <div class="panel" id="contact">
-  <h2>Emergency Contact Reminder</h2>
-  <p>Save a trusted number on this device.</p>
+  <h2 data-en="Emergency Contact Reminder" data-hi="आपातकालीन संपर्क रिमाइंडर">Emergency Contact Reminder</h2>
+  <p data-en="Save a trusted number on this device."
+     data-hi="किसी भरोसेमंद व्यक्ति का नंबर इस डिवाइस पर सेव करें।">
+     Save a trusted number on this device.
+  </p>
   <input id="phone" type="tel" placeholder="Emergency contact number">
-  <button class="green" onclick="saveContact()">Save on this device</button>
+  <button class="green" onclick="saveContact()" data-en="Save on this device" data-hi="इस डिवाइस पर सेव करें">Save on this device</button>
   <p id="status" aria-live="polite"></p>
 </div>
 
 <div class="panel" id="checklist">
-  <h2>Personal Safety Checklist</h2>
+  <h2 data-en="Personal Safety Checklist" data-hi="व्यक्तिगत सुरक्षा चेकलिस्ट">Personal Safety Checklist</h2>
   <div class="checklist">
-    <label><input type="checkbox"> Know emergency number 112</label>
-    <label><input type="checkbox"> Keep trusted contacts updated</label>
-    <label><input type="checkbox"> Keep phone charged</label>
-    <label><input type="checkbox"> Know a safe meeting point</label>
+    <label><input type="checkbox" class="safety-check"> <span data-en="Know emergency number 112" data-hi="आपातकालीन नंबर 112 जानें">Know emergency number 112</span></label>
+    <label><input type="checkbox" class="safety-check"> <span data-en="Keep trusted contacts updated" data-hi="भरोसेमंद संपर्क अपडेट रखें">Keep trusted contacts updated</span></label>
+    <label><input type="checkbox" class="safety-check"> <span data-en="Keep phone charged" data-hi="फोन चार्ज रखें">Keep phone charged</span></label>
+    <label><input type="checkbox" class="safety-check"> <span data-en="Know a safe meeting point" data-hi="सुरक्षित मिलने की जगह जानें">Know a safe meeting point</span></label>
   </div>
 </div>
 
 <div class="panel" id="helplines">
-  <h2>Important Helplines — India</h2>
+  <h2 data-en="Important Helplines — India" data-hi="महत्वपूर्ण हेल्पलाइन — भारत">Important Helplines — India</h2>
   <p>Emergency: 112</p>
   <a class="btn" href="tel:112">Call 112</a>
   <p>Cyber Financial Fraud: 1930</p>
   <a class="btn" href="tel:1930">Call 1930</a>
+  <p>Official weather and cyclone information:</p>
+  <a class="btn" href="https://mausam.imd.gov.in/" target="_blank" rel="noopener">India Meteorological Department</a>
 </div>
 
 <div class="panel" id="about">
   <h2>ONE WORLD · ONE HUMANITY</h2>
-  <p>LifeGuard AI aims to make safety information easier to reach.</p>
-  <p>This is an informational prototype. It does not automatically detect emergencies or contact authorities.</p>
+  <p data-en="LifeGuard AI aims to make safety information easier to reach."
+     data-hi="LifeGuard AI का उद्देश्य सुरक्षा जानकारी को आसानी से उपलब्ध कराना है।">
+     LifeGuard AI aims to make safety information easier to reach.
+  </p>
+  <p data-en="This is an informational prototype. It does not automatically detect emergencies, track location, send SOS alerts, or contact authorities."
+     data-hi="यह जानकारी देने वाला प्रोटोटाइप है। यह अपने आप आपातस्थिति नहीं पहचानता, लोकेशन ट्रैक नहीं करता, SOS नहीं भेजता और अधिकारियों से संपर्क नहीं करता।">
+     This is an informational prototype. It does not automatically detect emergencies, track location, send SOS alerts, or contact authorities.
+  </p>
 </div>
 
 </main>
@@ -582,30 +540,70 @@ footer strong {
 const phone = document.getElementById("phone");
 const statusBox = document.getElementById("status");
 
+const messages = {
+  en: {
+    invalid:"Enter a valid phone number.",
+    saved:"Contact saved on this device.",
+    failed:"Could not save in this browser.",
+    saveFirst:"Save a trusted contact first.",
+    sms:"I may need assistance. Please check on my safety. If urgent, call 112.",
+    warning:"Save a trusted contact first. This preview cannot automatically detect unconsciousness."
+  },
+  hi: {
+    invalid:"कृपया सही फोन नंबर दर्ज करें।",
+    saved:"संपर्क इस डिवाइस पर सेव हो गया।",
+    failed:"इस ब्राउज़र में सेव नहीं हो पाया।",
+    saveFirst:"पहले किसी भरोसेमंद व्यक्ति का नंबर सेव करें।",
+    sms:"मुझे सहायता की आवश्यकता हो सकती है। कृपया मेरी सुरक्षा की जानकारी लें। आपात स्थिति में 112 पर कॉल करें।",
+    warning:"पहले भरोसेमंद संपर्क सेव करें। यह प्रोटोटाइप बेहोशी अपने आप नहीं पहचान सकता।"
+  }
+};
+
+let currentLanguage = "en";
+
 try {
   phone.value = localStorage.getItem("lifeguard_contact") || "";
+  currentLanguage = localStorage.getItem("lifeguard_language") || "en";
 } catch(e) {}
+
+function setLanguage(lang) {
+  currentLanguage = lang;
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll("[data-en][data-hi]").forEach(el => {
+    el.textContent = el.dataset[lang];
+  });
+
+  document.getElementById("englishBtn").classList.toggle("active",lang==="en");
+  document.getElementById("hindiBtn").classList.toggle("active",lang==="hi");
+
+  phone.placeholder = lang==="hi"
+    ? "आपातकालीन संपर्क नंबर"
+    : "Emergency contact number";
+
+  try {
+    localStorage.setItem("lifeguard_language",lang);
+  } catch(e) {}
+}
 
 function saveContact() {
   const number = phone.value.trim();
 
   if (!/^[+0-9() .-]{7,20}$/.test(number)) {
-    statusBox.textContent = "Enter a valid phone number.";
+    statusBox.textContent = messages[currentLanguage].invalid;
     return;
   }
 
   try {
-    localStorage.setItem("lifeguard_contact", number);
-    statusBox.textContent = "Contact saved on this device.";
+    localStorage.setItem("lifeguard_contact",number);
+    statusBox.textContent = messages[currentLanguage].saved;
   } catch(e) {
-    statusBox.textContent = "Could not save in this browser.";
+    statusBox.textContent = messages[currentLanguage].failed;
   }
 }
 
 function showContact() {
-  document.getElementById("contact").scrollIntoView({
-    behavior:"smooth"
-  });
+  document.getElementById("contact").scrollIntoView({behavior:"smooth"});
   phone.focus();
 }
 
@@ -614,26 +612,38 @@ function prepareSMS() {
 
   if (!number) {
     showContact();
-    statusBox.textContent = "Save a trusted contact first.";
+    statusBox.textContent = messages[currentLanguage].saveFirst;
     return;
   }
 
-  const message = encodeURIComponent(
-    "I may need assistance. Please check on my safety. If urgent, call 112."
-  );
-
-  location.href = "sms:" + number + "?body=" + message;
+  const message = encodeURIComponent(messages[currentLanguage].sms);
+  location.href = "sms:" + encodeURIComponent(number) + "?body=" + message;
 }
 
 function urgentAlert() {
   if (!phone.value.trim()) {
-    alert("Save a trusted contact first. This preview cannot automatically detect unconsciousness.");
+    alert(messages[currentLanguage].warning);
     showContact();
     return;
   }
 
   prepareSMS();
 }
+
+/* Save checklist selections on this device */
+document.querySelectorAll(".safety-check").forEach((item,index) => {
+  try {
+    item.checked = localStorage.getItem("lifeguard_check_"+index)==="true";
+  } catch(e) {}
+
+  item.addEventListener("change",() => {
+    try {
+      localStorage.setItem("lifeguard_check_"+index,item.checked);
+    } catch(e) {}
+  });
+});
+
+setLanguage(currentLanguage);
 </script>
 
 </body>
