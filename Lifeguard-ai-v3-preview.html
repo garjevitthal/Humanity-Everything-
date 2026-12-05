@@ -1,1 +1,622 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#073b83">
+<title>LifeGuard AI 3.0</title>
+
+<style>
+:root {
+  --blue:#0758bd;
+  --dark:#073b83;
+  --light:#eaf4ff;
+  --red:#e32636;
+  --green:#12845b;
+  --text:#102b4e;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+html {
+  scroll-behavior:smooth;
+}
+
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f4f8fd;
+  color:var(--text);
+}
+
+header {
+  background:linear-gradient(120deg,#062d68,#0758bd,#1687d9);
+  color:white;
+  padding:22px 18px;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.logo {
+  background:white;
+  color:var(--blue);
+  padding:12px;
+  border-radius:14px;
+  font-size:25px;
+  font-weight:bold;
+}
+
+header h1 {
+  margin:0;
+  font-size:27px;
+}
+
+.tagline {
+  font-size:12px;
+  letter-spacing:2px;
+  color:#d9eaff;
+}
+
+.hero {
+  margin-top:18px;
+}
+
+.hero h2 {
+  font-size:30px;
+  margin:0 0 7px;
+}
+
+.hero p {
+  margin:0;
+  font-size:14px;
+}
+
+main {
+  max-width:1100px;
+  margin:auto;
+  padding:16px;
+}
+
+.emergency {
+  background:white;
+  border:1px solid #ffd7db;
+  border-radius:18px;
+  padding:14px;
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  align-items:center;
+  gap:12px;
+}
+
+.emergency h2 {
+  margin:0 0 5px;
+  font-size:20px;
+}
+
+.emergency p {
+  margin:0;
+  font-size:14px;
+}
+
+.call {
+  background:var(--red);
+  color:white;
+  padding:15px 10px;
+  border-radius:13px;
+  font-size:24px;
+  font-weight:bold;
+  text-decoration:none;
+  text-align:center;
+}
+
+h2.section {
+  margin:18px 0 10px;
+  font-size:21px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+
+.card {
+  background:white;
+  padding:13px;
+  border:1px solid #dce8f6;
+  border-radius:16px;
+  box-shadow:0 5px 18px #073b8310;
+  min-width:0;
+}
+
+.icon {
+  font-size:27px;
+  background:var(--light);
+  padding:9px;
+  display:inline-block;
+  border-radius:12px;
+  margin-bottom:7px;
+}
+
+.card h3 {
+  margin:5px 0;
+  font-size:16px;
+}
+
+.card p {
+  color:#63758d;
+  font-size:13px;
+  line-height:1.5;
+}
+
+button,.btn {
+  border:0;
+  background:var(--blue);
+  color:white;
+  padding:10px 12px;
+  border-radius:9px;
+  cursor:pointer;
+  font-weight:bold;
+  text-decoration:none;
+  display:inline-block;
+  font-size:13px;
+}
+
+.green {
+  background:var(--green);
+}
+
+.panel {
+  background:white;
+  border:1px solid #dce8f6;
+  border-radius:16px;
+  padding:18px;
+  margin-top:18px;
+}
+
+input {
+  padding:12px;
+  border:1px solid #cbd9eb;
+  border-radius:9px;
+  width:100%;
+  margin:8px 0;
+}
+
+.checklist {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.checklist label {
+  background:#f4f8fd;
+  padding:11px;
+  border-radius:9px;
+}
+
+.checklist input {
+  width:auto;
+}
+
+footer {
+  text-align:center;
+  padding:22px;
+  color:#63758d;
+}
+
+footer strong {
+  display:block;
+  color:var(--dark);
+  letter-spacing:2px;
+}
+
+/* MOBILE V3 LAYOUT */
+@media(max-width:760px) {
+  header {
+    padding:8px 12px 9px;
+  }
+
+  .brand {
+    gap:9px;
+  }
+
+  .logo {
+    padding:7px;
+    font-size:21px;
+    border-radius:11px;
+  }
+
+  header h1 {
+    font-size:21px;
+  }
+
+  .tagline {
+    font-size:9px;
+    letter-spacing:1.3px;
+  }
+
+  .hero {
+    margin-top:8px;
+  }
+
+  .hero h2 {
+    font-size:19px;
+    margin-bottom:3px;
+  }
+
+  .hero p {
+    font-size:10px;
+  }
+
+  main {
+    padding:8px;
+  }
+
+  .emergency {
+    padding:7px;
+    gap:6px;
+    border-radius:12px;
+  }
+
+  .emergency h2 {
+    font-size:13px;
+  }
+
+  .emergency p {
+    font-size:9px;
+  }
+
+  .call {
+    padding:9px 5px;
+    font-size:21px;
+    border-radius:10px;
+  }
+
+  h2.section {
+    margin:9px 0 7px;
+    font-size:14px;
+  }
+
+  .grid {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:6px;
+  }
+
+  .card {
+    height:clamp(57px,8.5vh,70px);
+    padding:3px 2px;
+    border-radius:11px;
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+
+  .icon {
+    font-size:20px;
+    padding:1px;
+    margin:0 0 2px;
+    background:transparent;
+  }
+
+  .card h3 {
+    font-size:clamp(8px,2.5vw,11px);
+    line-height:1.1;
+    margin:2px 0;
+  }
+
+  .card p {
+    display:none;
+  }
+
+  .card button,
+  .card .btn {
+    font-size:8px;
+    padding:4px 5px;
+    margin-top:2px;
+    border-radius:6px;
+    white-space:nowrap;
+  }
+
+  .panel {
+    padding:12px;
+    margin-top:12px;
+  }
+
+  .panel h2 {
+    font-size:17px;
+  }
+
+  .panel p {
+    font-size:12px;
+  }
+
+  .checklist {
+    grid-template-columns:1fr 1fr;
+    gap:6px;
+  }
+
+  .checklist label {
+    font-size:10px;
+    padding:7px;
+  }
+
+  footer {
+    padding:13px;
+    font-size:11px;
+  }
+}
+
+@media(max-width:380px) {
+  .card {
+    height:56px;
+  }
+
+  .icon {
+    font-size:18px;
+  }
+
+  .card h3 {
+    font-size:8px;
+  }
+
+  .card button,
+  .card .btn {
+    font-size:7px;
+    padding:3px 4px;
+  }
+
+  .call {
+    font-size:18px;
+  }
+}
+
+@media(max-height:700px) and (max-width:760px) {
+  header {
+    padding-top:5px;
+    padding-bottom:5px;
+  }
+
+  .hero {
+    margin-top:5px;
+  }
+
+  .hero h2 {
+    font-size:16px;
+  }
+
+  .card {
+    height:53px;
+  }
+
+  .icon {
+    font-size:17px;
+  }
+
+  .emergency {
+    padding:5px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">✚</div>
+    <div>
+      <h1>LifeGuard AI</h1>
+      <div class="tagline">ONE WORLD · ONE HUMANITY</div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h2>Safety. Support. Humanity.</h2>
+    <p>Quick access to emergency assistance and safety information.</p>
+  </div>
+</header>
+
+<main>
+
+<section class="emergency">
+  <div>
+    <h2>Need Emergency Help?</h2>
+    <p>India National Emergency Number</p>
+  </div>
+  <a class="call" href="tel:112">112</a>
+</section>
+
+<h2 class="section">Emergency Assistance & Safety</h2>
+
+<div class="grid">
+
+  <div class="card">
+    <div class="icon">☎️</div>
+    <h3>Emergency Contact</h3>
+    <button onclick="showContact()">Set Contact</button>
+  </div>
+
+  <div class="card">
+    <div class="icon">✉️</div>
+    <h3>Prepare SMS Alert</h3>
+    <button onclick="prepareSMS()">Prepare SMS</button>
+  </div>
+
+  <div class="card">
+    <div class="icon">🆘</div>
+    <h3>Unconscious Alert</h3>
+    <button onclick="urgentAlert()">Open Alert</button>
+  </div>
+
+  <div class="card">
+    <div class="icon">🤝</div>
+    <h3>Sahayata / Help</h3>
+    <a class="btn" href="#help">Get Help</a>
+  </div>
+
+  <div class="card">
+    <div class="icon">📋</div>
+    <h3>Safety Checklist</h3>
+    <a class="btn" href="#checklist">Checklist</a>
+  </div>
+
+  <div class="card">
+    <div class="icon">📞</div>
+    <h3>Helplines</h3>
+    <a class="btn" href="#helplines">View</a>
+  </div>
+
+  <div class="card">
+    <div class="icon">🛡️</div>
+    <h3>Cyber Safety Alert</h3>
+    <a class="btn" href="https://cybercrime.gov.in/" target="_blank" rel="noopener">Official Portal</a>
+  </div>
+
+  <div class="card">
+    <div class="icon">🌿</div>
+    <h3>Nature & Environment</h3>
+    <a class="btn" href="https://ndma.gov.in/" target="_blank" rel="noopener">NDMA</a>
+  </div>
+
+  <div class="card">
+    <div class="icon">🐾</div>
+    <h3>Animal Protection</h3>
+    <a class="btn" href="#helplines">Safety Help</a>
+  </div>
+
+  <div class="card">
+    <div class="icon">🌬️</div>
+    <h3>Air Safety</h3>
+    <a class="btn" href="https://airquality.cpcb.gov.in/" target="_blank" rel="noopener">Air Quality</a>
+  </div>
+
+  <div class="card">
+    <div class="icon">🌐</div>
+    <h3>Travel & Public Safety</h3>
+    <a class="btn" href="https://www.mha.gov.in/" target="_blank" rel="noopener">Updates</a>
+  </div>
+
+  <div class="card">
+    <div class="icon">🌍</div>
+    <h3>About LifeGuard AI</h3>
+    <a class="btn" href="#about">Our Mission</a>
+  </div>
+
+</div>
+
+<div class="panel" id="help">
+  <h2>Sahayata / Help</h2>
+  <p>For immediate danger in India, use the national emergency number.</p>
+  <a class="btn" href="tel:112">Call 112</a>
+</div>
+
+<div class="panel" id="contact">
+  <h2>Emergency Contact Reminder</h2>
+  <p>Save a trusted number on this device.</p>
+  <input id="phone" type="tel" placeholder="Emergency contact number">
+  <button class="green" onclick="saveContact()">Save on this device</button>
+  <p id="status" aria-live="polite"></p>
+</div>
+
+<div class="panel" id="checklist">
+  <h2>Personal Safety Checklist</h2>
+  <div class="checklist">
+    <label><input type="checkbox"> Know emergency number 112</label>
+    <label><input type="checkbox"> Keep trusted contacts updated</label>
+    <label><input type="checkbox"> Keep phone charged</label>
+    <label><input type="checkbox"> Know a safe meeting point</label>
+  </div>
+</div>
+
+<div class="panel" id="helplines">
+  <h2>Important Helplines — India</h2>
+  <p>Emergency: 112</p>
+  <a class="btn" href="tel:112">Call 112</a>
+  <p>Cyber Financial Fraud: 1930</p>
+  <a class="btn" href="tel:1930">Call 1930</a>
+</div>
+
+<div class="panel" id="about">
+  <h2>ONE WORLD · ONE HUMANITY</h2>
+  <p>LifeGuard AI aims to make safety information easier to reach.</p>
+  <p>This is an informational prototype. It does not automatically detect emergencies or contact authorities.</p>
+</div>
+
+</main>
+
+<footer>
+  <strong>ONE WORLD · ONE HUMANITY</strong>
+  LifeGuard AI 3.0
+</footer>
+
+<script>
+const phone = document.getElementById("phone");
+const statusBox = document.getElementById("status");
+
+try {
+  phone.value = localStorage.getItem("lifeguard_contact") || "";
+} catch(e) {}
+
+function saveContact() {
+  const number = phone.value.trim();
+
+  if (!/^[+0-9() .-]{7,20}$/.test(number)) {
+    statusBox.textContent = "Enter a valid phone number.";
+    return;
+  }
+
+  try {
+    localStorage.setItem("lifeguard_contact", number);
+    statusBox.textContent = "Contact saved on this device.";
+  } catch(e) {
+    statusBox.textContent = "Could not save in this browser.";
+  }
+}
+
+function showContact() {
+  document.getElementById("contact").scrollIntoView({
+    behavior:"smooth"
+  });
+  phone.focus();
+}
+
+function prepareSMS() {
+  const number = phone.value.trim();
+
+  if (!number) {
+    showContact();
+    statusBox.textContent = "Save a trusted contact first.";
+    return;
+  }
+
+  const message = encodeURIComponent(
+    "I may need assistance. Please check on my safety. If urgent, call 112."
+  );
+
+  location.href = "sms:" + number + "?body=" + message;
+}
+
+function urgentAlert() {
+  if (!phone.value.trim()) {
+    alert("Save a trusted contact first. This preview cannot automatically detect unconsciousness.");
+    showContact();
+    return;
+  }
+
+  prepareSMS();
+}
+</script>
+
+</body>
+</html>
+
