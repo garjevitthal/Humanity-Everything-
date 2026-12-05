@@ -1,3 +1,5 @@
+"use strict";
+
 self.addEventListener("install", event => {
   self.skipWaiting();
 });
@@ -6,7 +8,6 @@ self.addEventListener("activate", event => {
   event.waitUntil(self.clients.claim());
 });
 
-/* Receives push messages from a future connected alert server */
 self.addEventListener("push", event => {
   let data = {
     title: "LifeGuard AI Alert",
