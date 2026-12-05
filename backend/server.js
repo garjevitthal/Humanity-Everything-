@@ -2,8 +2,10 @@
 
 const http = require("node:http");
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT || 3000);
 const ALLOWED_ORIGIN = "https://garjevitthal.github.io";
+const CACHE_MS = 60 * 1000;
+const REQUEST_TIMEOUT_MS = 10000;
 
 const FEEDS = [
   {
@@ -11,172 +13,251 @@ const FEEDS = [
     url: "https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml"
   },
   {
-    name: "IMD",
+    name: "India Meteorological Department",
     url: "https://cap-sources.s3.amazonaws.com/in-imd-en/rss.xml"
   }
 ];
 
-let cachedAlerts = [];
-let lastFetch = 0;
-let cacheBusy = false;
-const CACHE_MS = 60 * 1000;
+let cache = { expiresAt: 0, data: null };
+let refreshPromise = null;
+
+function send(res, status, data, origin) {
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    ...(origin === ALLOWED_ORIGIN ? {
+      "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+      "Vary": "Origin"
+    } : {})
+  });
+  res.end(JSON.stringify(data));
+}
 
 function decodeXml(value = "") {
-  return value
+  return String(value)
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/<[^>]*>/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/\s+/g, " ")
+    .replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => {
+      const code = Number(n);
+      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => {
+      const code = parseInt(n, 16);
+      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
+    })
     .trim();
 }
 
-function readTag(block, names) {
-  for (const name of names) {
-    const match = block.match(
-      new RegExp("<" + name + "\\b[^>]*>([\\s\\S]*?)</" + name + ">", "i")
-    );
-    if (match) return decodeXml(match[1]);
+function tagValue(block, tag) {
+  const match = block.match(new RegExp(
+    `<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}\\s*>`,
+    "i"
+  ));
+  return match ? decodeXml(match[1]) : "";
+}
+
+function getLink(block) {
+  const atom = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i);
+  if (atom) return decodeXml(atom[1]);
+
+  const rss = block.match(/<link\b[^>]*>([\s\S]*?)<\/link\s*>/i);
+  return rss ? decodeXml(rss[1]) : "";
+}
+
+function validHttpsUrl(value) {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" ? parsed.href : "";
+  } catch {
+    return "";
   }
-  return "";
 }
 
 function parseFeed(xml, source) {
-  const blocks = xml.match(/<(item|entry)\b[\s\S]*?<\/\1>/gi) || [];
+  const blocks = xml.match(/<(item|entry)\b[\s\S]*?<\/\1\s*>/gi) || [];
 
-  return blocks.slice(0, 40).map((block, index) => {
-    let link = readTag(block, ["link"]);
-    if (!link) {
-      const attr = block.match(/<link[^>]+href=["']([^"']+)["']/i);
-      if (attr) link = attr[1];
-    }
+  return blocks.slice(0, 50).map(block => {
+    const title = tagValue(block, "title") || "Official safety alert";
+    const description =
+      tagValue(block, "description") ||
+      tagValue(block, "summary") ||
+      tagValue(block, "content") ||
+      "";
 
-    const title = readTag(block, ["title"]) || "Official safety update";
-    const description = readTag(block, ["description", "summary", "content"]);
-    const date = readTag(block, ["pubDate", "published", "updated"]);
-    const id = readTag(block, ["guid", "id"]) || link || source + "-" + index;
+    const link = validHttpsUrl(getLink(block));
+    const publishedAt =
+      tagValue(block, "pubDate") ||
+      tagValue(block, "published") ||
+      tagValue(block, "updated") ||
+      "";
+
+    const id =
+      tagValue(block, "guid") ||
+      tagValue(block, "id") ||
+      link ||
+      `${source.name}:${title}:${publishedAt}`;
 
     return {
-      id: String(id).slice(0, 500),
+      id: id.slice(0, 500),
       title: title.slice(0, 300),
-      description: description.slice(0, 700),
-      date: date.slice(0, 100),
-      link: link.slice(0, 1000),
-      source
+      description: description.replace(/<[^>]*>/g, " ").slice(0, 1200),
+      link,
+      publishedAt: publishedAt.slice(0, 100),
+      source: source.name
     };
-  });
+  }).filter(item => item.title);
 }
 
-async function loadFeed(feed) {
+async function fetchFeed(source) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 9000);
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    const response = await fetch(feed.url, {
+    const response = await fetch(source.url, {
       signal: controller.signal,
-      headers: { "User-Agent": "LifeGuardAI/3.0 safety-feed-reader" }
+      headers: { "User-Agent": "LifeGuardAI/3.0 (official-feed-reader)" }
     });
 
-    if (!response.ok) throw new Error("Feed HTTP " + response.status);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
 
     const xml = await response.text();
-    return parseFeed(xml, feed.name);
+    if (!xml || xml.length > 3_000_000) {
+      throw new Error("Empty or oversized feed response");
+    }
+
+    return {
+      source: source.name,
+      ok: true,
+      alerts: parseFeed(xml, source)
+    };
+  } catch (error) {
+    return {
+      source: source.name,
+      ok: false,
+      error: error.name === "AbortError" ? "Request timed out" : error.message,
+      alerts: []
+    };
   } finally {
-    clearTimeout(timeout);
+    clearTimeout(timer);
   }
 }
 
-async function refreshAlerts() {
-  if (Date.now() - lastFetch < CACHE_MS) return cachedAlerts;
-  if (cacheBusy) return cachedAlerts;
+async function getAlerts() {
+  if (cache.data && Date.now() < cache.expiresAt) {
+    return cache.data;
+  }
 
-  cacheBusy = true;
+  if (refreshPromise) return refreshPromise;
+
+  refreshPromise = (async () => {
+    const results = await Promise.all(FEEDS.map(fetchFeed));
+    const working = results.filter(result => result.ok);
+    const alerts = working
+      .flatMap(result => result.alerts)
+      .sort((a, b) => {
+        const ta = Date.parse(a.publishedAt) || 0;
+        const tb = Date.parse(b.publishedAt) || 0;
+        return tb - ta;
+      });
+
+    const data = {
+      status: working.length ? "ok" : "unavailable",
+      checkedAt: new Date().toISOString(),
+      count: alerts.length,
+      alerts: alerts.slice(0, 60),
+      sources: results.map(({ source, ok, error }) => ({
+        source, ok, ...(error ? { error } : {})
+      })),
+      message: working.length
+        ? "Official feeds checked. Confirm urgent warnings with the source authority."
+        : "All configured feeds are currently unavailable. Visit official portals directly."
+    };
+
+    cache = {
+      data,
+      expiresAt: Date.now() + CACHE_MS
+    };
+
+    return data;
+  })();
+
   try {
-    const results = await Promise.allSettled(FEEDS.map(loadFeed));
-    const combined = [];
-
-    for (const result of results) {
-      if (result.status === "fulfilled") {
-        combined.push(...result.value);
-      }
-    }
-
-    cachedAlerts = combined
-      .sort((a, b) => Date.parse(b.date || 0) - Date.parse(a.date || 0))
-      .slice(0, 60);
-
-    lastFetch = Date.now();
-    return cachedAlerts;
+    return await refreshPromise;
   } finally {
-    cacheBusy = false;
+    refreshPromise = null;
   }
 }
 
 const server = http.createServer(async (req, res) => {
-  const origin = req.headers.origin;
+  const origin = req.headers.origin || "";
+  const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
 
-  if (origin === ALLOWED_ORIGIN) {
-    res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+  if (req.method === "OPTIONS") {
+    if (origin && origin !== ALLOWED_ORIGIN) {
+      return send(res, 403, { error: "Origin not allowed" });
+    }
+
+    res.writeHead(204, {
+      "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+      "Access-Control-Allow-Methods": "GET, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Max-Age": "86400",
+      "Vary": "Origin"
+    });
+    return res.end();
   }
 
-  res.setHeader("Vary", "Origin");
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-Frame-Options", "DENY");
-  res.setHeader("Referrer-Policy", "no-referrer");
-  res.setHeader("Cache-Control", "no-store");
-  res.setHeader("Content-Type", "application/json; charset=utf-8");
-
-  if (req.method !== "GET" && req.method !== "HEAD") {
-    res.writeHead(405, { Allow: "GET, HEAD" });
-    return res.end(JSON.stringify({ error: "Method not allowed" }));
+  if (origin && origin !== ALLOWED_ORIGIN) {
+    return send(res, 403, { error: "Origin not allowed" });
   }
 
-  const pathname = new URL(req.url, "http://localhost").pathname;
-
-  if (pathname === "/health") {
-    res.writeHead(200);
-    return res.end(JSON.stringify({ status: "ok" }));
+  if (req.method !== "GET") {
+    return send(res, 405, { error: "Method not allowed" }, origin);
   }
 
-  if (pathname === "/api/status") {
-    res.writeHead(200);
-    return res.end(JSON.stringify({
+  if (url.pathname === "/health") {
+    return send(res, 200, {
+      name: "LifeGuard AI",
+      status: "healthy",
+      time: new Date().toISOString()
+    }, origin);
+  }
+
+  if (url.pathname === "/api/status") {
+    return send(res, 200, {
       name: "LifeGuard AI",
       status: "prototype",
       privacy: "No personal data is collected or stored by this server"
-    }));
+    }, origin);
   }
 
-  if (pathname === "/api/alerts") {
+  if (url.pathname === "/api/alerts") {
     try {
-      const alerts = await refreshAlerts();
-      res.writeHead(200);
-      return res.end(JSON.stringify({
-        status: "ok",
-        checkedAt: new Date().toISOString(),
-        count: alerts.length,
-        alerts,
-        message: alerts.length
-          ? "Official RSS feeds checked. Verify urgent instructions with the issuing authority."
-          : "No feed items were returned. Check official alert websites directly."
-      }));
-    } catch (error) {
-      res.writeHead(503);
-      return res.end(JSON.stringify({
+      const data = await getAlerts();
+      return send(res, data.status === "ok" ? 200 : 503, data, origin);
+    } catch {
+      return send(res, 503, {
         status: "unavailable",
+        checkedAt: new Date().toISOString(),
+        count: 0,
         alerts: [],
-        message: "Official feeds are temporarily unavailable."
-      }));
+        message: "Alert sources could not be checked."
+      }, origin);
     }
   }
 
-  res.writeHead(404);
-  return res.end(JSON.stringify({ error: "Not found" }));
+  return send(res, 404, { error: "Not found" }, origin);
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log("LifeGuard AI backend listening on port " + PORT);
+  console.log(`LifeGuard AI backend listening on port ${PORT}`);
 });
