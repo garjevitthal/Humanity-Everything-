@@ -51,29 +51,7 @@ jobs:
           mkdir -p android-src
           unzip -q LifeGuardAI-Android-Starter.zip -d android-src
 
-      - name: Find Android Project
-        run: |
-          set -euo pipefail
-          SETTINGS=$(find android-src \
-            \( -name settings.gradle.kts -o -name settings.gradle \) \
-            | head -1)
-          test -n "$SETTINGS"
-
-          PROJECT_DIR=$(dirname "$SETTINGS")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-
-          if [ -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
-            echo "APP_GRADLE=$PROJECT_DIR/app/build.gradle.kts" >> "$GITHUB_ENV"
-            echo "APP_TYPE=kotlin" >> "$GITHUB_ENV"
-          elif [ -f "$PROJECT_DIR/app/build.gradle" ]; then
-            echo "APP_GRADLE=$PROJECT_DIR/app/build.gradle" >> "$GITHUB_ENV"
-            echo "APP_TYPE=groovy" >> "$GITHUB_ENV"
-          else
-            echo "::error::App Gradle file missing"
-            exit 1
-          fi
-
-      - name: Install V3 Website in Android App
+      - name: Install V3 Website and Native Notifications
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -81,68 +59,64 @@ jobs:
           import os
           import re
 
-          project = Path(os.environ["PROJECT_DIR"])
-          app = project / "app"
+          project = Path("android-src")
+          settings = list(project.rglob("settings.gradle.kts")) + list(project.rglob("settings.gradle"))
+          if not settings:
+              raise SystemExit("Android settings.gradle not found")
 
+          root = settings[0].parent
+          app = root / "app"
           activities = list(app.rglob("MainActivity.kt"))
           manifests = list(app.rglob("AndroidManifest.xml"))
 
-          if not activities:
-              raise SystemExit("MainActivity.kt missing")
-          if not manifests:
-              raise SystemExit("AndroidManifest.xml missing")
+          if not activities or not manifests:
+              raise SystemExit("MainActivity.kt or AndroidManifest.xml missing")
 
           activity = activities[0]
           manifest = manifests[0]
 
-          source = activity.read_text()
-          match = re.search(
-              r'(?m)^\s*package\s+([A-Za-z0-9_.]+)',
-              source
-          )
-
+          match = re.search(r'(?m)^\s*package\s+([A-Za-z0-9_.]+)', activity.read_text())
           if not match:
-              raise SystemExit("Could not detect Android package name")
-
+              raise SystemExit("Android package name not found")
           package_name = match.group(1)
 
-          assets = app / "src" / "main" / "assets"
+          assets = app / "src/main/assets"
           assets.mkdir(parents=True, exist_ok=True)
-
-          html = Path("Lifeguard-ai-v3-preview.html")
-          if not html.is_file():
-              raise SystemExit("V3 HTML missing")
-
-          (assets / "index.html").write_bytes(html.read_bytes())
-
-          icon = Path("lifeguard-notification-icon.svg")
-          if not icon.is_file():
-              raise SystemExit("Notification icon SVG missing")
-
-          (assets / "lifeguard-notification-icon.svg").write_bytes(
-              icon.read_bytes()
-          )
+          (assets / "index.html").write_bytes(Path("Lifeguard-ai-v3-preview.html").read_bytes())
+          (assets / "lifeguard-notification-icon.svg").write_bytes(Path("lifeguard-notification-icon.svg").read_bytes())
 
           kotlin = f'''package {package_name}
 
           import android.app.Activity
-          import android.os.Bundle
+          import android.app.Notification
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.PendingIntent
+          import android.content.Context
           import android.content.Intent
+          import android.content.pm.PackageManager
+          import android.os.Build
+          import android.os.Bundle
+          import android.webkit.JavascriptInterface
+          import android.webkit.WebChromeClient
+          import android.webkit.WebResourceRequest
           import android.webkit.WebView
           import android.webkit.WebViewClient
-          import android.webkit.WebResourceRequest
-          import android.webkit.WebChromeClient
 
           class MainActivity : Activity() {{
               private lateinit var webView: WebView
+              private val channelId = "lifeguard_safety_alerts"
+              private val permissionRequestCode = 7103
 
               override fun onCreate(savedInstanceState: Bundle?) {{
                   super.onCreate(savedInstanceState)
+                  createNotificationChannel()
 
                   webView = WebView(this)
                   webView.settings.javaScriptEnabled = true
                   webView.settings.domStorageEnabled = true
                   webView.webChromeClient = WebChromeClient()
+                  webView.addJavascriptInterface(NotificationBridge(), "LifeGuardAndroid")
 
                   webView.webViewClient = object : WebViewClient() {{
                       override fun shouldOverrideUrlLoading(
@@ -152,9 +126,7 @@ jobs:
                           val url = request?.url ?: return false
                           val scheme = url.scheme ?: return false
 
-                          if (scheme == "file" || scheme == "about") {{
-                              return false
-                          }}
+                          if (scheme == "file" || scheme == "about") return false
 
                           if (scheme == "tel" || scheme == "sms" ||
                               scheme == "https" || scheme == "http") {{
@@ -166,17 +138,114 @@ jobs:
                                   }}
                                   startActivity(intent)
                                   true
-                              }} catch (e: Exception) {{
+                              }} catch (_: Exception) {{
                                   true
                               }}
                           }}
-
                           return true
                       }}
                   }}
 
                   setContentView(webView)
                   webView.loadUrl("file:///android_asset/index.html")
+              }}
+
+              private fun createNotificationChannel() {{
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
+                      val channel = NotificationChannel(
+                          channelId,
+                          "LifeGuard AI Safety Alerts",
+                          NotificationManager.IMPORTANCE_HIGH
+                      )
+                      channel.description = "Official safety information alerts"
+                      getSystemService(NotificationManager::class.java)
+                          .createNotificationChannel(channel)
+                  }}
+              }}
+
+              private fun hasNotificationPermission(): Boolean {{
+                  return Build.VERSION.SDK_INT < 33 ||
+                      checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
+                      PackageManager.PERMISSION_GRANTED
+              }}
+
+              private fun requestNotificationPermission() {{
+                  if (Build.VERSION.SDK_INT >= 33 && !hasNotificationPermission()) {{
+                      requestPermissions(
+                          arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                          permissionRequestCode
+                      )
+                  }}
+              }}
+
+              private inner class NotificationBridge {{
+                  @JavascriptInterface
+                  fun requestNotificationPermission() {{
+                      runOnUiThread {{
+                          if (hasNotificationPermission()) {{
+                              webView.evaluateJavascript(
+                                  "window.lifeguardNativeNotificationPermission=true;", null
+                              )
+                          }} else {{
+                              this@MainActivity.requestNotificationPermission()
+                          }}
+                      }}
+                  }}
+
+                  @JavascriptInterface
+                  fun showNotification(title: String?, body: String?, tag: String?) {{
+                      runOnUiThread {{
+                          if (!hasNotificationPermission()) {{
+                              requestNotificationPermission()
+                              return@runOnUiThread
+                          }}
+
+                          val openIntent = Intent(this@MainActivity, MainActivity::class.java)
+                          val pendingIntent = PendingIntent.getActivity(
+                              this@MainActivity,
+                              0,
+                              openIntent,
+                              PendingIntent.FLAG_UPDATE_CURRENT or
+                                  (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0)
+                          )
+
+                          val builder = if (Build.VERSION.SDK_INT >= 26) {{
+                              Notification.Builder(this@MainActivity, channelId)
+                          }} else {{
+                              @Suppress("DEPRECATION")
+                              Notification.Builder(this@MainActivity)
+                          }}
+
+                          val safeBody = (body ?: "Open LifeGuard AI to review this alert.").take(500)
+
+                          val notification = builder
+                              .setSmallIcon(R.drawable.ic_notification)
+                              .setContentTitle((title ?: "LifeGuard AI Alert").take(100))
+                              .setContentText(safeBody.take(180))
+                              .setStyle(Notification.BigTextStyle().bigText(safeBody))
+                              .setContentIntent(pendingIntent)
+                              .setAutoCancel(true)
+                              .build()
+
+                          val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                          manager.notify((tag ?: title ?: "lifeguard").hashCode(), notification)
+                      }}
+                  }}
+              }}
+
+              override fun onRequestPermissionsResult(
+                  requestCode: Int,
+                  permissions: Array<out String>,
+                  grantResults: IntArray
+              ) {{
+                  super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+                  if (requestCode == permissionRequestCode && ::webView.isInitialized) {{
+                      val granted = grantResults.isNotEmpty() &&
+                          grantResults[0] == PackageManager.PERMISSION_GRANTED
+                      webView.evaluateJavascript(
+                          "window.lifeguardNativeNotificationPermission=$granted;", null
+                      )
+                  }}
               }}
 
               @Suppress("DEPRECATION")
@@ -193,35 +262,50 @@ jobs:
           activity.write_text(kotlin)
 
           xml = manifest.read_text()
-          if "android.permission.INTERNET" not in xml:
-              xml = re.sub(
-                  r'(<manifest\b[^>]*>)',
-                  r'\1\n    <uses-permission android:name="android.permission.INTERNET"/>',
-                  xml,
-                  count=1
-              )
+          for permission in [
+              "android.permission.INTERNET",
+              "android.permission.POST_NOTIFICATIONS"
+          ]:
+              if permission not in xml:
+                  xml = re.sub(
+                      r'(<manifest\b[^>]*>)',
+                      r'\1\n    <uses-permission android:name="' + permission + '"/>',
+                      xml,
+                      count=1
+                  )
           manifest.write_text(xml)
 
-          gradle = Path(os.environ["APP_GRADLE"])
+          drawable = app / "src/main/res/drawable"
+          drawable.mkdir(parents=True, exist_ok=True)
+          (drawable / "ic_notification.xml").write_text(
+              """<vector xmlns:android="http://schemas.android.com/apk/res/android"
+                  android:width="24dp"
+                  android:height="24dp"
+                  android:viewportWidth="24"
+                  android:viewportHeight="24">
+                  <path android:fillColor="#FFFFFFFF"
+                      android:pathData="M12,22c1.1,0 2,-0.9 2,-2h-4c0,1.1 0.9,2 2,2zM18,16v-5c0,-3.07 -1.63,-5.64 -4.5,-6.32V4a1.5,1.5 0,0 0,-3 0v0.68C7.63,5.36 6,7.92 6,11v5l-2,2v1h16v-1z"/>
+              </vector>""",
+              encoding="utf-8"
+          )
+
+          gradle_files = [root / "app/build.gradle.kts", root / "app/build.gradle"]
+          gradle = next((p for p in gradle_files if p.is_file()), None)
+          if gradle is None:
+              raise SystemExit("App Gradle file not found")
+
           text = gradle.read_text()
-
-          code_pattern = r'(?m)^(\s*versionCode\s*[= ]+)\d+'
-          name_pattern = r"""(?m)^(\s*versionName\s*[= ]+)['"][^'"]*['"]"""
-
-          if not re.search(code_pattern, text):
+          if not re.search(r'(?m)^\s*versionCode\s*[= ]+\d+', text):
               raise SystemExit("versionCode setting not found")
-
-          if not re.search(name_pattern, text):
+          if not re.search(r'''(?m)^\s*versionName\s*[= ]+['"][^'"]*['"]''', text):
               raise SystemExit("versionName setting not found")
 
-          text = re.sub(code_pattern, r'\g<1>3', text, count=1)
-          text = re.sub(name_pattern, r'\g<1>"3.0.0"', text, count=1)
-
+          text = re.sub(r'(?m)^(\s*versionCode\s*[= ]+)\d+', r'\g<1>3', text, count=1)
+          text = re.sub(r'''(?m)^(\s*versionName\s*[= ]+)['"][^'"]*['"]''', r'\g<1>"3.0.0"', text, count=1)
           gradle.write_text(text)
 
-          print("V3 HTML and notification icon installed successfully")
+          print("V3 website and native notification bridge installed")
           print("Android package:", package_name)
-          print("Version: 3.0.0")
           PY
 
       - name: Fix MODE_PRIVATE
@@ -229,7 +313,6 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-
           for file in Path("android-src").rglob("*.kt"):
               content = file.read_text()
               content = re.sub(
@@ -242,7 +325,11 @@ jobs:
 
       - name: Configure Java 17
         run: |
-          if [ "$APP_TYPE" = "kotlin" ]; then
+          SETTINGS=$(find android-src \( -name settings.gradle.kts -o -name settings.gradle \) | head -1)
+          PROJECT_DIR=$(dirname "$SETTINGS")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          if [ -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
+            APP_GRADLE="$PROJECT_DIR/app/build.gradle.kts"
             cat >> "$APP_GRADLE" <<'EOF'
 
           android {
@@ -251,14 +338,12 @@ jobs:
                   targetCompatibility = JavaVersion.VERSION_17
               }
           }
-
           tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
+              kotlinOptions { jvmTarget = "17" }
           }
           EOF
           else
+            APP_GRADLE="$PROJECT_DIR/app/build.gradle"
             cat >> "$APP_GRADLE" <<'EOF'
 
           android {
@@ -267,11 +352,8 @@ jobs:
                   targetCompatibility JavaVersion.VERSION_17
               }
           }
-
           tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-              kotlinOptions {
-                  jvmTarget = '17'
-              }
+              kotlinOptions { jvmTarget = '17' }
           }
           EOF
           fi
@@ -284,32 +366,25 @@ jobs:
           set -euo pipefail
           test -n "$KEY_DATA"
           test -n "$STORE_PASSWORD"
-
           KEYSTORE="$RUNNER_TEMP/lifeguard-release.jks"
           printf '%s' "$KEY_DATA" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE"
           test -s "$KEYSTORE"
-
-          keytool -list -v \
-            -keystore "$KEYSTORE" \
-            -storepass "$STORE_PASSWORD" \
-            > "$RUNNER_TEMP/keystore-info.txt"
-
-          KEY_ALIAS=$(awk -F': ' '/^Alias name:/{print $2; exit}' \
-            "$RUNNER_TEMP/keystore-info.txt" | tr -d '\r')
-
+          keytool -list -v -keystore "$KEYSTORE" -storepass "$STORE_PASSWORD" > "$RUNNER_TEMP/keystore-info.txt"
+          KEY_ALIAS=$(awk -F': ' '/^Alias name:/{print $2; exit}' "$RUNNER_TEMP/keystore-info.txt" | tr -d '\r')
           test -n "$KEY_ALIAS"
-
           echo "LIFEGUARD_KEYSTORE_FILE=$KEYSTORE" >> "$GITHUB_ENV"
           echo "LIFEGUARD_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
 
-          echo "Keystore validation successful"
-
       - name: Configure App Signing
+        env:
+          STORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.LIFEGUARD_KEY_PASSWORD || secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
-
-          if [ "$APP_TYPE" = "kotlin" ]; then
-            cat >> "$APP_GRADLE" <<'EOF'
+          SETTINGS=$(find android-src \( -name settings.gradle.kts -o -name settings.gradle \) | head -1)
+          PROJECT_DIR=$(dirname "$SETTINGS")
+          if [ -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
+            cat >> "$PROJECT_DIR/app/build.gradle.kts" <<'EOF'
 
           android {
               signingConfigs {
@@ -328,7 +403,7 @@ jobs:
           }
           EOF
           else
-            cat >> "$APP_GRADLE" <<'EOF'
+            cat >> "$PROJECT_DIR/app/build.gradle" <<'EOF'
 
           android {
               signingConfigs {
@@ -359,23 +434,18 @@ jobs:
           KEY_PASSWORD: ${{ secrets.LIFEGUARD_KEY_PASSWORD || secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
-
           gradle -p "$PROJECT_DIR" --no-daemon assembleRelease bundleRelease
 
           APK=$(find "$PROJECT_DIR" -path '*/outputs/apk/release/*.apk' -type f | head -1)
           AAB=$(find "$PROJECT_DIR" -path '*/outputs/bundle/release/*.aab' -type f | head -1)
-
           test -n "$APK"
           test -n "$AAB"
 
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
           APKSIGNER=$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -1)
           test -x "$APKSIGNER"
-
           "$APKSIGNER" verify --verbose "$APK"
           jarsigner -verify "$AAB"
-
-          echo "V3 APK and AAB signatures verified"
 
       - name: Upload V3 Release Files
         uses: actions/upload-artifact@v4
