@@ -1,22 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
-  <rect width="192" height="192" rx="42" fill="#071B49"/>
 
-  <path d="M96 23 151 44v43c0 39-22 66-55 83C63 153 41 126 41 87V44z"
-        fill="#0B5C9E"
-        stroke="#72D8FF"
-        stroke-width="6"
-        stroke-linejoin="round"/>
-
-  <path d="M96 54c-17 0-31 14-31 31 0 22 31 48 31 48s31-26 31-48c0-17-14-31-31-31z"
-        fill="#FFFFFF"/>
-
-  <path d="M91 67h10v13h13v10h-13v13H91V90H78V80h13z"
-        fill="#0877C9"/>
-
-  <path d="M53 117h19l8-13 12 25 11-18 8 6h28"
-        fill="none"
-        stroke="#72D8FF"
-        stroke-width="5"
-        stroke-linecap="round"
-        stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>LifeGuard AI Notification</title>
+  <circle cx="32" cy="32" r="30" fill="#0b1f4d"/>
+  <path d="M32 12c-8 0-14 6-14 14v8c0 4-2 7-5 10h38c-3-3-5-6-5-10v-8c0-8-6-14-14-14z"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M25 49c1 4 4 6 7 6s6-2 7-6"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="48" cy="16" r="8" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
+  <path d="M48 12v5m0 3v.5" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
 </svg>
