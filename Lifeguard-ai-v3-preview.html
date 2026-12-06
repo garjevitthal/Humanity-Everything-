@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,14 +19,10 @@
  --line:rgba(91,190,255,.22);
  --red:#ff647c;
 }
-
 *{box-sizing:border-box}
-
 html{scroll-behavior:smooth}
-
 body{
- margin:0;
- color:var(--text);
+ margin:0;color:var(--text);
  font-family:Arial,Helvetica,sans-serif;
  background:
  radial-gradient(ellipse at 50% 5%,rgba(0,153,255,.22),transparent 42%),
@@ -33,118 +30,68 @@ body{
  linear-gradient(145deg,#030b1c,#071a36 48%,#061126);
  min-height:100vh;
 }
-
 body:before{
- content:"";
- position:fixed;
- inset:0;
- pointer-events:none;
- z-index:-1;
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
  background-image:
  linear-gradient(rgba(67,177,255,.045) 1px,transparent 1px),
  linear-gradient(90deg,rgba(67,177,255,.045) 1px,transparent 1px);
  background-size:38px 38px;
 }
-
 button,a,input{font:inherit}
 a{color:inherit;text-decoration:none}
-
-.container{
- width:min(1120px,94%);
- margin:auto;
-}
-
+.container{width:min(1120px,94%);margin:auto}
 header{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:14px;
- padding:17px 0;
- border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;
+ gap:14px;padding:17px 0;border-bottom:1px solid var(--line);
 }
-
-.brand{
- display:flex;
- align-items:center;
- gap:12px;
-}
-
+.brand{display:flex;align-items:center;gap:12px}
 .brand-mark{
- width:48px;
- height:48px;
- border-radius:50%;
- display:grid;
- place-items:center;
+ width:48px;height:48px;border-radius:50%;
+ display:grid;place-items:center;
  background:radial-gradient(circle at 35% 30%,#4ceaff,#1475d7 55%,#082b64);
  box-shadow:0 0 25px rgba(57,216,255,.38);
  border:1px solid rgba(137,231,255,.65);
 }
-
-.brand-mark svg{
- width:36px;
- height:36px;
-}
-
-.brand h1{
- font-size:21px;
- margin:0;
- letter-spacing:1px;
-}
-
+.brand-mark svg{width:36px;height:36px}
+.brand h1{font-size:21px;margin:0;letter-spacing:1px}
 .brand small{
- display:block;
- color:var(--cyan);
- font-size:10px;
- letter-spacing:2px;
- margin-top:4px;
+ display:block;color:var(--cyan);font-size:10px;
+ letter-spacing:2px;margin-top:4px;
 }
 
-.lang{
- border:1px solid var(--line);
+/* HEADER NOTIFICATION ICON */
+.header-notification{
+ display:inline-flex;align-items:center;justify-content:center;
+ width:42px;height:42px;flex:0 0 auto;
+ border:1px solid var(--line);border-radius:12px;
  background:#10294a;
- color:white;
- border-radius:20px;
- padding:9px 13px;
- cursor:pointer;
+ transition:.2s;
 }
-
-.hero{
- text-align:center;
- padding:28px 0 22px;
+.header-notification img{
+ width:30px;height:30px;display:block;
 }
-
-.hero h2{
- font-size:clamp(27px,5vw,43px);
- margin:8px 0;
- color:#fff;
+.header-notification:hover{
+ filter:brightness(1.2);
+ transform:translateY(-2px);
 }
-
-.hero h2 span{
- color:var(--cyan);
- text-shadow:0 0 22px rgba(57,216,255,.4);
+.header-notification:focus-visible,.lang:focus-visible{
+ outline:2px solid var(--cyan);outline-offset:3px;
 }
-
-.hero p{
- color:var(--muted);
- margin:8px auto;
- max-width:650px;
- line-height:1.6;
+.lang{
+ border:1px solid var(--line);background:#10294a;
+ color:white;border-radius:20px;padding:9px 13px;cursor:pointer;
 }
-
+.hero{text-align:center;padding:28px 0 22px}
+.hero h2{font-size:clamp(27px,5vw,43px);margin:8px 0;color:#fff}
+.hero h2 span{color:var(--cyan);text-shadow:0 0 22px rgba(57,216,255,.4)}
+.hero p{color:var(--muted);margin:8px auto;max-width:650px;line-height:1.6}
 .globe-wrap{
- height:190px;
- display:grid;
- place-items:center;
- margin:5px auto 0;
- position:relative;
+ height:190px;display:grid;place-items:center;
+ margin:5px auto 0;position:relative;
 }
-
 .globe{
- width:160px;
- height:160px;
- border-radius:50%;
- position:relative;
- overflow:hidden;
+ width:160px;height:160px;border-radius:50%;
+ position:relative;overflow:hidden;
  border:2px solid rgba(82,219,255,.85);
  background:
  radial-gradient(circle at 35% 28%,rgba(115,237,255,.95),transparent 9%),
@@ -154,237 +101,93 @@ header{
  box-shadow:0 0 25px rgba(38,191,255,.55),inset -18px -12px 35px rgba(0,0,0,.55);
  animation:glow 4s ease-in-out infinite;
 }
-
 .globe:before,.globe:after{
- content:"";
- position:absolute;
- inset:13px 34px;
- border:1px solid rgba(110,231,255,.45);
- border-radius:50%;
+ content:"";position:absolute;inset:13px 34px;
+ border:1px solid rgba(110,231,255,.45);border-radius:50%;
 }
-
 .globe:after{inset:0 48px}
-
 .orbit{
- position:absolute;
- width:205px;
- height:72px;
+ position:absolute;width:205px;height:72px;
  border:1px solid rgba(57,216,255,.45);
- border-radius:50%;
- transform:rotate(-24deg);
- pointer-events:none;
+ border-radius:50%;transform:rotate(-24deg);pointer-events:none;
 }
-
 @keyframes glow{
- 50%{
-  box-shadow:0 0 42px rgba(38,191,255,.8),inset -18px -12px 35px rgba(0,0,0,.55);
- }
+ 50%{box-shadow:0 0 42px rgba(38,191,255,.8),inset -18px -12px 35px rgba(0,0,0,.55)}
 }
-
 .panel{
  background:linear-gradient(145deg,rgba(15,43,78,.96),rgba(7,25,51,.96));
- border:1px solid var(--line);
- border-radius:17px;
- padding:18px;
- margin:15px 0;
+ border:1px solid var(--line);border-radius:17px;
+ padding:18px;margin:15px 0;
  box-shadow:0 12px 35px rgba(0,0,0,.22);
 }
-
-.panel h3{
- margin:0 0 12px;
- font-size:19px;
-}
-
-.emergency{
- text-align:center;
- border-color:rgba(255,100,124,.45);
-}
-
-.emergency p{
- color:var(--muted);
- line-height:1.5;
-}
-
+.panel h3{margin:0 0 12px;font-size:19px}
+.emergency{text-align:center;border-color:rgba(255,100,124,.45)}
+.emergency p{color:var(--muted);line-height:1.5}
 .call{
- display:inline-flex;
- align-items:center;
- justify-content:center;
- gap:10px;
+ display:inline-flex;align-items:center;justify-content:center;gap:10px;
  background:linear-gradient(120deg,#ff526e,#d92349);
- color:white;
- font-weight:bold;
- font-size:24px;
- padding:15px 32px;
- border-radius:13px;
- box-shadow:0 0 25px rgba(255,70,100,.25);
- margin:8px 0;
+ color:white;font-weight:bold;font-size:24px;
+ padding:15px 32px;border-radius:13px;
+ box-shadow:0 0 25px rgba(255,70,100,.25);margin:8px 0;
 }
-
 .secondary-call{
- display:inline-block;
- margin:6px;
- background:#172f50;
- border:1px solid var(--line);
- padding:10px 15px;
- border-radius:10px;
- font-weight:bold;
+ display:inline-block;margin:6px;background:#172f50;
+ border:1px solid var(--line);padding:10px 15px;
+ border-radius:10px;font-weight:bold;
 }
-
-.contact-row{
- display:flex;
- gap:9px;
- flex-wrap:wrap;
-}
-
+.contact-row{display:flex;gap:9px;flex-wrap:wrap}
 input{
- flex:1;
- min-width:150px;
- padding:12px;
- border-radius:10px;
- border:1px solid var(--line);
- background:#061a34;
- color:white;
+ flex:1;min-width:150px;padding:12px;border-radius:10px;
+ border:1px solid var(--line);background:#061a34;color:white;
 }
-
 .action{
- cursor:pointer;
- border:1px solid var(--line);
- background:#17385e;
- color:white;
- border-radius:10px;
- padding:11px 14px;
- font-weight:bold;
+ cursor:pointer;border:1px solid var(--line);background:#17385e;
+ color:white;border-radius:10px;padding:11px 14px;font-weight:bold;
 }
-
-.action.primary{
- background:linear-gradient(120deg,#087dc4,#12a9bd);
- border:0;
-}
-
-.action:hover,.feature:hover{
- filter:brightness(1.15);
- transform:translateY(-2px);
-}
-
-.note{
- color:var(--muted);
- font-size:12px;
- line-height:1.5;
-}
-
-/* SAFETY CENTRE: 4 COLUMNS */
-.grid{
- display:grid;
- grid-template-columns:repeat(4,minmax(0,1fr));
- gap:12px;
-}
-
+.action.primary{background:linear-gradient(120deg,#087dc4,#12a9bd);border:0}
+.action:hover,.feature:hover{filter:brightness(1.15);transform:translateY(-2px)}
+.note{color:var(--muted);font-size:12px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .feature{
- min-height:112px;
- display:flex;
- flex-direction:column;
- justify-content:center;
- gap:8px;
+ min-height:112px;display:flex;flex-direction:column;
+ justify-content:center;gap:8px;
  background:linear-gradient(145deg,#12345b,#0a2040);
- border:1px solid var(--line);
- border-radius:14px;
- padding:13px;
- transition:.2s;
- cursor:pointer;
- min-width:0;
+ border:1px solid var(--line);border-radius:14px;
+ padding:13px;transition:.2s;cursor:pointer;min-width:0;
 }
-
 .feature .emoji{font-size:25px}
-
-.feature strong{
- font-size:15px;
- overflow-wrap:anywhere;
-}
-
-.feature small{
- color:var(--muted);
- line-height:1.35;
-}
-
-.alert-list{
- display:grid;
- gap:9px;
-}
-
-.alert-item{
- padding:12px;
- border-radius:10px;
- background:#071b35;
- border:1px solid var(--line);
-}
-
-.alert-item strong{
- display:block;
- margin-bottom:5px;
-}
-
-.alert-item p{
- margin:5px 0;
- color:var(--muted);
- font-size:13px;
- line-height:1.5;
-}
-
-.alert-item a{
- color:var(--cyan);
- font-size:13px;
-}
-
-.status{
- color:var(--muted);
- font-size:12px;
- margin-top:8px;
-}
-
+.feature strong{font-size:15px;overflow-wrap:anywhere}
+.feature small{color:var(--muted);line-height:1.35}
+.alert-list{display:grid;gap:9px}
+.alert-item{padding:12px;border-radius:10px;background:#071b35;border:1px solid var(--line)}
+.alert-item strong{display:block;margin-bottom:5px}
+.alert-item p{margin:5px 0;color:var(--muted);font-size:13px;line-height:1.5}
+.alert-item a{color:var(--cyan);font-size:13px}
+.status{color:var(--muted);font-size:12px;margin-top:8px}
 .checklist label{
- display:flex;
- gap:10px;
- align-items:center;
- padding:9px 0;
- color:#d9eaff;
+ display:flex;gap:10px;align-items:center;padding:9px 0;color:#d9eaff;
 }
-
-.checklist input{
- flex:0 0 auto;
- min-width:auto;
- accent-color:var(--cyan);
-}
-
-footer{
- text-align:center;
- padding:25px 10px 35px;
- color:var(--muted);
- font-size:12px;
-}
-
+.checklist input{flex:0 0 auto;min-width:auto;accent-color:var(--cyan)}
+footer{text-align:center;padding:25px 10px 35px;color:var(--muted);font-size:12px}
 footer strong{color:var(--cyan)}
-
-/* TABLET AND MOBILE */
 @media(max-width:720px){
- .grid{
-  grid-template-columns:repeat(2,minmax(0,1fr));
- }
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .brand h1{font-size:18px}
  .panel{padding:14px}
 }
-
 @media(max-width:390px){
- .grid{
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:9px;
- }
- .feature{
-  min-height:95px;
-  padding:10px;
- }
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .feature{min-height:95px;padding:10px}
  .feature strong{font-size:13px}
  .feature small{font-size:11px}
- header{align-items:center}
+ header{align-items:center;gap:9px}
+ .brand{gap:8px}
+ .brand-mark{width:42px;height:42px}
+ .brand h1{font-size:16px}
+ .brand small{font-size:8px;letter-spacing:1.4px}
+ .header-notification{width:38px;height:38px}
+ .header-notification img{width:27px;height:27px}
+ .lang{padding:8px 10px}
 }
 </style>
 </head>
@@ -406,6 +209,15 @@ footer strong{color:var(--cyan)}
    <small>ONE WORLD · ONE HUMANITY</small>
   </div>
  </div>
+
+ <!-- Notification icon: immediately left of Language -->
+ <a class="header-notification"
+    href="#notificationCentre"
+    aria-label="Open notification centre"
+    title="Notifications">
+  <img src="./lifeguard-notification-icon.svg" alt="">
+ </a>
+
  <button class="lang" id="languageBtn" type="button">हिन्दी</button>
 </header>
 
@@ -414,12 +226,10 @@ footer strong{color:var(--cyan)}
   <div class="orbit"></div>
   <div class="globe" role="img" aria-label="Digital Earth globe"></div>
  </div>
-
  <h2>
   <span data-en="Stay Safe." data-hi="सुरक्षित रहें।">Stay Safe.</span>
   <span data-en="Stay Connected." data-hi="जुड़े रहें।">Stay Connected.</span>
  </h2>
-
  <p data-en="AI-powered access to emergency support, safety resources and official information."
  data-hi="आपातकालीन सहायता, सुरक्षा संसाधनों और आधिकारिक जानकारी तक AI-संचालित पहुंच।">
  AI-powered access to emergency support, safety resources and official information.
@@ -428,25 +238,20 @@ footer strong{color:var(--cyan)}
 
 <section class="panel emergency">
  <h3 data-en="Emergency Support" data-hi="आपातकालीन सहायता">Emergency Support</h3>
-
  <p data-en="For an immediate emergency in India, contact the official emergency number."
  data-hi="भारत में तत्काल आपातकाल के लिए आधिकारिक आपातकालीन नंबर पर संपर्क करें।">
  For an immediate emergency in India, contact the official emergency number.
  </p>
-
  <a class="call" href="tel:112">☎
   <span data-en="CALL 112" data-hi="112 पर कॉल करें">CALL 112</span>
  </a>
  <br>
-
  <a class="secondary-call" href="tel:1930"
  data-en="Cyber Fraud Helpline 1930"
  data-hi="साइबर धोखाधड़ी हेल्पलाइन 1930">
  Cyber Fraud Helpline 1930
  </a>
-
- <p class="note"
- data-en="LifeGuard AI does not place calls automatically."
+ <p class="note" data-en="LifeGuard AI does not place calls automatically."
  data-hi="LifeGuard AI अपने आप कॉल नहीं करता।">
  LifeGuard AI does not place calls automatically.
  </p>
@@ -456,188 +261,135 @@ footer strong{color:var(--cyan)}
  <h3 data-en="Emergency Contact Reminder" data-hi="आपातकालीन संपर्क रिमाइंडर">
  Emergency Contact Reminder
  </h3>
-
  <div class="contact-row">
-  <input id="contactNumber" type="tel" inputmode="tel"
-   maxlength="20" placeholder="Trusted contact number"
-   aria-label="Trusted contact number">
-
+  <input id="contactNumber" type="tel" inputmode="tel" maxlength="20"
+   placeholder="Trusted contact number" aria-label="Trusted contact number">
   <button class="action primary" id="saveContact" type="button"
    data-en="Save on this device" data-hi="इस डिवाइस पर सेव करें">
    Save on this device
   </button>
-
   <button class="action" id="prepareSms" type="button"
    data-en="Prepare SMS" data-hi="SMS तैयार करें">
    Prepare SMS
   </button>
  </div>
-
  <p class="note" id="contactStatus"
  data-en="The number is stored only in this browser on this device."
  data-hi="नंबर केवल इस डिवाइस के इस ब्राउज़र में सेव होता है।">
  The number is stored only in this browser on this device.
  </p>
-
- <p class="note"
- data-en="SMS opens your messaging app. You must review and send it yourself."
+ <p class="note" data-en="SMS opens your messaging app. You must review and send it yourself."
  data-hi="SMS आपके मैसेजिंग ऐप में खुलेगा। आपको खुद जांचकर भेजना होगा।">
  SMS opens your messaging app. You must review and send it yourself.
  </p>
 </section>
 
-<!-- SAFETY AND SUPPORT CENTRE -->
 <section class="panel">
  <h3 data-en="Safety & Support Centre" data-hi="सुरक्षा और सहायता केंद्र">
  Safety & Support Centre
  </h3>
-
  <div class="grid" id="featureGrid">
 
   <a class="feature" href="https://ndma.gov.in/" target="_blank" rel="noopener">
-   <span class="emoji">🛡️</span>
-   <strong data-en="Disaster Management" data-hi="आपदा प्रबंधन">Disaster Management</strong>
+   <span class="emoji">🛡️</span><strong data-en="Disaster Management" data-hi="आपदा प्रबंधन">Disaster Management</strong>
    <small data-en="National disaster resources" data-hi="राष्ट्रीय आपदा संसाधन">National disaster resources</small>
   </a>
-
   <a class="feature" href="https://mausam.imd.gov.in/" target="_blank" rel="noopener">
-   <span class="emoji">🌦️</span>
-   <strong data-en="Weather Alert" data-hi="मौसम अलर्ट">Weather Alert</strong>
+   <span class="emoji">🌦️</span><strong data-en="Weather Alert" data-hi="मौसम अलर्ट">Weather Alert</strong>
    <small data-en="India Meteorological Department" data-hi="भारत मौसम विज्ञान विभाग">India Meteorological Department</small>
   </a>
-
   <a class="feature" href="https://www.windy.com/-Hurricane-tracker/hurricanes?" target="_blank" rel="noopener">
-   <span class="emoji">🌀</span>
-   <strong data-en="Cyclone Alert" data-hi="चक्रवात अलर्ट">Cyclone Alert</strong>
+   <span class="emoji">🌀</span><strong data-en="Cyclone Alert" data-hi="चक्रवात अलर्ट">Cyclone Alert</strong>
    <small data-en="Cyclone tracking map" data-hi="चक्रवात ट्रैकिंग मानचित्र">Cyclone tracking map</small>
   </a>
-
   <a class="feature" href="https://www.windy.com/?rain" target="_blank" rel="noopener">
-   <span class="emoji">🌧️</span>
-   <strong data-en="Rain Alert" data-hi="बारिश अलर्ट">Rain Alert</strong>
+   <span class="emoji">🌧️</span><strong data-en="Rain Alert" data-hi="बारिश अलर्ट">Rain Alert</strong>
    <small data-en="Live rain map" data-hi="लाइव बारिश मानचित्र">Live rain map</small>
   </a>
-
   <a class="feature" href="https://ffs.india-water.gov.in/" target="_blank" rel="noopener">
-   <span class="emoji">🌊</span>
-   <strong data-en="Flood Alert" data-hi="बाढ़ अलर्ट">Flood Alert</strong>
+   <span class="emoji">🌊</span><strong data-en="Flood Alert" data-hi="बाढ़ अलर्ट">Flood Alert</strong>
    <small data-en="India flood forecasting" data-hi="भारत बाढ़ पूर्वानुमान">India flood forecasting</small>
   </a>
-
   <a class="feature" href="https://seismo.gov.in/" target="_blank" rel="noopener">
-   <span class="emoji">🌍</span>
-   <strong data-en="Earthquake Alert" data-hi="भूकंप अलर्ट">Earthquake Alert</strong>
+   <span class="emoji">🌍</span><strong data-en="Earthquake Alert" data-hi="भूकंप अलर्ट">Earthquake Alert</strong>
    <small data-en="National Centre for Seismology" data-hi="राष्ट्रीय भूकंप विज्ञान केंद्र">National Centre for Seismology</small>
   </a>
-
   <a class="feature" href="https://fsiforestfire.gov.in/" target="_blank" rel="noopener">
-   <span class="emoji">🔥</span>
-   <strong data-en="Forest Fire Alert" data-hi="वन अग्नि अलर्ट">Forest Fire Alert</strong>
+   <span class="emoji">🔥</span><strong data-en="Forest Fire Alert" data-hi="वन अग्नि अलर्ट">Forest Fire Alert</strong>
    <small data-en="Forest fire monitoring" data-hi="वन अग्नि निगरानी">Forest fire monitoring</small>
   </a>
-
   <a class="feature" href="https://airquality.cpcb.gov.in/" target="_blank" rel="noopener">
-   <span class="emoji">🌫️</span>
-   <strong data-en="Air Quality" data-hi="वायु गुणवत्ता">Air Quality</strong>
+   <span class="emoji">🌫️</span><strong data-en="Air Quality" data-hi="वायु गुणवत्ता">Air Quality</strong>
    <small data-en="Official AQI information" data-hi="आधिकारिक AQI जानकारी">Official AQI information</small>
   </a>
-
   <a class="feature" href="https://www.bbc.com/news/world" target="_blank" rel="noopener">
-   <span class="emoji">🌐</span>
-   <strong data-en="International News" data-hi="अंतरराष्ट्रीय समाचार">International News</strong>
+   <span class="emoji">🌐</span><strong data-en="International News" data-hi="अंतरराष्ट्रीय समाचार">International News</strong>
    <small data-en="BBC World News" data-hi="बीबीसी विश्व समाचार">BBC World News</small>
   </a>
-
   <a class="feature" href="https://cybercrime.gov.in/" target="_blank" rel="noopener">
-   <span class="emoji">🔐</span>
-   <strong data-en="Cyber Safety" data-hi="साइबर सुरक्षा">Cyber Safety</strong>
+   <span class="emoji">🔐</span><strong data-en="Cyber Safety" data-hi="साइबर सुरक्षा">Cyber Safety</strong>
    <small data-en="Report cybercrime in India" data-hi="भारत में साइबर अपराध रिपोर्ट करें">Report cybercrime in India</small>
   </a>
-
   <a class="feature" href="https://esanjeevani.mohfw.gov.in/" target="_blank" rel="noopener">
-   <span class="emoji">🏥</span>
-   <strong data-en="Health Support" data-hi="स्वास्थ्य सहायता">Health Support</strong>
+   <span class="emoji">🏥</span><strong data-en="Health Support" data-hi="स्वास्थ्य सहायता">Health Support</strong>
    <small data-en="Government telemedicine service" data-hi="सरकारी टेलीमेडिसिन सेवा">Government telemedicine service</small>
   </a>
-
   <a class="feature" href="https://www.indianredcross.org/ircs/program/FirstAid/" target="_blank" rel="noopener">
-   <span class="emoji">🩹</span>
-   <strong data-en="First Aid Guide" data-hi="प्राथमिक उपचार गाइड">First Aid Guide</strong>
+   <span class="emoji">🩹</span><strong data-en="First Aid Guide" data-hi="प्राथमिक उपचार गाइड">First Aid Guide</strong>
    <small data-en="Indian Red Cross resources" data-hi="भारतीय रेड क्रॉस संसाधन">Indian Red Cross resources</small>
   </a>
-
   <a class="feature" href="https://www.mha.gov.in/" target="_blank" rel="noopener">
-   <span class="emoji">🏛️</span>
-   <strong data-en="Home Ministry" data-hi="गृह मंत्रालय">Home Ministry</strong>
+   <span class="emoji">🏛️</span><strong data-en="Home Ministry" data-hi="गृह मंत्रालय">Home Ministry</strong>
    <small data-en="Ministry of Home Affairs" data-hi="गृह मंत्रालय की वेबसाइट">Ministry of Home Affairs</small>
   </a>
-
   <a class="feature" href="https://sachet.ndma.gov.in/" target="_blank" rel="noopener">
-   <span class="emoji">📢</span>
-   <strong data-en="SACHET Alerts" data-hi="सचेत अलर्ट">SACHET Alerts</strong>
+   <span class="emoji">📢</span><strong data-en="SACHET Alerts" data-hi="सचेत अलर्ट">SACHET Alerts</strong>
    <small data-en="Official disaster alerts portal" data-hi="आधिकारिक आपदा अलर्ट पोर्टल">Official disaster alerts portal</small>
   </a>
-
   <a class="feature" href="https://www.who.int/" target="_blank" rel="noopener">
-   <span class="emoji">🧬</span>
-   <strong data-en="World Health" data-hi="विश्व स्वास्थ्य">World Health</strong>
+   <span class="emoji">🧬</span><strong data-en="World Health" data-hi="विश्व स्वास्थ्य">World Health</strong>
    <small data-en="World Health Organization" data-hi="विश्व स्वास्थ्य संगठन">World Health Organization</small>
   </a>
-
   <a class="feature" href="https://www.un.org/" target="_blank" rel="noopener">
-   <span class="emoji">🕊️</span>
-   <strong data-en="United Nations" data-hi="संयुक्त राष्ट्र">United Nations</strong>
+   <span class="emoji">🕊️</span><strong data-en="United Nations" data-hi="संयुक्त राष्ट्र">United Nations</strong>
    <small data-en="Global cooperation and support" data-hi="वैश्विक सहयोग और सहायता">Global cooperation and support</small>
   </a>
-
   <a class="feature" href="https://moef.gov.in/" target="_blank" rel="noopener">
-   <span class="emoji">🌳</span>
-   <strong data-en="Environment" data-hi="पर्यावरण">Environment</strong>
+   <span class="emoji">🌳</span><strong data-en="Environment" data-hi="पर्यावरण">Environment</strong>
    <small data-en="Environment and climate resources" data-hi="पर्यावरण और जलवायु संसाधन">Environment and climate resources</small>
   </a>
-
   <a class="feature" href="https://www.indiacode.nic.in/" target="_blank" rel="noopener">
-   <span class="emoji">📚</span>
-   <strong data-en="India Code" data-hi="इंडिया कोड">India Code</strong>
+   <span class="emoji">📚</span><strong data-en="India Code" data-hi="इंडिया कोड">India Code</strong>
    <small data-en="Government laws and documents" data-hi="सरकारी कानून और दस्तावेज">Government laws and documents</small>
   </a>
-
   <a class="feature" href="https://www.india.gov.in/" target="_blank" rel="noopener">
-   <span class="emoji">🇮🇳</span>
-   <strong data-en="India Portal" data-hi="भारत पोर्टल">India Portal</strong>
+   <span class="emoji">🇮🇳</span><strong data-en="India Portal" data-hi="भारत पोर्टल">India Portal</strong>
    <small data-en="National government services" data-hi="राष्ट्रीय सरकारी सेवाएं">National government services</small>
   </a>
-
   <a class="feature" href="https://www.unep.org/" target="_blank" rel="noopener">
-   <span class="emoji">🐾</span>
-   <strong data-en="Nature & Wildlife" data-hi="प्रकृति और वन्यजीव">Nature & Wildlife</strong>
+   <span class="emoji">🐾</span><strong data-en="Nature & Wildlife" data-hi="प्रकृति और वन्यजीव">Nature & Wildlife</strong>
    <small data-en="Global environment programme" data-hi="वैश्विक पर्यावरण कार्यक्रम">Global environment programme</small>
   </a>
 
  </div>
 </section>
 
-<section class="panel">
+<section class="panel" id="notificationCentre">
  <h3 data-en="Official Alert Notification Centre" data-hi="आधिकारिक अलर्ट सूचना केंद्र">
  Official Alert Notification Centre
  </h3>
-
- <p class="note"
- data-en="This panel checks configured government RSS sources while this page is open. External source availability may vary."
+ <p class="note" data-en="This panel checks configured government RSS sources while this page is open. External source availability may vary."
  data-hi="यह पैनल पेज खुला रहने पर निर्धारित सरकारी RSS स्रोतों की जांच करता है। बाहरी स्रोतों की उपलब्धता बदल सकती है।">
  This panel checks configured government RSS sources while this page is open. External source availability may vary.
  </p>
-
  <button class="action primary" id="enableNotifications" type="button"
  data-en="Enable browser notifications" data-hi="ब्राउज़र नोटिफिकेशन चालू करें">
  Enable browser notifications
  </button>
-
  <button class="action" id="refreshAlerts" type="button"
  data-en="Refresh alerts" data-hi="अलर्ट रीफ्रेश करें">
  Refresh alerts
  </button>
-
  <div class="status" id="alertStatus" aria-live="polite">Checking alert service…</div>
  <div class="alert-list" id="alertList" aria-live="polite"></div>
 </section>
@@ -646,25 +398,16 @@ footer strong{color:var(--cyan)}
  <h3 data-en="Personal Safety Checklist" data-hi="व्यक्तिगत सुरक्षा चेकलिस्ट">
  Personal Safety Checklist
  </h3>
-
- <label><input type="checkbox">
- <span data-en="Keep emergency numbers accessible" data-hi="आपातकालीन नंबर आसानी से उपलब्ध रखें">Keep emergency numbers accessible</span></label>
-
- <label><input type="checkbox">
- <span data-en="Share your safety plan with trusted people" data-hi="अपनी सुरक्षा योजना भरोसेमंद लोगों के साथ साझा करें">Share your safety plan with trusted people</span></label>
-
- <label><input type="checkbox">
- <span data-en="Keep essential medicines and documents ready" data-hi="जरूरी दवाएं और दस्तावेज तैयार रखें">Keep essential medicines and documents ready</span></label>
-
- <label><input type="checkbox">
- <span data-en="Follow official local warnings" data-hi="स्थानीय आधिकारिक चेतावनियों का पालन करें">Follow official local warnings</span></label>
+ <label><input type="checkbox"><span data-en="Keep emergency numbers accessible" data-hi="आपातकालीन नंबर आसानी से उपलब्ध रखें">Keep emergency numbers accessible</span></label>
+ <label><input type="checkbox"><span data-en="Share your safety plan with trusted people" data-hi="अपनी सुरक्षा योजना भरोसेमंद लोगों के साथ साझा करें">Share your safety plan with trusted people</span></label>
+ <label><input type="checkbox"><span data-en="Keep essential medicines and documents ready" data-hi="जरूरी दवाएं और दस्तावेज तैयार रखें">Keep essential medicines and documents ready</span></label>
+ <label><input type="checkbox"><span data-en="Follow official local warnings" data-hi="स्थानीय आधिकारिक चेतावनियों का पालन करें">Follow official local warnings</span></label>
 </section>
 
 <section class="panel">
  <h3 data-en="About LifeGuard AI" data-hi="LifeGuard AI के बारे में">
  About LifeGuard AI
  </h3>
-
  <p class="note"
  data-en="LifeGuard AI is an information and safety-support prototype. It links to external official resources. It does not automatically detect emergencies, track location, monitor health, or send SOS messages. Always verify urgent information with the responsible authorities."
  data-hi="LifeGuard AI एक सूचना और सुरक्षा सहायता प्रोटोटाइप है। यह बाहरी आधिकारिक संसाधनों से जोड़ता है। यह अपने आप आपातकाल का पता नहीं लगाता, लोकेशन ट्रैक नहीं करता, स्वास्थ्य की निगरानी नहीं करता और SOS संदेश नहीं भेजता। जरूरी जानकारी संबंधित अधिकारियों से सत्यापित करें।">
@@ -691,11 +434,9 @@ let seenAlertIds=new Set();
 
 function applyLanguage(){
  document.documentElement.lang=language;
-
  document.querySelectorAll("[data-en][data-hi]").forEach(el=>{
   el.textContent=el.getAttribute("data-"+language);
  });
-
  $("languageBtn").textContent=language==="en"?"हिन्दी":"English";
  $("contactNumber").placeholder=language==="en"
   ?"Trusted contact number":"भरोसेमंद संपर्क नंबर";
@@ -726,7 +467,6 @@ $("saveContact").addEventListener("click",()=>{
  }
 
  localStorage.setItem("lgai-trusted-contact",number);
-
  $("contactStatus").textContent=language==="en"
   ?"Trusted contact saved on this device."
   :"भरोसेमंद संपर्क इस डिवाइस पर सेव हो गया।";
@@ -777,7 +517,6 @@ function makeAlertNode(alert){
  item.append(title,desc,source);
 
  const url=safeHttpUrl(alert.link);
-
  if(url){
   const link=document.createElement("a");
   link.href=url;
@@ -787,20 +526,17 @@ function makeAlertNode(alert){
    ?"Open official source":"आधिकारिक स्रोत खोलें";
   item.append(link);
  }
-
  return item;
 }
 
 function alertId(a){
- return String(a.id||a.link||
-  ((a.title||"")+"|"+(a.publishedAt||"")));
+ return String(a.id||a.link||((a.title||"")+"|"+(a.publishedAt||"")));
 }
 
 function showBrowserNotification(a){
  if(!("Notification" in window)||Notification.permission!=="granted")return;
 
  const title=a.title||"Official safety alert";
-
  const options={
   body:(a.description||"Open LifeGuard AI to review the source.").slice(0,180),
   tag:alertId(a)
@@ -820,8 +556,7 @@ async function checkOfficialAlerts(){
  const list=$("alertList");
 
  status.textContent=language==="en"
-  ?"Checking official sources…"
-  :"आधिकारिक स्रोतों की जांच हो रही है…";
+  ?"Checking official sources…":"आधिकारिक स्रोतों की जांच हो रही है…";
 
  try{
   const response=await fetch(API_BASE+"/api/alerts",{cache:"no-store"});
@@ -832,7 +567,6 @@ async function checkOfficialAlerts(){
   }
 
   const alerts=Array.isArray(data.alerts)?data.alerts:[];
-
   list.replaceChildren();
 
   if(!alerts.length){
@@ -869,8 +603,7 @@ async function checkOfficialAlerts(){
    ?new Date(data.checkedAt).toLocaleString():"";
 
   status.textContent=(language==="en"?"Feed check complete · ":"फीड जांच पूरी · ")+
-   alerts.length+
-   (language==="en"?" item(s) · ":" आइटम · ")+checked;
+   alerts.length+(language==="en"?" item(s) · ":" आइटम · ")+checked;
 
  }catch(error){
   status.textContent=(language==="en"
@@ -919,7 +652,6 @@ setInterval(()=>{
   checkOfficialAlerts();
  }
 },5*60*1000);
-
 </script>
 </body>
 </html>
