@@ -1,3 +1,4 @@
+
 "use strict";
 
 const http = require("node:http");
@@ -21,15 +22,15 @@ const FEEDS = [
 let cache = { expiresAt: 0, data: null };
 let refreshPromise = null;
 
-function send(res, status, data, origin) {
+function send(res, status, data, corsOrigin = "") {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer",
-    ...(origin === ALLOWED_ORIGIN ? {
-      "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+    ...(corsOrigin ? {
+      "Access-Control-Allow-Origin": corsOrigin,
       "Vary": "Origin"
     } : {})
   });
@@ -46,11 +47,13 @@ function decodeXml(value = "") {
     .replace(/&apos;/g, "'")
     .replace(/&#(\d+);/g, (_, n) => {
       const code = Number(n);
-      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
+      return code > 0 && code <= 0x10ffff
+        ? String.fromCodePoint(code) : "";
     })
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => {
       const code = parseInt(n, 16);
-      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
+      return code > 0 && code <= 0x10ffff
+        ? String.fromCodePoint(code) : "";
     })
     .trim();
 }
@@ -64,10 +67,14 @@ function tagValue(block, tag) {
 }
 
 function getLink(block) {
-  const atom = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i);
+  const atom = block.match(
+    /<link\b[^>]*href=["']([^"']+)["'][^>]*\/?>/i
+  );
   if (atom) return decodeXml(atom[1]);
 
-  const rss = block.match(/<link\b[^>]*>([\s\S]*?)<\/link\s*>/i);
+  const rss = block.match(
+    /<link\b[^>]*>([\s\S]*?)<\/link\s*>/i
+  );
   return rss ? decodeXml(rss[1]) : "";
 }
 
@@ -81,10 +88,14 @@ function validHttpsUrl(value) {
 }
 
 function parseFeed(xml, source) {
-  const blocks = xml.match(/<(item|entry)\b[\s\S]*?<\/\1\s*>/gi) || [];
+  const blocks = xml.match(
+    /<(item|entry)\b[\s\S]*?<\/\1\s*>/gi
+  ) || [];
 
   return blocks.slice(0, 50).map(block => {
-    const title = tagValue(block, "title") || "Official safety alert";
+    const title = tagValue(block, "title") ||
+      "Official safety alert";
+
     const description =
       tagValue(block, "description") ||
       tagValue(block, "summary") ||
@@ -92,6 +103,7 @@ function parseFeed(xml, source) {
       "";
 
     const link = validHttpsUrl(getLink(block));
+
     const publishedAt =
       tagValue(block, "pubDate") ||
       tagValue(block, "published") ||
@@ -107,7 +119,9 @@ function parseFeed(xml, source) {
     return {
       id: id.slice(0, 500),
       title: title.slice(0, 300),
-      description: description.replace(/<[^>]*>/g, " ").slice(0, 1200),
+      description: description
+        .replace(/<[^>]*>/g, " ")
+        .slice(0, 1200),
       link,
       publishedAt: publishedAt.slice(0, 100),
       source: source.name
@@ -117,12 +131,17 @@ function parseFeed(xml, source) {
 
 async function fetchFeed(source) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(
+    () => controller.abort(),
+    REQUEST_TIMEOUT_MS
+  );
 
   try {
     const response = await fetch(source.url, {
       signal: controller.signal,
-      headers: { "User-Agent": "LifeGuardAI/3.0 (official-feed-reader)" }
+      headers: {
+        "User-Agent": "LifeGuardAI/3.0 (official-feed-reader)"
+      }
     });
 
     if (!response.ok) {
@@ -130,7 +149,8 @@ async function fetchFeed(source) {
     }
 
     const xml = await response.text();
-    if (!xml || xml.length > 3_000_000) {
+
+    if (!xml || xml.length > 3000000) {
       throw new Error("Empty or oversized feed response");
     }
 
@@ -143,7 +163,9 @@ async function fetchFeed(source) {
     return {
       source: source.name,
       ok: false,
-      error: error.name === "AbortError" ? "Request timed out" : error.message,
+      error: error.name === "AbortError"
+        ? "Request timed out"
+        : error.message,
       alerts: []
     };
   } finally {
@@ -161,6 +183,7 @@ async function getAlerts() {
   refreshPromise = (async () => {
     const results = await Promise.all(FEEDS.map(fetchFeed));
     const working = results.filter(result => result.ok);
+
     const alerts = working
       .flatMap(result => result.alerts)
       .sort((a, b) => {
@@ -175,7 +198,9 @@ async function getAlerts() {
       count: alerts.length,
       alerts: alerts.slice(0, 60),
       sources: results.map(({ source, ok, error }) => ({
-        source, ok, ...(error ? { error } : {})
+        source,
+        ok,
+        ...(error ? { error } : {})
       })),
       message: working.length
         ? "Official feeds checked. Confirm urgent warnings with the source authority."
@@ -199,29 +224,54 @@ async function getAlerts() {
 
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin || "";
-  const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+  const url = new URL(
+    req.url,
+    `http://${req.headers.host || "localhost"}`
+  );
+
+  // Android local WebView may send Origin: null.
+  // Allow it only for the read-only Alert Centre endpoint.
+  const isLocalAppAlertsRequest =
+    origin === "null" && url.pathname === "/api/alerts";
+
+  const originAllowed =
+    !origin ||
+    origin === ALLOWED_ORIGIN ||
+    isLocalAppAlertsRequest;
+
+  const corsOrigin =
+    origin === ALLOWED_ORIGIN
+      ? ALLOWED_ORIGIN
+      : isLocalAppAlertsRequest
+        ? "null"
+        : "";
+
+  if (!originAllowed) {
+    return send(res, 403, { error: "Origin not allowed" });
+  }
 
   if (req.method === "OPTIONS") {
-    if (origin && origin !== ALLOWED_ORIGIN) {
+    if (url.pathname !== "/api/alerts") {
       return send(res, 403, { error: "Origin not allowed" });
     }
 
     res.writeHead(204, {
-      "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+      "Access-Control-Allow-Origin": corsOrigin || ALLOWED_ORIGIN,
       "Access-Control-Allow-Methods": "GET, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
       "Access-Control-Max-Age": "86400",
       "Vary": "Origin"
     });
+
     return res.end();
   }
 
-  if (origin && origin !== ALLOWED_ORIGIN) {
-    return send(res, 403, { error: "Origin not allowed" });
-  }
-
   if (req.method !== "GET") {
-    return send(res, 405, { error: "Method not allowed" }, origin);
+    return send(
+      res, 405,
+      { error: "Method not allowed" },
+      corsOrigin
+    );
   }
 
   if (url.pathname === "/health") {
@@ -229,7 +279,7 @@ const server = http.createServer(async (req, res) => {
       name: "LifeGuard AI",
       status: "healthy",
       time: new Date().toISOString()
-    }, origin);
+    }, corsOrigin);
   }
 
   if (url.pathname === "/api/status") {
@@ -237,13 +287,19 @@ const server = http.createServer(async (req, res) => {
       name: "LifeGuard AI",
       status: "prototype",
       privacy: "No personal data is collected or stored by this server"
-    }, origin);
+    }, corsOrigin);
   }
 
   if (url.pathname === "/api/alerts") {
     try {
       const data = await getAlerts();
-      return send(res, data.status === "ok" ? 200 : 503, data, origin);
+
+      return send(
+        res,
+        data.status === "ok" ? 200 : 503,
+        data,
+        corsOrigin
+      );
     } catch {
       return send(res, 503, {
         status: "unavailable",
@@ -251,13 +307,19 @@ const server = http.createServer(async (req, res) => {
         count: 0,
         alerts: [],
         message: "Alert sources could not be checked."
-      }, origin);
+      }, corsOrigin);
     }
   }
 
-  return send(res, 404, { error: "Not found" }, origin);
+  return send(
+    res, 404,
+    { error: "Not found" },
+    corsOrigin
+  );
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`LifeGuard AI backend listening on port ${PORT}`);
+  console.log(
+    `LifeGuard AI backend listening on port ${PORT}`
+  );
 });
