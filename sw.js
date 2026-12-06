@@ -1,9 +1,12 @@
 "use strict";
 
-const CACHE_NAME = "lifeguard-ai-v3";
+const CACHE_NAME = "lifeguard-ai-v3.1";
+
 const APP_FILES = [
   "./",
-  "./index.html"
+  "./index.html",
+  "./lifeguard-notification-icon.svg",
+  "./lifeguard-notification-badge.svg"
 ];
 
 self.addEventListener("install", event => {
@@ -26,22 +29,28 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("push", event => {
   let data = {};
+
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { body: event.data ? event.data.text() : "New safety update." };
+    data = {
+      body: event.data ? event.data.text() : "New safety update."
+    };
   }
 
   const title = String(data.title || "LifeGuard AI Alert").slice(0, 120);
+
   const options = {
     body: String(data.body || "Open LifeGuard AI to review this update.").slice(0, 250),
-    icon: "./icon-192.png",
-    badge: "./icon-192.png",
+    icon: "./lifeguard-notification-icon.svg",
+    badge: "./lifeguard-notification-badge.svg",
     tag: String(data.tag || "lifeguard-ai-alert").slice(0, 100),
     data: { url: "./" }
   };
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(
+    self.registration.showNotification(title, options)
+  );
 });
 
 self.addEventListener("notificationclick", event => {
