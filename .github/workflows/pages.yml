@@ -1,3 +1,4 @@
+
 name: Deploy LifeGuard AI Website
 
 on:
@@ -29,7 +30,7 @@ jobs:
           cp Lifeguard-ai-v3-preview.html _site/index.html
           cp sw.js _site/sw.js
           cp lifeguard-notification-icon.svg _site/lifeguard-notification-icon.svg
-          cp lifeguard-notification-badge.svg _site/lifeguard-notification-badge.svg
+          cp lifeguard-notification-badge.svg/ifeguard-notification-badge.svg _site/lifeguard-notification-badge.svg
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
