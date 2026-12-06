@@ -8,6 +8,7 @@ on:
       - main
     paths:
       - 'Lifeguard-ai-v3-preview.html'
+      - 'lifeguard-notification-icon.svg'
       - '.github/workflows/android-v3-build.yml'
       - 'LifeGuardAI-Android-Starter.zip'
 
@@ -46,6 +47,7 @@ jobs:
           set -euo pipefail
           test -f LifeGuardAI-Android-Starter.zip
           test -f Lifeguard-ai-v3-preview.html
+          test -f lifeguard-notification-icon.svg
           mkdir -p android-src
           unzip -q LifeGuardAI-Android-Starter.zip -d android-src
 
@@ -108,7 +110,18 @@ jobs:
           assets.mkdir(parents=True, exist_ok=True)
 
           html = Path("Lifeguard-ai-v3-preview.html")
+          if not html.is_file():
+              raise SystemExit("V3 HTML missing")
+
           (assets / "index.html").write_bytes(html.read_bytes())
+
+          icon = Path("lifeguard-notification-icon.svg")
+          if not icon.is_file():
+              raise SystemExit("Notification icon SVG missing")
+
+          (assets / "lifeguard-notification-icon.svg").write_bytes(
+              icon.read_bytes()
+          )
 
           kotlin = f'''package {package_name}
 
@@ -206,7 +219,7 @@ jobs:
 
           gradle.write_text(text)
 
-          print("V3 HTML installed successfully")
+          print("V3 HTML and notification icon installed successfully")
           print("Android package:", package_name)
           print("Version: 3.0.0")
           PY
