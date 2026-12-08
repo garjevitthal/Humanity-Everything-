@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LifeGuard AI 4.0 · One World · One Humanity</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0b0f19" />
   <link rel="preconnect" href="https://googleapis.com">
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
@@ -37,7 +36,6 @@
       min-height: 100vh;
     }
 
-    /* Top App Bar */
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -50,7 +48,6 @@
       gap: 10px;
       font-size: 1.25rem;
       font-weight: 800;
-      letter-spacing: -0.3px;
     }
     .brand-icon {
       width: 36px;
@@ -80,9 +77,7 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .sos-setting-btn:active { background: #28334d; }
 
-    /* Location Pill */
     .loc-chip {
       display: flex;
       align-items: center;
@@ -94,8 +89,6 @@
       font-size: 0.84rem;
       color: #cbd5e1;
       margin-bottom: 18px;
-      backdrop-filter: blur(8px);
-      line-height: 1.4;
     }
     .loc-dot {
       width: 8px;
@@ -106,7 +99,6 @@
       flex-shrink: 0;
     }
 
-    /* Emergency SOS Hero Button */
     .sos-hero {
       width: 100%;
       background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
@@ -122,12 +114,10 @@
       gap: 10px;
       cursor: pointer;
       box-shadow: 0 10px 25px rgba(234, 67, 53, 0.38), inset 0 1px 1px rgba(255,255,255,0.3);
-      transition: transform 0.15s ease;
       margin-bottom: 14px;
     }
     .sos-hero:active { transform: scale(0.98); }
 
-    /* Quick Dial Cards */
     .dial-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -144,9 +134,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      transition: transform 0.15s, background 0.2s;
     }
-    .dial-card:active { transform: scale(0.97); background: var(--surface-2); }
     .dial-icon {
       width: 40px;
       height: 40px;
@@ -199,7 +187,6 @@
       margin-bottom: 16px;
     }
 
-    /* Glowing Multi-Color Google AI Pill Button */
     .g-ai-btn-wrap {
       position: relative;
       display: flex;
@@ -209,7 +196,7 @@
     .g-ai-glow {
       position: absolute;
       width: 240px;
-      height: 54px;
+      height: 56px;
       border-radius: 99px;
       background: linear-gradient(90deg, var(--g-blue), var(--g-red), var(--g-yellow), var(--g-green), var(--g-blue));
       background-size: 300% 300%;
@@ -236,11 +223,9 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 6px 20px rgba(0,0,0,0.4);
-      transition: transform 0.15s ease;
     }
     .g-ai-btn:active { transform: scale(0.96); }
 
-    /* Google 4-Dot Voice Equalizer Animation */
     .g-dots {
       display: inline-flex;
       align-items: center;
@@ -274,7 +259,6 @@
       100% { height: 18px; }
     }
 
-    /* Quick Suggestion Chips */
     .chips-row {
       display: flex;
       flex-wrap: wrap;
@@ -296,7 +280,6 @@
       border-color: var(--g-blue);
     }
 
-    /* AI Response Card */
     .ai-reply {
       margin-top: 16px;
       background: #0d1320;
@@ -356,3 +339,29 @@
       white-space: nowrap;
     }
 
+    /* Bottom Navigation */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(19, 25, 38, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 8px;
+      z-index: 100;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 14px;
+      border-radius: 99px;
+    }
