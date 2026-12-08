@@ -3,217 +3,346 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LifeGuard AI 4.0 · One World · One Humanity</title>
+  <title>LifeGuard AI 4.0 · Google-Style Smart Safety</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
+      --bg: #0b0f19;
+      --surface: #131926;
+      --surface-2: #1c2436;
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --red: #ef4444;
-      --blue: #3b82f6;
-      --green: #10b981;
+      --g-blue: #4285F4;
+      --g-red: #EA4335;
+      --g-yellow: #FBBC05;
+      --g-green: #34A853;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 90px; }
 
-    /* 3D Card Effect */
-    .card-3d {
-      background: linear-gradient(145deg, #1e293b, #162032);
-      border-radius: 18px;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top center, #172038 0%, var(--bg) 55%);
+      color: var(--text);
       padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 20px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.06);
+      padding-bottom: 96px;
+      min-height: 100vh;
     }
 
-    /* Header */
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .brand { font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .badge { background: var(--blue); font-size: 0.7rem; padding: 2px 8px; border-radius: 12px; }
-    .location-bar { font-size: 0.85rem; color: #38bdf8; background: rgba(56, 189, 248, 0.1); padding: 10px 12px; border-radius: 12px; margin-bottom: 16px; line-height: 1.4; }
-
-    /* 3D SOS Button */
-    .sos-btn {
-      width: 100%;
-      background: linear-gradient(145deg, #ef4444, #b91c1c);
-      color: white;
-      border: none;
-      border-radius: 18px;
-      padding: 20px;
-      font-size: 1.15rem;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 8px 0 #7f1d1d, 0 15px 25px rgba(239, 68, 68, 0.4);
-      transition: transform 0.1s;
-      margin-bottom: 22px;
-    }
-    .sos-btn:active { transform: translateY(4px); box-shadow: 0 4px 0 #7f1d1d; }
-
-    /* Quick Call Grid */
-    .call-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    .call-card {
-      text-decoration: none;
-      color: white;
-      padding: 14px;
-      border-radius: 16px;
-      text-align: center;
-      font-weight: 700;
-      box-shadow: 0 6px 15px rgba(0,0,0,0.3);
-    }
-    .c-112 { background: linear-gradient(145deg, #dc2626, #991b1b); }
-    .c-1930 { background: linear-gradient(145deg, #2563eb, #1d4ed8); }
-
-    /* Voice AI Section */
-    .section-title { font-size: 0.95rem; color: #38bdf8; margin-bottom: 8px; font-weight: 700; }
-    .ai-box { text-align: center; border: 1px solid rgba(59, 130, 246, 0.4); }
-    .mic-btn {
-      background: linear-gradient(145deg, #3b82f6, #1d4ed8);
-      color: white; border: none; padding: 14px 26px;
-      border-radius: 50px; font-size: 1rem; font-weight: 700; margin-top: 10px; cursor: pointer;
-      box-shadow: 0 6px 15px rgba(37, 99, 235, 0.4);
-    }
-    .mic-btn.listening { background: #ef4444; animation: pulse 1s infinite; }
-    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
-    
-    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
-    .chip {
-      background: #0f172a; color: #cbd5e1; border: 1px solid #334155;
-      padding: 5px 10px; border-radius: 20px; font-size: 0.78rem; cursor: pointer;
-    }
-    .ai-response {
-      margin-top: 14px; text-align: left; background: #0f172a;
-      padding: 12px; border-radius: 12px; border-left: 4px solid var(--green);
-      display: none; font-size: 0.9rem; line-height: 1.5;
-    }
-
-    /* Nearby Help List */
-    .nearby-item {
-      background: #0f172a;
-      padding: 12px;
-      border-radius: 12px;
-      margin-top: 10px;
+    /* Top App Bar (Google Material 3 Style) */
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 14px;
     }
-    .nearby-info { font-size: 0.85rem; }
-    .nearby-dist { font-size: 0.75rem; color: var(--green); font-weight: 700; margin-top: 2px; }
-    .map-btn {
-      background: #1e293b; color: #38bdf8; text-decoration: none;
-      padding: 8px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 700;
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      white-space: nowrap;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--g-blue), #1a73e8);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 12px rgba(66, 133, 244, 0.4);
+    }
+    .ver-pill {
+      font-size: 0.7rem;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(66, 133, 244, 0.18);
+      color: #8ab4f8;
+      border: 1px solid rgba(138, 180, 248, 0.3);
+    }
+    .sos-setting-btn {
+      background: var(--surface-2);
+      color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .sos-setting-btn:active { background: #28334d; }
+
+    /* Location Pill */
+    .loc-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(28, 36, 54, 0.85);
+      border: 1px solid rgba(255,255,255,0.07);
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+      backdrop-filter: blur(8px);
+    }
+    .loc-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--g-green);
+      box-shadow: 0 0 8px var(--g-green);
+      flex-shrink: 0;
     }
 
-    /* Bottom Navigation Bar */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(10px);
-      display: flex; justify-content: space-around;
-      padding: 12px 8px;
-      border-top: 1px solid rgba(255,255,255,0.1);
-      z-index: 100;
+    /* Emergency SOS Hero Button */
+    .sos-hero {
+      width: 100%;
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: #fff;
+      border: none;
+      border-radius: 22px;
+      padding: 18px 20px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(234, 67, 53, 0.38), inset 0 1px 1px rgba(255,255,255,0.3);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      margin-bottom: 14px;
     }
-    .nav-item {
-      background: none; border: none; color: var(--text);
-      font-size: 0.85rem; font-weight: 600; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    .sos-hero:active {
+      transform: scale(0.98);
+      box-shadow: 0 4px 12px rgba(234, 67, 53, 0.3);
     }
-    .portal-trigger { color: #38bdf8; }
 
-    /* Slide-up Drawer for Your 20 Portals */
-    .drawer {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      display: none; align-items: flex-end; z-index: 200;
+    /* Quick Dial Cards */
+    .dial-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
     }
-    .drawer.open { display: flex; }
-    .drawer-content {
-      background: #1e293b; width: 100%; max-height: 82vh;
-      border-radius: 24px 24px 0 0; padding: 20px; overflow-y: auto;
+    .dial-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 18px;
+      padding: 14px;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.15s, background 0.2s;
     }
-    .drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .close-btn { background: #334155; color: white; border: none; padding: 6px 12px; border-radius: 10px; font-weight: bold; }
-    .portals-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .portal-link {
-      background: #0f172a; color: #e2e8f0; text-decoration: none;
-      padding: 12px; border-radius: 12px; font-size: 0.85rem;
-      display: flex; align-items: center; gap: 8px;
-      border: 1px solid rgba(255,255,255,0.05);
+    .dial-card:active { transform: scale(0.97); background: var(--surface-2); }
+    .dial-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
     }
-  </style>
-</head>
-<body>
+    .d-red { background: rgba(234, 67, 53, 0.18); color: #f87171; }
+    .d-blue { background: rgba(66, 133, 244, 0.18); color: #60a5fa; }
+    .dial-title { font-weight: 800; font-size: 0.98rem; }
+    .dial-sub { font-size: 0.74rem; color: var(--muted); }
 
-  <div class="header">
-    <div class="brand">🛡️ LifeGuard AI <span class="badge">4.0</span></div>
-    <button onclick="saveContact()" style="background:#334155; color:white; border:none; padding:6px 10px; border-radius:10px; font-size:0.8rem;">⚙️ SOS नंबर</button>
-  </div>
+    /* =========================================================
+       GOOGLE GEMINI / ASSISTANT GLOWING AI CARD & BUTTON
+    ========================================================= */
+    .google-ai-card {
+      position: relative;
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 20px 16px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+    /* Top 4-color Google accent bar */
+    .google-ai-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--g-blue), var(--g-red), var(--g-yellow), var(--g-green));
+    }
 
-  <div class="location-bar" id="locText">📍 आपकी सटीक लोकेशन और पता खोजा जा रहा है...</div>
+    .ai-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #8ab4f8, #f28b82, #fdd663, #81c995);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .ai-sub {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
 
-  <!-- 3D SOS Button -->
-  <button class="sos-btn" onclick="sendSOS()">🚨 SOS: परिवार को लाइव लोकेशन भेजें</button>
+    /* Glowing Multi-Color Google AI Pill Button */
+    .g-ai-btn-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .g-ai-glow {
+      position: absolute;
+      width: 240px;
+      height: 56px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--g-blue), var(--g-red), var(--g-yellow), var(--g-green), var(--g-blue));
+      background-size: 300% 300%;
+      filter: blur(12px);
+      opacity: 0.65;
+      animation: googleGradient 4s ease infinite;
+      z-index: 0;
+    }
+    .g-ai-btn {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border-radius: 99px;
+      border: 2px solid transparent;
+      background:
+        linear-gradient(#161e2e, #161e2e) padding-box,
+        linear-gradient(90deg, var(--g-blue), var(--g-red), var(--g-yellow), var(--g-green)) border-box;
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      transition: transform 0.15s ease;
+    }
+    .g-ai-btn:active { transform: scale(0.96); }
 
-  <!-- Direct Calls -->
-  <div class="call-grid">
-    <a href="tel:112" class="call-card c-112">📞 112 इमरजेंसी</a>
-    <a href="tel:1930" class="call-card c-1930">🚓 1930 साइबर मदद</a>
-  </div>
+    /* Google 4-Dot Voice Equalizer Animation */
+    .g-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 16px;
+    }
+    .g-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 99px;
+      transition: height 0.2s;
+    }
+    .g-dots span:nth-child(1) { background: var(--g-blue); }
+    .g-dots span:nth-child(2) { background: var(--g-red); }
+    .g-dots span:nth-child(3) { background: var(--g-yellow); }
+    .g-dots span:nth-child(4) { background: var(--g-green); }
 
-  <!-- STEP 2: Live Voice AI First-Aid Assistant -->
-  <div class="card-3d ai-box">
-    <div class="section-title">🎙️ AI फर्स्ट-एड असिस्टेंट (बोलकर मदद माँगें)</div>
-    <p style="font-size:0.83rem; color:#cbd5e1;">माइक दबाकर समस्या बोलें या नीचे दिए विकल्प चुनें:</p>
-    <button class="mic-btn" id="micBtn" onclick="startVoiceAI()">🎤 बोलने के लिए दबाएं</button>
-    
-    <div class="quick-chips">
-      <button class="chip" onclick="giveFirstAid('snake')">🐍 सांप काटना</button>
-      <button class="chip" onclick="giveFirstAid('burn')">🔥 जल जाना</button>
-      <button class="chip" onclick="giveFirstAid('bleeding')">🩸 खून बहना</button>
-      <button class="chip" onclick="giveFirstAid('heart')">❤️ सीने में दर्द</button>
-      <button class="chip" onclick="giveFirstAid('shock')">⚡ करंट लगना</button>
-    </div>
+    .g-ai-btn.listening .g-dots span {
+      animation: voiceWave 0.7s ease-in-out infinite alternate;
+    }
+    .g-ai-btn.listening .g-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .g-ai-btn.listening .g-dots span:nth-child(3) { animation-delay: 0.3s; }
+    .g-ai-btn.listening .g-dots span:nth-child(4) { animation-delay: 0.45s; }
 
-    <div class="ai-response" id="aiOutput"></div>
-  </div>
+    @keyframes googleGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes voiceWave {
+      0% { height: 5px; }
+      100% { height: 18px; }
+    }
 
-  <!-- STEP 3: Live Near Me Emergency Services (All India) -->
-  <div class="card-3d">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <div class="section-title" style="margin:0;">🏥 आपके पास की तत्काल मदद (Near Me)</div>
-      <button onclick="refreshNearby()" style="background:#334155; color:#38bdf8; border:none; padding:4px 8px; border-radius:8px; font-size:0.75rem;">🔄 रिफ्रेश</button>
-    </div>
-    <div id="nearbyList" style="margin-top:8px;">
-      <p style="font-size:0.85rem; color:#94a3b8;">GPS लोकेशन मिलते ही नज़दीकी अस्पताल और पुलिस स्टेशन की लिस्ट यहाँ दिखेगी...</p>
-    </div>
-  </div>
+    /* Quick Suggestion Chips (Google Assistant Style) */
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .g-chip {
+      background: var(--surface-2);
+      color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.09);
+      padding: 7px 13px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .g-chip:active {
+      background: rgba(66, 133, 244, 0.2);
+      border-color: var(--g-blue);
+      transform: scale(0.96);
+    }
 
-  <!-- Bottom Navigation -->
-  <div class="bottom-nav">
-    <button class="nav-item" onclick="window.scrollTo({top:0, behavior:'smooth'})">🏠<span>होम</span></button>
-    <button class="nav-item" onclick="sendSOS()">📍<span>लोकेशन SMS</span></button>
-    <button class="nav-item portal-trigger" onclick="toggleDrawer(true)">💠<span>सभी 20 पोर्टल</span></button>
-  </div>
+    /* AI Response Card */
+    .ai-reply {
+      margin-top: 16px;
+      background: #0d1320;
+      border: 1px solid rgba(66, 133, 244, 0.35);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-  <!-- Drawer Containing All Your 20 Original Portals -->
-  <div class="drawer" id="portalDrawer">
-    <div class="drawer-content">
-      <div class="drawer-header">
-        <h3>💠 सभी 20 आधिकारिक संसाधन</h3>
-        <button class="close-btn" onclick="toggleDrawer(false)">✖ बंद करें</button>
-      </div>
-      <div class="portals-grid">
-        <a class="portal-link" href="https://ndma.gov.in" target="_blank">🛡 Disaster Management</a>
-        <a class="portal-link" href="https://imd.gov.in" target="_blank">🌦 Weather Alert (IMD)</a>
-        <a class="portal-link" href="https://imd.gov.in" target="_blank">🌀 Cyclone Alert</a>
-        <a class="portal-link" href="https://imd.gov.in" target="_blank">🌧 Rain Alert</a>
-        <a class="portal-link" href="https://india-water.gov.in" target="_blank">🌊 Flood Alert</a>
-        <a class="portal-link" href="https://seismo.gov.in" target="_blank">🌍 Earthquake Alert</a>
-        <a class="portal-link" href="https://fsi.nic.in" target="_blank">🔥 Forest Fire Alert</a>
-        <a class="portal-link" href="https://cpcb.gov.in" target="_blank">🌫 Air Quality (AQI)</a>
-        <a class="portal-link" href="https://bbc.com" target="_blank">🌐 International News</a>
-        <a class="portal-link" href="https://cybercrime.gov.in" target="_blank">🔐 Cyber Safety</a>
-        <a class="portal-link" href="https://mohfw.gov.in" target="_blank">🏥 Health (eSanjeevani)</a>
+    /* Near Me Section */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .sec-title { font-size: 0.95rem; font-weight: 700; color: #e2e8f0; }
+    .refresh-pill {
+      background: rgba(66, 133, 244, 0.15);
+      color: #8ab4f8;
+      border: none;
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nearby-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
