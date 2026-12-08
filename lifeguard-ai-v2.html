@@ -19,434 +19,75 @@
  --red:#EA4335;
  --green:#34A853
 }
-*{
- box-sizing:border-box;
- margin:0;
- padding:0;
- font-family:Arial,'Noto Sans',system-ui,sans-serif;
- -webkit-tap-highlight-color:transparent
-}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,'Noto Sans',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{
- background:radial-gradient(circle at top center,#172038 0%,var(--bg) 55%);
- color:var(--text);
- padding:16px;
- padding-bottom:100px;
- min-height:100vh
-}
+body{background:radial-gradient(circle at top center,#172038 0%,var(--bg) 55%);color:var(--text);padding:16px;padding-bottom:100px;min-height:100vh}
 button,a,input,select{font:inherit}
 button{cursor:pointer}
-.top-bar{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:8px;
- margin-bottom:14px
-}
-.brand{
- display:flex;
- align-items:center;
- gap:9px;
- font-size:1.15rem;
- font-weight:800;
- min-width:0
-}
-.brand-icon{
- width:42px;
- height:42px;
- border-radius:12px;
- background:linear-gradient(135deg,var(--blue),#1a73e8);
- display:grid;
- place-items:center;
- font-size:1.3rem;
- flex-shrink:0
-}
-.ver-pill{
- display:inline-block;
- margin-top:4px;
- font-size:.62rem;
- padding:3px 8px;
- border-radius:99px;
- background:#4285f42e;
- color:#8ab4f8;
- border:1px solid #8ab4f84d
-}
-.header-actions{
- display:flex;
- gap:6px;
- align-items:center
-}
-.small-btn{
- background:var(--surface2);
- color:#e2e8f0;
- border:1px solid #ffffff18;
- padding:8px 10px;
- border-radius:99px;
- font-size:.75rem;
- font-weight:700
-}
-.language-panel{
- display:none;
- background:var(--surface);
- border:1px solid #4285f466;
- border-radius:16px;
- padding:14px;
- margin-bottom:14px
-}
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:9px;font-size:1.15rem;font-weight:800;min-width:0}
+.brand-icon{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--blue),#1a73e8);display:grid;place-items:center;font-size:1.3rem;flex-shrink:0}
+.ver-pill{display:inline-block;margin-top:4px;font-size:.62rem;padding:3px 8px;border-radius:99px;background:#4285f42e;color:#8ab4f8;border:1px solid #8ab4f84d}
+.header-actions{display:flex;gap:6px;align-items:center}
+.small-btn{background:var(--surface2);color:#e2e8f0;border:1px solid #ffffff18;padding:8px 10px;border-radius:99px;font-size:.75rem;font-weight:700}
+.language-panel{display:none;background:var(--surface);border:1px solid #4285f466;border-radius:16px;padding:14px;margin-bottom:14px}
 .language-panel.open{display:block}
-.language-panel label{
- display:block;
- font-size:.82rem;
- font-weight:700;
- margin-bottom:7px
-}
-.sos-hero{
- width:100%;
- background:linear-gradient(135deg,#ef4444,#dc2626);
- color:#fff;
- border:0;
- border-radius:22px;
- padding:18px 16px;
- font-size:1.05rem;
- font-weight:800;
- display:flex;
- align-items:center;
- justify-content:center;
- gap:10px;
- box-shadow:0 10px 25px #ea433561;
- margin-bottom:12px
-}
-.dial-row{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:10px;
- margin-bottom:16px
-}
-.dial-card{
- background:var(--surface);
- border:1px solid #ffffff12;
- border-radius:18px;
- padding:13px;
- text-decoration:none;
- color:var(--text);
- display:flex;
- align-items:center;
- gap:10px;
- min-width:0
-}
-.dial-icon{
- width:38px;
- height:38px;
- border-radius:12px;
- display:grid;
- place-items:center;
- font-size:1.1rem;
- flex-shrink:0
-}
+.language-panel label{display:block;font-size:.82rem;font-weight:700;margin-bottom:7px}
+.sos-hero{width:100%;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border:0;border-radius:22px;padding:18px 16px;font-size:1.05rem;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 25px #ea433561;margin-bottom:12px}
+.dial-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.dial-card{background:var(--surface);border:1px solid #ffffff12;border-radius:18px;padding:13px;text-decoration:none;color:var(--text);display:flex;align-items:center;gap:10px;min-width:0}
+.dial-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:1.1rem;flex-shrink:0}
 .d-red{background:#ea43352e;color:#f87171}
 .d-blue{background:#4285f42e;color:#60a5fa}
 .dial-title{font-weight:800;font-size:.92rem}
-.dial-sub{
- font-size:.72rem;
- color:var(--muted);
- line-height:1.4
-}
-.google-ai-card,.section-card{
- background:var(--surface);
- border-radius:22px;
- padding:18px 15px;
- margin-bottom:15px;
- border:1px solid #ffffff12;
- box-shadow:0 12px 30px #0005
-}
+.dial-sub{font-size:.72rem;color:var(--muted);line-height:1.4}
+.google-ai-card,.section-card{background:var(--surface);border-radius:22px;padding:18px 15px;margin-bottom:15px;border:1px solid #ffffff12;box-shadow:0 12px 30px #0005}
 .google-ai-card{position:relative;overflow:hidden}
-.google-ai-card:before{
- content:"";
- position:absolute;
- top:0;
- left:0;
- right:0;
- height:3px;
- background:linear-gradient(90deg,var(--blue),var(--red),#fbbc05,var(--green))
-}
-.ai-header{
- text-align:center;
- font-size:1rem;
- font-weight:800;
- background:linear-gradient(90deg,#8ab4f8,#f28b82,#fdd663,#81c995);
- -webkit-background-clip:text;
- -webkit-text-fill-color:transparent;
- margin-bottom:6px
-}
-.ai-sub{
- text-align:center;
- font-size:.8rem;
- color:var(--muted);
- margin-bottom:14px;
- line-height:1.5
-}
-.g-ai-btn-wrap{
- display:flex;
- justify-content:center;
- margin-bottom:12px
-}
-.g-ai-btn{
- display:inline-flex;
- align-items:center;
- justify-content:center;
- gap:9px;
- padding:13px 25px;
- border-radius:99px;
- border:2px solid #4285f4;
- background:#161e2e;
- color:white;
- font-weight:700
-}
+.google-ai-card:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--red),#fbbc05,var(--green))}
+.ai-header{text-align:center;font-size:1rem;font-weight:800;background:linear-gradient(90deg,#8ab4f8,#f28b82,#fdd663,#81c995);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.ai-sub{text-align:center;font-size:.8rem;color:var(--muted);margin-bottom:14px;line-height:1.5}
+.g-ai-btn-wrap{display:flex;justify-content:center;margin-bottom:12px}
+.g-ai-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 25px;border-radius:99px;border:2px solid #4285f4;background:#161e2e;color:white;font-weight:700}
 .g-dots{letter-spacing:3px;color:#8ab4f8}
 .g-ai-btn.listening{box-shadow:0 0 0 5px #4285f42e}
-.chips-row{
- display:flex;
- flex-wrap:wrap;
- justify-content:center;
- gap:7px
-}
-.g-chip,.action{
- background:var(--surface2);
- color:#e2e8f0;
- border:1px solid #ffffff18;
- padding:8px 12px;
- border-radius:99px;
- font-size:.78rem;
- font-weight:700
-}
-.ai-reply{
- margin-top:13px;
- background:#0d1320;
- border:1px solid #4285f45c;
- border-radius:14px;
- padding:12px;
- font-size:.86rem;
- line-height:1.55;
- display:none;
- white-space:pre-wrap
-}
+.chips-row{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.g-chip,.action{background:var(--surface2);color:#e2e8f0;border:1px solid #ffffff18;padding:8px 12px;border-radius:99px;font-size:.78rem;font-weight:700}
+.ai-reply{margin-top:13px;background:#0d1320;border:1px solid #4285f45c;border-radius:14px;padding:12px;font-size:.86rem;line-height:1.55;display:none;white-space:pre-wrap}
 .section-card{padding:15px}
-.sec-head{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:8px;
- margin-bottom:10px
-}
-.sec-title{
- font-size:.94rem;
- font-weight:800;
- color:#e2e8f0
-}
-.refresh-pill{
- background:#4285f426;
- color:#8ab4f8;
- border:0;
- padding:7px 11px;
- border-radius:99px;
- font-size:.74rem;
- font-weight:700
-}
-.nearby-title-wrap{
- display:flex;
- align-items:center;
- gap:9px
-}
-.nearby-3d-icon{
- width:36px;
- height:36px;
- display:grid;
- place-items:center;
- border-radius:12px;
- background:linear-gradient(145deg,#60a5fa,#0754bd);
- box-shadow:0 5px 0 #063b83,0 8px 14px #0006;
- font-size:1.15rem;
- transform:translateY(-2px)
-}
-.nearby-row{
- display:flex;
- justify-content:space-between;
- align-items:center;
- background:var(--surface2);
- padding:11px;
- border-radius:13px;
- margin-top:8px;
- gap:10px
-}
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.sec-title{font-size:.94rem;font-weight:800;color:#e2e8f0}
+.refresh-pill{background:#4285f426;color:#8ab4f8;border:0;padding:7px 11px;border-radius:99px;font-size:.74rem;font-weight:700}
+.nearby-title-wrap{display:flex;align-items:center;gap:9px}
+.nearby-3d-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#60a5fa,#0754bd);box-shadow:0 5px 0 #063b83,0 8px 14px #0006;font-size:1.15rem;transform:translateY(-2px)}
+.nearby-row{display:flex;justify-content:space-between;align-items:center;background:var(--surface2);padding:11px;border-radius:13px;margin-top:8px;gap:10px}
 .nearby-name{font-size:.84rem;font-weight:700}
-.nearby-meta{
- font-size:.72rem;
- color:#81c995;
- margin-top:3px
-}
-.route-btn{
- background:#4285f42e;
- color:#8ab4f8;
- text-decoration:none;
- padding:8px 11px;
- border-radius:99px;
- font-size:.74rem;
- font-weight:700;
- white-space:nowrap
-}
-.action.primary{
- background:linear-gradient(120deg,#087dc4,#12a9bd);
- border:0;
- color:#fff
-}
+.nearby-meta{font-size:.72rem;color:#81c995;margin-top:3px}
+.route-btn{background:#4285f42e;color:#8ab4f8;text-decoration:none;padding:8px 11px;border-radius:99px;font-size:.74rem;font-weight:700;white-space:nowrap}
+.action.primary{background:linear-gradient(120deg,#087dc4,#12a9bd);border:0;color:#fff}
 .action.danger{background:#b91c1c;color:#fff;border:0}
-.action-row{
- display:flex;
- flex-wrap:wrap;
- gap:8px;
- margin-top:10px
-}
-.field{
- width:100%;
- background:#0d1320;
- color:#fff;
- border:1px solid #ffffff25;
- padding:12px;
- border-radius:12px;
- margin:7px 0
-}
-.note{
- font-size:.73rem;
- color:var(--muted);
- line-height:1.55;
- margin-top:8px
-}
-.service-grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:9px;
- margin-top:12px
-}
-.service-link{
- display:flex;
- flex-direction:column;
- gap:6px;
- background:linear-gradient(145deg,#1c2a43,#111b2d);
- border:1px solid #ffffff15;
- border-radius:14px;
- padding:12px;
- text-decoration:none;
- color:#f1f5f9;
- min-height:96px
-}
+.action-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.field{width:100%;background:#0d1320;color:#fff;border:1px solid #ffffff25;padding:12px;border-radius:12px;margin:7px 0}
+.note{font-size:.73rem;color:var(--muted);line-height:1.55;margin-top:8px}
+.service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.service-link{display:flex;flex-direction:column;gap:6px;background:linear-gradient(145deg,#1c2a43,#111b2d);border:1px solid #ffffff15;border-radius:14px;padding:12px;text-decoration:none;color:#f1f5f9;min-height:96px}
 .service-link .emoji{font-size:1.35rem}
 .service-link strong{font-size:.82rem}
-.service-link small{
- font-size:.69rem;
- color:var(--muted);
- line-height:1.35
-}
+.service-link small{font-size:.69rem;color:var(--muted);line-height:1.35}
 .panel-hidden{display:none}
 .panel-open{display:block}
-.feature-buttons{
- display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:8px;
- margin-top:13px
-}
-.feature-btn{
- min-height:76px;
- border:1px solid #ffffff20;
- border-radius:15px;
- background:linear-gradient(145deg,#263a5b,#111c30);
- color:#f1f5f9;
- font-size:.76rem;
- font-weight:800;
- padding:10px 5px;
- line-height:1.4;
- box-shadow:0 5px 0 #080e19,0 8px 13px #0005
-}
-.feature-btn:active{
- transform:translateY(3px);
- box-shadow:0 2px 0 #080e19
-}
-.feature-panel{
- background:#0d1524;
- border:1px solid #4285f455;
- border-radius:15px;
- padding:13px;
- margin-top:11px
-}
-.feature-panel h3{
- font-size:.9rem;
- margin-bottom:8px;
- color:#bfdbfe
-}
-.feature-panel p{
- color:#cbd5e1;
- font-size:.8rem;
- line-height:1.6;
- margin-top:7px
-}
-.feature-panel ul{
- padding-left:19px;
- margin-top:8px;
- color:#cbd5e1;
- font-size:.8rem;
- line-height:1.7
-}
-.checklist label{
- display:flex;
- gap:9px;
- align-items:flex-start;
- padding:9px 0;
- color:#d9eaff;
- font-size:.85rem
-}
-.checklist input{
- margin-top:3px;
- accent-color:#39d8ff
-}
-.bottom-bar{
- position:fixed;
- bottom:0;
- left:0;
- right:0;
- background:#131926f2;
- backdrop-filter:blur(14px);
- border-top:1px solid #ffffff14;
- display:flex;
- justify-content:space-around;
- padding:9px 6px;
- z-index:20
-}
-.nav-btn{
- background:none;
- border:0;
- color:var(--muted);
- font-size:.72rem;
- font-weight:700;
- display:flex;
- flex-direction:column;
- align-items:center;
- gap:4px;
- padding:4px 12px
-}
-.status{
- font-size:.75rem;
- color:var(--muted);
- line-height:1.5;
- margin-top:8px
-}
-@media(max-width:390px){
- .brand{font-size:1rem}
- .ver-pill{font-size:.55rem}
- .small-btn{padding:7px 8px;font-size:.68rem}
- .dial-row{gap:7px}
- .dial-card{padding:10px;gap:7px}
- .dial-title{font-size:.82rem}
- .feature-btn{font-size:.69rem;padding:8px 3px}
-}
+.feature-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px}
+.feature-btn{min-height:76px;border:1px solid #ffffff20;border-radius:15px;background:linear-gradient(145deg,#263a5b,#111c30);color:#f1f5f9;font-size:.76rem;font-weight:800;padding:10px 5px;line-height:1.4;box-shadow:0 5px 0 #080e19,0 8px 13px #0005}
+.feature-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #080e19}
+.feature-panel{background:#0d1524;border:1px solid #4285f455;border-radius:15px;padding:13px;margin-top:11px}
+.feature-panel h3{font-size:.9rem;margin-bottom:8px;color:#bfdbfe}
+.feature-panel p{color:#cbd5e1;font-size:.8rem;line-height:1.6;margin-top:7px}
+.feature-panel ul{padding-left:19px;margin-top:8px;color:#cbd5e1;font-size:.8rem;line-height:1.7}
+.checklist label{display:flex;gap:9px;align-items:flex-start;padding:9px 0;color:#d9eaff;font-size:.85rem}
+.checklist input{margin-top:3px;accent-color:#39d8ff}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#131926f2;backdrop-filter:blur(14px);border-top:1px solid #ffffff14;display:flex;justify-content:space-around;padding:9px 6px;z-index:20}
+.nav-btn{background:none;border:0;color:var(--muted);font-size:.72rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 12px}
+.status{font-size:.75rem;color:var(--muted);line-height:1.5;margin-top:8px}
+@media(max-width:390px){.brand{font-size:1rem}.ver-pill{font-size:.55rem}.small-btn{padding:7px 8px;font-size:.68rem}.dial-row{gap:7px}.dial-card{padding:10px;gap:7px}.dial-title{font-size:.82rem}.feature-btn{font-size:.69rem;padding:8px 3px}}
 </style>
 </head>
 <body>
@@ -500,17 +141,11 @@ button{cursor:pointer}
 <div class="dial-row">
  <a class="dial-card" href="tel:112">
   <span class="dial-icon d-red">📞</span>
-  <span>
-   <span class="dial-title">Emergency 112</span><br>
-   <span class="dial-sub">India emergency number</span>
-  </span>
+  <span><span class="dial-title">Emergency 112</span><br><span class="dial-sub">India emergency number</span></span>
  </a>
  <a class="dial-card" href="tel:1930">
   <span class="dial-icon d-blue">🛡️</span>
-  <span>
-   <span class="dial-title">Cyber Help 1930</span><br>
-   <span class="dial-sub">Cyber financial fraud</span>
-  </span>
+  <span><span class="dial-title">Cyber Help 1930</span><br><span class="dial-sub">Cyber financial fraud</span></span>
  </a>
 </div>
 
@@ -558,35 +193,23 @@ button{cursor:pointer}
 
 <section class="section-card" id="nearbySection">
  <div class="sec-head">
-  <div class="nearby-title-wrap">
-   <span class="nearby-3d-icon" aria-hidden="true">📍</span>
-   <span class="sec-title">Nearby Help · India</span>
-  </div>
+  <div class="nearby-title-wrap"><span class="nearby-3d-icon" aria-hidden="true">📍</span><span class="sec-title">Nearby Help · India</span></div>
   <button class="refresh-pill" type="button" onclick="findNearby()">Find near me</button>
  </div>
  <p class="note">Location permission is requested only when you tap the button. Nearby results need internet and map data availability.</p>
- <div id="nearbyResults">
-  <p class="dial-sub">Search nearby hospitals, police stations and medical stores.</p>
- </div>
+ <div id="nearbyResults"><p class="dial-sub">Search nearby hospitals, police stations and medical stores.</p></div>
  <div class="status" id="regionStatus"></div>
 </section>
 
 <section class="section-card" id="servicesSection">
- <div class="sec-head">
-  <span class="sec-title">🧰 Safety & Support Services</span>
-  <button class="refresh-pill" type="button" onclick="toggleServices()">Service</button>
- </div>
+ <div class="sec-head"><span class="sec-title">🧰 Safety & Support Services</span><button class="refresh-pill" type="button" onclick="toggleServices()">Service</button></div>
  <p class="note">20 official and public information resources.</p>
- <div id="servicePanel" class="panel-hidden">
-  <div class="service-grid" id="serviceGrid"></div>
- </div>
-
+ <div id="servicePanel" class="panel-hidden"><div class="service-grid" id="serviceGrid"></div></div>
  <div class="feature-buttons" aria-label="Safety and support information">
   <button class="feature-btn" type="button" onclick="toggleFeature('personalSafety')">🛡️<br>Personal Safety</button>
   <button class="feature-btn" type="button" onclick="toggleFeature('officialAlerts')">🔔<br>Official Alerts</button>
   <button class="feature-btn" type="button" onclick="toggleFeature('aboutLifeGuard')">ℹ️<br>About LifeGuard AI</button>
  </div>
-
  <div class="feature-panel panel-hidden" id="personalSafety">
   <h3>🛡️ Personal Safety</h3>
   <p>Simple safety reminders for everyday situations.</p>
@@ -600,7 +223,6 @@ button{cursor:pointer}
   </ul>
   <p class="note">LifeGuard AI does not automatically contact police, emergency services or trusted contacts.</p>
  </div>
-
  <div class="feature-panel panel-hidden" id="officialAlerts">
   <h3>🔔 Official Alerts & Notifications</h3>
   <p>Use these official sources to check current weather and disaster warnings.</p>
@@ -616,7 +238,6 @@ button{cursor:pointer}
   <div id="alertStatus" class="status">Live alert feed is not connected. Please check official sources above.</div>
   <p class="note">Notification permission alone does not create a live alert service. This prototype does not currently receive or send government alerts.</p>
  </div>
-
  <div class="feature-panel panel-hidden" id="aboutLifeGuard">
   <h3>ℹ️ About LifeGuard AI</h3>
   <p>LifeGuard AI · One World · One Humanity is a safety-information prototype designed to make emergency numbers, safety guidance and public support resources easier to access.</p>
@@ -626,10 +247,7 @@ button{cursor:pointer}
 </section>
 
 <section class="section-card">
- <div class="sec-head">
-  <span class="sec-title">✉️ Emergency SMS Alert</span>
-  <button class="refresh-pill" type="button" onclick="toggleSms()">Open</button>
- </div>
+ <div class="sec-head"><span class="sec-title">✉️ Emergency SMS Alert</span><button class="refresh-pill" type="button" onclick="toggleSms()">Open</button></div>
  <div id="smsPanel" class="panel-hidden">
   <label class="note" for="contactNumber">Trusted emergency contact number</label>
   <input class="field" id="contactNumber" type="tel" inputmode="tel" maxlength="20" placeholder="Enter trusted contact number">
@@ -644,9 +262,7 @@ button{cursor:pointer}
 </section>
 
 <section class="section-card checklist">
- <div class="sec-head">
-  <span class="sec-title">☑ Personal Safety Checklist</span>
- </div>
+ <div class="sec-head"><span class="sec-title">☑ Personal Safety Checklist</span></div>
  <label><input type="checkbox" data-save-check="0">Keep emergency numbers accessible</label>
  <label><input type="checkbox" data-save-check="1">Share your safety plan with trusted people</label>
  <label><input type="checkbox" data-save-check="2">Keep essential medicines and documents ready</label>
@@ -692,50 +308,39 @@ const SERVICES = [
 function renderServices(){
  const grid = $("serviceGrid");
  grid.replaceChildren();
-
  SERVICES.forEach(([emoji,title,desc,url])=>{
   const a = document.createElement("a");
   a.className = "service-link";
   a.href = url;
   a.target = "_blank";
   a.rel = "noopener noreferrer";
-
   const e = document.createElement("span");
   e.className = "emoji";
   e.textContent = emoji;
-
   const t = document.createElement("strong");
   t.textContent = title;
-
   const d = document.createElement("small");
   d.textContent = desc;
-
   a.append(e,t,d);
   grid.append(a);
  });
 }
-
 renderServices();
 
 function toggleServices(){
  const p = $("servicePanel");
  p.classList.toggle("panel-hidden");
  p.classList.toggle("panel-open");
-
- if(p.classList.contains("panel-open")){
-  p.scrollIntoView({behavior:"smooth",block:"nearest"});
- }
+ if(p.classList.contains("panel-open")) p.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
 function toggleFeature(id){
  const panel = $(id);
  const wasOpen = panel.classList.contains("panel-open");
-
  document.querySelectorAll(".feature-panel").forEach(item=>{
   item.classList.remove("panel-open");
   item.classList.add("panel-hidden");
  });
-
  if(!wasOpen){
   panel.classList.remove("panel-hidden");
   panel.classList.add("panel-open");
@@ -774,7 +379,6 @@ function askSafety(topic){
   snakebite:"Move away from the snake. Keep the person calm and still, remove tight items near the affected area, and get urgent medical care. Do not cut, suck, ice, or tightly tie the affected area. Call 112 if urgent help is needed.",
   personal:"Move toward a safer public place if possible, contact someone you trust, and call 112 if you are in immediate danger."
  };
-
  showReply(replies[topic] || replies.emergency);
 }
 
@@ -782,7 +386,6 @@ function showReply(message){
  const box = $("aiReply");
  box.textContent = message;
  box.style.display = "block";
-
  if("speechSynthesis" in window){
   const utterance = new SpeechSynthesisUtterance(message);
   utterance.lang = $("voiceLang").value;
@@ -791,27 +394,49 @@ function showReply(message){
  }
 }
 
+/* UPDATED VOICE ASSISTANT */
 function startVoice(){
  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
  if(!SR){
-  alert("Speech input is not supported by this browser. You can use the on-screen safety options.");
+  alert("इस ब्राउज़र में Voice Input उपलब्ध नहीं है। कृपया Chrome में वेबसाइट खोलें।");
   return;
  }
 
  const rec = new SR();
- rec.lang = $("voiceLang").value;
+ rec.lang = $("voiceLang").value || "hi-IN";
  rec.interimResults = false;
  rec.maxAlternatives = 1;
 
  const btn = $("voiceButton");
+ btn.disabled = true;
 
- rec.onstart = () => btn.classList.add("listening");
- rec.onend = () => btn.classList.remove("listening");
+ rec.onstart = () => {
+  btn.classList.add("listening");
+  btn.innerHTML = "🎙️ Listening...";
+ };
 
- rec.onerror = () => {
+ rec.onend = () => {
   btn.classList.remove("listening");
-  alert("Voice input could not start. Please try again or use the text options.");
+  btn.disabled = false;
+  btn.innerHTML = '<span class="g-dots">● ● ● ●</span> Speak / बोलें';
+ };
+
+ rec.onerror = e => {
+  btn.classList.remove("listening");
+  btn.disabled = false;
+  btn.innerHTML = '<span class="g-dots">● ● ● ●</span> Speak / बोलें';
+
+  const errors = {
+   "not-allowed": "Microphone permission Allow करें।",
+   "service-not-allowed": "Browser की voice service उपलब्ध नहीं है।",
+   "audio-capture": "Microphone नहीं मिल रहा है।",
+   "no-speech": "आवाज़ सुनाई नहीं दी। फिर कोशिश करें।",
+   "network": "Voice service के लिए Internet जाँचें।",
+   "language-not-supported": "यह भाषा voice input में समर्थित नहीं है।"
+  };
+
+  alert("Voice error: " + (errors[e.error] || e.error || "Unknown error"));
  };
 
  rec.onresult = e => {
@@ -820,9 +445,9 @@ function startVoice(){
 
   if(/snake|सांप|सर्प|साप/.test(spoken)){
    topic = "snakebite";
-  }else if(/first aid|चोट|जखम|प्राथमिक उपचार/.test(spoken)){
+  } else if(/first aid|चोट|जखम|प्राथमिक उपचार/.test(spoken)){
    topic = "firstaid";
-  }else if(/personal|safety|सुरक्षा/.test(spoken)){
+  } else if(/personal|safety|सुरक्षा/.test(spoken)){
    topic = "personal";
   }
 
@@ -830,14 +455,20 @@ function startVoice(){
    "You said: " + spoken + "\n\n" +
    ({
     emergency:"If there is immediate danger, call 112.",
-    snakebite:"Snakebite: keep still and seek urgent medical care. Do not cut, suck, ice or tightly tie the area.",
+    snakebite:"Keep still and seek urgent medical care. Do not cut, suck, ice or tightly tie the affected area.",
     firstaid:"For serious injury or breathing difficulty, call 112 and seek medical help.",
     personal:"Move to a safer public place if possible and call 112 if in immediate danger."
    }[topic])
   );
  };
 
- rec.start();
+ try {
+  rec.start();
+ } catch(error) {
+  btn.disabled = false;
+  btn.innerHTML = '<span class="g-dots">● ● ● ●</span> Speak / बोलें';
+  alert("Voice could not start: " + error.message);
+ }
 }
 
 function validNumber(number){
@@ -846,12 +477,10 @@ function validNumber(number){
 
 function saveContact(){
  const number = $("contactNumber").value.trim();
-
  if(!validNumber(number)){
   alert("Enter a valid trusted contact number first.");
   return;
  }
-
  try{
   localStorage.setItem("lgai-trusted-contact",number);
   $("contactStatus").textContent = "Trusted contact saved on this device only.";
@@ -863,9 +492,7 @@ function saveContact(){
 try{
  const saved = localStorage.getItem("lgai-trusted-contact");
  if(saved) $("contactNumber").value = saved;
-}catch(error){
- // Local storage may be unavailable in private browsing.
-}
+}catch(error){}
 
 function openSms(number,message){
  window.location.href =
@@ -875,64 +502,43 @@ function openSms(number,message){
 
 function prepareSms(withLocation){
  let number = $("contactNumber").value.trim();
-
- try{
-  number = number || localStorage.getItem("lgai-trusted-contact");
- }catch(error){}
-
+ try{number = number || localStorage.getItem("lgai-trusted-contact");}catch(error){}
  if(!number || !validNumber(number)){
   alert("Please enter and save a trusted contact number first.");
   return;
  }
-
- const base =
-  "I may need assistance. Please contact me and check that I am safe.";
-
+ const base = "I may need assistance. Please contact me and check that I am safe.";
  if(!withLocation){
   openSms(number,base);
   return;
  }
-
  if(!navigator.geolocation){
   alert("GPS is not supported. You can prepare a normal SMS instead.");
   return;
  }
-
- $("contactStatus").textContent =
-  "Requesting location permission. Your location is used only to prepare this message.";
-
+ $("contactStatus").textContent = "Requesting location permission. Your location is used only to prepare this message.";
  navigator.geolocation.getCurrentPosition(
   position=>{
    const lat = position.coords.latitude.toFixed(6);
    const lon = position.coords.longitude.toFixed(6);
    const mapLink = "https://maps.google.com/?q=" + lat + "," + lon;
-
    openSms(number,base + " My location: " + mapLink);
   },
   ()=>{
    alert("Location permission was not granted. No location was added. You can prepare a normal SMS.");
    $("contactStatus").textContent = "Location was not shared.";
   },
-  {
-   enableHighAccuracy:true,
-   timeout:12000,
-   maximumAge:60000
-  }
+  {enableHighAccuracy:true,timeout:12000,maximumAge:60000}
  );
 }
 
 function startSOS(){
- const confirmed = confirm(
-  "Prepare an SOS message for your trusted contact? The app will ask permission for location. It will NOT send SMS automatically."
- );
-
+ const confirmed = confirm("Prepare an SOS message for your trusted contact? The app will ask permission for location. It will NOT send SMS automatically.");
  if(!confirmed) return;
-
  const panel = $("smsPanel");
  panel.classList.remove("panel-hidden");
  panel.classList.add("panel-open");
  panel.scrollIntoView({behavior:"smooth",block:"nearest"});
-
  prepareSms(true);
 }
 
@@ -940,13 +546,7 @@ function distanceKm(a,b,c,d){
  const R = 6371;
  const x = (c-a) * Math.PI/180;
  const y = (d-b) * Math.PI/180;
-
- const q =
-  Math.sin(x/2)**2 +
-  Math.cos(a*Math.PI/180) *
-  Math.cos(c*Math.PI/180) *
-  Math.sin(y/2)**2;
-
+ const q = Math.sin(x/2)**2 + Math.cos(a*Math.PI/180) * Math.cos(c*Math.PI/180) * Math.sin(y/2)**2;
  return 2 * R * Math.asin(Math.sqrt(q));
 }
 
@@ -960,214 +560,118 @@ async function overpassSearch(lat,lon,radius){
   '(node(around:' + radius + ',' + lat + ',' + lon + ')[amenity~"hospital|clinic|doctors|pharmacy|police"];' +
   'way(around:' + radius + ',' + lat + ',' + lon + ')[amenity~"hospital|clinic|doctors|pharmacy|police"];' +
   'relation(around:' + radius + ',' + lat + ',' + lon + ')[amenity~"hospital|clinic|doctors|pharmacy|police"];);out center tags;';
-
- const response = await fetch(
-  "https://overpass-api.de/api/interpreter",
-  {
-   method:"POST",
-   headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
-   body:"data=" + encodeURIComponent(query)
-  }
- );
-
- if(!response.ok){
-  throw new Error("Map service is busy or unavailable.");
- }
-
+ const response = await fetch("https://overpass-api.de/api/interpreter",{
+  method:"POST",
+  headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
+  body:"data=" + encodeURIComponent(query)
+ });
+ if(!response.ok) throw new Error("Map service is busy or unavailable.");
  return response.json();
 }
 
 function displayPlaces(elements,lat,lon,radius){
  const results = $("nearbyResults");
  results.replaceChildren();
-
  const seen = new Set();
  const rows = [];
-
  elements.forEach(el=>{
   const tags = el.tags || {};
-  const name =
-   tags.name ||
-   tags["name:en"] ||
-   tags.amenity ||
-   "Nearby service";
-
+  const name = tags.name || tags["name:en"] || tags.amenity || "Nearby service";
   const place = el.center || el;
-
   if(!place.lat || !place.lon) return;
-
-  const key =
-   name + "|" +
-   place.lat.toFixed(4) + "|" +
-   place.lon.toFixed(4);
-
+  const key = name + "|" + place.lat.toFixed(4) + "|" + place.lon.toFixed(4);
   if(seen.has(key)) return;
   seen.add(key);
-
-  rows.push({
-   name:name,
-   lat:place.lat,
-   lon:place.lon,
-   type:tags.amenity || "service",
-   dist:distanceKm(lat,lon,place.lat,place.lon)
-  });
+  rows.push({name:name,lat:place.lat,lon:place.lon,type:tags.amenity || "service",dist:distanceKm(lat,lon,place.lat,place.lon)});
  });
-
  rows.sort((a,b)=>a.dist-b.dist);
-
  if(!rows.length){
-  results.textContent =
-   "No mapped places found in this area. Try Google Maps or call 112 for emergencies.";
+  results.textContent = "No mapped places found in this area. Try Google Maps or call 112 for emergencies.";
   return;
  }
-
  rows.slice(0,30).forEach(place=>{
   const row = document.createElement("div");
   row.className = "nearby-row";
-
   const info = document.createElement("div");
   const name = document.createElement("div");
   const meta = document.createElement("div");
-
   name.className = "nearby-name";
   name.textContent = place.name;
-
   meta.className = "nearby-meta";
-  meta.textContent =
-   place.type + " · " + place.dist.toFixed(1) + " km";
-
+  meta.textContent = place.type + " · " + place.dist.toFixed(1) + " km";
   info.append(name,meta);
-
   const link = document.createElement("a");
   link.className = "route-btn";
   link.target = "_blank";
   link.rel = "noopener noreferrer";
-  link.href =
-   "https://www.google.com/maps/dir/?api=1&destination=" +
-   place.lat + "," + place.lon;
+  link.href = "https://www.google.com/maps/dir/?api=1&destination=" + place.lat + "," + place.lon;
   link.textContent = "Directions";
-
   row.append(info,link);
   results.append(row);
  });
-
- $("regionStatus").textContent =
-  "Search completed up to " + radius/1000 +
-  " km. OpenStreetMap data may be incomplete; verify before travel.";
+ $("regionStatus").textContent = "Search completed up to " + radius/1000 + " km. OpenStreetMap data may be incomplete; verify before travel.";
 }
 
 async function reverseRegion(lat,lon){
  try{
-  const response = await fetch(
-   "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" +
-   lat + "&lon=" + lon
-  );
-
+  const response = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + lat + "&lon=" + lon);
   if(!response.ok) return;
-
   const data = await response.json();
   const address = data.address || {};
-
-  const region =
-   address.state ||
-   address.state_district ||
-   "State not identified";
-
-  const district =
-   address.state_district ||
-   address.county ||
-   address.city_district ||
-   address.city ||
-   address.town ||
-   address.village ||
-   "District not identified";
-
-  $("regionStatus").textContent =
-   "Detected area: " + district + ", " + region +
-   ". India-wide helplines: 112 emergency · 1930 cyber financial fraud. State-specific numbers are not shown until verified.";
-
+  const region = address.state || address.state_district || "State not identified";
+  const district = address.state_district || address.county || address.city_district || address.city || address.town || address.village || "District not identified";
+  $("regionStatus").textContent = "Detected area: " + district + ", " + region + ". India-wide helplines: 112 emergency · 1930 cyber financial fraud. State-specific numbers are not shown until verified.";
  }catch(error){
-  $("regionStatus").textContent =
-   "Could not identify the state. India-wide helplines: 112 and 1930.";
+  $("regionStatus").textContent = "Could not identify the state. India-wide helplines: 112 and 1930.";
  }
 }
 
 async function findNearby(){
  const results = $("nearbyResults");
-
  if(!navigator.geolocation){
   results.textContent = "Location is not supported by this browser.";
   return;
  }
-
  results.textContent = "Requesting location permission…";
-
  navigator.geolocation.getCurrentPosition(
   async position=>{
    const lat = position.coords.latitude;
    const lon = position.coords.longitude;
-
    reverseRegion(lat,lon);
-
    const key = cacheKey(lat,lon);
    let cached = null;
-
-   try{
-    cached = JSON.parse(localStorage.getItem(key) || "null");
-   }catch(error){}
-
+   try{cached = JSON.parse(localStorage.getItem(key) || "null");}catch(error){}
    if(cached && Date.now()-cached.time < 6*60*60*1000){
     displayPlaces(cached.elements,lat,lon,cached.radius);
     return;
    }
-
    for(const radius of [5000,10000,15000]){
     try{
-     results.textContent =
-      "Searching nearby services within " + radius/1000 + " km…";
-
+     results.textContent = "Searching nearby services within " + radius/1000 + " km…";
      const data = await overpassSearch(lat,lon,radius);
-
      if(data.elements && data.elements.length){
       try{
-       localStorage.setItem(
-        key,
-        JSON.stringify({
-         time:Date.now(),
-         radius:radius,
-         elements:data.elements
-        })
-       );
+       localStorage.setItem(key,JSON.stringify({time:Date.now(),radius:radius,elements:data.elements}));
       }catch(error){}
-
       displayPlaces(data.elements,lat,lon,radius);
       return;
      }
     }catch(error){
-     results.textContent =
-      error.message + " Please try again later or use Google Maps.";
+     results.textContent = error.message + " Please try again later or use Google Maps.";
      return;
     }
    }
-
-   results.textContent =
-    "No mapped services found within 15 km. Data may be incomplete. Call 112 for an emergency.";
+   results.textContent = "No mapped services found within 15 km. Data may be incomplete. Call 112 for an emergency.";
   },
   ()=>{
-   results.textContent =
-    "Location permission was not granted. No location was used.";
+   results.textContent = "Location permission was not granted. No location was used.";
   },
-  {
-   enableHighAccuracy:true,
-   timeout:12000,
-   maximumAge:60000
-  }
+  {enableHighAccuracy:true,timeout:12000,maximumAge:60000}
  );
 }
 
 function checkAlerts(){
- $("alertStatus").textContent =
-  "No live alert feed is connected to this prototype. Please use the official IMD, NDMA or SACHET links above for current verified alerts.";
+ $("alertStatus").textContent = "No live alert feed is connected to this prototype. Please use the official IMD, NDMA or SACHET links above for current verified alerts.";
 }
 
 async function enableNotifications(){
@@ -1175,40 +679,29 @@ async function enableNotifications(){
   alert("Notifications are not supported in this browser.");
   return;
  }
-
  try{
   const permission = await Notification.requestPermission();
-
-  $("alertStatus").textContent =
-   permission === "granted"
-    ? "Browser notification permission granted. Live government alerts are not connected yet."
-    : "Notification permission was not granted.";
+  $("alertStatus").textContent = permission === "granted"
+   ? "Browser notification permission granted. Live government alerts are not connected yet."
+   : "Notification permission was not granted.";
  }catch(error){
-  $("alertStatus").textContent =
-   "Could not request notification permission in this browser.";
+  $("alertStatus").textContent = "Could not request notification permission in this browser.";
  }
 }
 
 document.querySelectorAll("[data-save-check]").forEach(box=>{
  const key = "lgai-check-" + box.dataset.saveCheck;
-
- try{
-  box.checked = localStorage.getItem(key) === "1";
- }catch(error){}
-
+ try{box.checked = localStorage.getItem(key) === "1";}catch(error){}
  box.addEventListener("change",()=>{
-  try{
-   localStorage.setItem(key,box.checked ? "1" : "0");
-  }catch(error){}
+  try{localStorage.setItem(key,box.checked ? "1" : "0");}catch(error){}
  });
 });
 
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./sw.js")
-   .catch(error=>{
-    console.error("Service Worker registration failed:",error);
-   });
+  navigator.serviceWorker.register("./sw.js").catch(error=>{
+   console.error("Service Worker registration failed:",error);
+  });
  });
 }
 </script>
