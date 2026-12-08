@@ -64,12 +64,27 @@
     .c-112 { background: linear-gradient(145deg, #dc2626, #991b1b); }
     .c-1930 { background: linear-gradient(145deg, #2563eb, #1d4ed8); }
 
-    /* Placeholder for Next Steps (AI & Nearby) */
-    .section-title { font-size: 0.95rem; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
-    .ai-box { text-align: center; border: 1px dashed rgba(59, 130, 246, 0.5); }
+    /* Voice AI Section */
+    .section-title { font-size: 0.95rem; color: #38bdf8; margin-bottom: 8px; font-weight: 700; }
+    .ai-box { text-align: center; border: 1px solid rgba(59, 130, 246, 0.4); }
     .mic-btn {
-      background: var(--blue); color: white; border: none; padding: 12px 24px;
-      border-radius: 50px; font-size: 1rem; font-weight: 700; margin-top: 8px; cursor: pointer;
+      background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+      color: white; border: none; padding: 14px 26px;
+      border-radius: 50px; font-size: 1rem; font-weight: 700; margin-top: 10px; cursor: pointer;
+      box-shadow: 0 6px 15px rgba(37, 99, 235, 0.4);
+    }
+    .mic-btn.listening { background: #ef4444; animation: pulse 1s infinite; }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
+    .chip {
+      background: #0f172a; color: #cbd5e1; border: 1px solid #334155;
+      padding: 5px 10px; border-radius: 20px; font-size: 0.78rem; cursor: pointer;
+    }
+    .ai-response {
+      margin-top: 14px; text-align: left; background: #0f172a;
+      padding: 12px; border-radius: 12px; border-left: 4px solid var(--green);
+      display: none; font-size: 0.9rem; line-height: 1.5;
     }
 
     /* Bottom Navigation Bar */
@@ -128,16 +143,27 @@
     <a href="tel:1930" class="call-card c-1930">🚓 1930 साइबर मदद</a>
   </div>
 
-  <!-- Step 2 & 3 Containers (अगले कदमों में इन्हें लाइव करेंगे) -->
-  <div class="card-3d ai-box" id="aiSection">
-    <div class="section-title">🎙️ AI फर्स्ट-एड असिस्टेंट (कदम 2 में जुड़ने वाला है)</div>
-    <p style="font-size:0.85rem; color:#cbd5e1;">सांप काटे, जलने या दुर्घटना में बोलकर तुरंत मदद पाएं</p>
-    <button class="mic-btn" onclick="alert('कदम 2 में हम यहाँ असली Voice AI जोड़ेंगे!')">🎤 बोलने के लिए दबाएं</button>
+  <!-- STEP 2: Live Voice AI First-Aid Assistant -->
+  <div class="card-3d ai-box">
+    <div class="section-title">🎙️ AI फर्स्ट-एड असिस्टेंट (बोलकर मदद माँगें)</div>
+    <p style="font-size:0.83rem; color:#cbd5e1;">माइक दबाकर समस्या बोलें या नीचे दिए विकल्प चुनें:</p>
+    <button class="mic-btn" id="micBtn" onclick="startVoiceAI()">🎤 बोलने के लिए दबाएं</button>
+    
+    <div class="quick-chips">
+      <button class="chip" onclick="giveFirstAid('snake')">🐍 सांप काटना</button>
+      <button class="chip" onclick="giveFirstAid('burn')">🔥 जल जाना</button>
+      <button class="chip" onclick="giveFirstAid('bleeding')">🩸 खून बहना</button>
+      <button class="chip" onclick="giveFirstAid('heart')">❤️ सीने में दर्द</button>
+      <button class="chip" onclick="giveFirstAid('shock')">⚡ करंट लगना</button>
+    </div>
+
+    <div class="ai-response" id="aiOutput"></div>
   </div>
 
+  <!-- Step 3 Container (अगले कदम में इसे लाइव करेंगे) -->
   <div class="card-3d" id="nearbySection">
     <div class="section-title">🏥 नज़दीकी अस्पताल व पुलिस (कदम 3 में जुड़ने वाला है)</div>
-    <p style="font-size:0.85rem; color:#94a3b8;">आपकी GPS लोकेशन से 5 किमी के अंदर की मदद यहाँ दिखेगी।</p>
+    <p style="font-size:0.85rem; color:#94a3b8;">कदम 3 में यहाँ आपकी GPS लोकेशन से 5 किमी के अंदर के अस्पताल और पुलिस स्टेशन दिखेंगे।</p>
   </div>
 
   <!-- Bottom Navigation -->
@@ -183,37 +209,3 @@
     let userLat = null, userLon = null;
 
     // 1. Get Live GPS Location
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          userLat = pos.coords.latitude.toFixed(5);
-          userLon = pos.coords.longitude.toFixed(5);
-          document.getElementById('locText').innerText = `📍 लाइव GPS सक्रिय: ${userLat}, ${userLon}`;
-        },
-        () => {
-          document.getElementById('locText').innerText = "⚠️ लोकेशन की अनुमति दें ताकि SOS में मैप लिंक जुड़ सके।";
-        }
-      );
-    }
-
-    // 2. Save Emergency Contact
-    function saveContact() {
-      const current = localStorage.getItem('sos_num') || '';
-      const num = prompt("परिवार या दोस्त का इमरजेंसी मोबाइल नंबर दर्ज करें:", current);
-      if (num) {
-        localStorage.setItem('sos_num', num.trim());
-        alert("✅ नंबर सेव हो गया है: " + num);
-      }
-    }
-
-    // 3. Send SOS SMS with Live Google Maps Link
-    function sendSOS() {
-      const num = localStorage.getItem('sos_num') || '';
-      const mapLink = (userLat && userLon) 
-        ? `https://google.com{userLat},${userLon}` 
-        : "लोकेशन उपलब्ध नहीं है";
-      const msg = encodeURIComponent(`🚨 SOS! मुझे तत्काल मदद की ज़रूरत है। मेरी लाइव लोकेशन: ${mapLink}`);
-      window.location.href = `sms:${num}?body=${msg}`;
-    }
-
-    // 4. Toggle 20 Portals Drawer
