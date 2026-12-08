@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,7 +20,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,'Noto Sans',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{background:radial-gradient(circle at top center,#172038 0%,var(--bg) 55%);color:var(--text);padding:16px;padding-bottom:100px;min-height:100vh}
+body{background:radial-gradient(circle at top center,#172038 0%,var(--bg) 55%);color:var(--text);padding:16px;padding-bottom:110px;min-height:100vh}
 button,a,input,select{font:inherit}
 button{cursor:pointer}
 .top-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
@@ -50,6 +49,7 @@ button{cursor:pointer}
 .g-ai-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 25px;border-radius:99px;border:2px solid #4285f4;background:#161e2e;color:white;font-weight:700}
 .g-dots{letter-spacing:3px;color:#8ab4f8}
 .g-ai-btn.listening{box-shadow:0 0 0 5px #4285f42e}
+.g-ai-btn:disabled{opacity:.8;cursor:wait}
 .chips-row{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
 .g-chip,.action{background:var(--surface2);color:#e2e8f0;border:1px solid #ffffff18;padding:8px 12px;border-radius:99px;font-size:.78rem;font-weight:700}
 .ai-reply{margin-top:13px;background:#0d1320;border:1px solid #4285f45c;border-radius:14px;padding:12px;font-size:.86rem;line-height:1.55;display:none;white-space:pre-wrap}
@@ -82,12 +82,24 @@ button{cursor:pointer}
 .feature-panel h3{font-size:.9rem;margin-bottom:8px;color:#bfdbfe}
 .feature-panel p{color:#cbd5e1;font-size:.8rem;line-height:1.6;margin-top:7px}
 .feature-panel ul{padding-left:19px;margin-top:8px;color:#cbd5e1;font-size:.8rem;line-height:1.7}
-.checklist label{display:flex;gap:9px;align-items:flex-start;padding:9px 0;color:#d9eaff;font-size:.85rem}
-.checklist input{margin-top:3px;accent-color:#39d8ff}
-.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#131926f2;backdrop-filter:blur(14px);border-top:1px solid #ffffff14;display:flex;justify-content:space-around;padding:9px 6px;z-index:20}
-.nav-btn{background:none;border:0;color:var(--muted);font-size:.72rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 12px}
+
+/* Enlarged bottom navigation */
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#131926f2;backdrop-filter:blur(14px);border-top:1px solid #ffffff14;display:flex;justify-content:space-around;align-items:center;padding:10px 5px 12px;z-index:20}
+.nav-btn{background:linear-gradient(145deg,#263a5b,#111c30);border:1px solid #ffffff20;color:#e2e8f0;font-size:1.35rem;font-weight:700;display:flex;flex:1;max-width:100px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 5px;border-radius:14px;min-height:65px;box-shadow:0 4px 0 #080e19,0 6px 12px #0005}
+.nav-btn span{font-size:.78rem;color:#dbeafe}
+.nav-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #080e19}
 .status{font-size:.75rem;color:var(--muted);line-height:1.5;margin-top:8px}
-@media(max-width:390px){.brand{font-size:1rem}.ver-pill{font-size:.55rem}.small-btn{padding:7px 8px;font-size:.68rem}.dial-row{gap:7px}.dial-card{padding:10px;gap:7px}.dial-title{font-size:.82rem}.feature-btn{font-size:.69rem;padding:8px 3px}}
+@media(max-width:390px){
+ .brand{font-size:1rem}
+ .ver-pill{font-size:.55rem}
+ .small-btn{padding:7px 8px;font-size:.68rem}
+ .dial-row{gap:7px}
+ .dial-card{padding:10px;gap:7px}
+ .dial-title{font-size:.82rem}
+ .feature-btn{font-size:.69rem;padding:8px 3px}
+ .nav-btn{font-size:1.2rem;min-height:60px;padding:7px 3px}
+ .nav-btn span{font-size:.7rem}
+}
 </style>
 </head>
 <body>
@@ -261,15 +273,6 @@ button{cursor:pointer}
  </div>
 </section>
 
-<section class="section-card checklist">
- <div class="sec-head"><span class="sec-title">☑ Personal Safety Checklist</span></div>
- <label><input type="checkbox" data-save-check="0">Keep emergency numbers accessible</label>
- <label><input type="checkbox" data-save-check="1">Share your safety plan with trusted people</label>
- <label><input type="checkbox" data-save-check="2">Keep essential medicines and documents ready</label>
- <label><input type="checkbox" data-save-check="3">Follow official local warnings</label>
- <label><input type="checkbox" data-save-check="4">Keep phone charged and power bank ready</label>
-</section>
-
 <nav class="bottom-bar">
  <button class="nav-btn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠<span>Home</span></button>
  <button class="nav-btn" type="button" onclick="showHelp()">🆘<span>Help</span></button>
@@ -386,88 +389,171 @@ function showReply(message){
  const box = $("aiReply");
  box.textContent = message;
  box.style.display = "block";
+
  if("speechSynthesis" in window){
-  const utterance = new SpeechSynthesisUtterance(message);
-  utterance.lang = $("voiceLang").value;
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(utterance);
+  try{
+   window.speechSynthesis.cancel();
+   const utterance = new SpeechSynthesisUtterance(message);
+   utterance.lang = $("voiceLang").value || "hi-IN";
+   window.speechSynthesis.speak(utterance);
+  }catch(error){
+   console.warn("Speech output unavailable:",error);
+  }
  }
 }
 
-/* UPDATED VOICE ASSISTANT */
+/* Improved Voice Assistant with timeout and clear error messages */
+let activeRecognition = null;
+let voiceWatchdog = null;
+
+function resetVoiceButton(){
+ const btn = $("voiceButton");
+ btn.classList.remove("listening");
+ btn.disabled = false;
+ btn.innerHTML = '<span class="g-dots">● ● ● ●</span> Speak / बोलें';
+
+ if(voiceWatchdog){
+  clearTimeout(voiceWatchdog);
+  voiceWatchdog = null;
+ }
+ activeRecognition = null;
+}
+
+function voiceMessage(message){
+ const box = $("aiReply");
+ box.textContent = message;
+ box.style.display = "block";
+}
+
 function startVoice(){
  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
  if(!SR){
-  alert("इस ब्राउज़र में Voice Input उपलब्ध नहीं है। कृपया Chrome में वेबसाइट खोलें।");
+  voiceMessage("इस ब्राउज़र में Voice Input उपलब्ध नहीं है। कृपया Google Chrome में वेबसाइट खोलें और microphone permission जाँचें।");
   return;
  }
 
+ if(activeRecognition){
+  try{activeRecognition.abort();}catch(error){}
+  resetVoiceButton();
+ }
+
  const rec = new SR();
+ activeRecognition = rec;
  rec.lang = $("voiceLang").value || "hi-IN";
  rec.interimResults = false;
  rec.maxAlternatives = 1;
+ rec.continuous = false;
 
  const btn = $("voiceButton");
+ let gotResult = false;
+ let errorHandled = false;
+
  btn.disabled = true;
+ btn.classList.add("listening");
+ btn.innerHTML = "🎙️ Listening...";
 
- rec.onstart = () => {
-  btn.classList.add("listening");
-  btn.innerHTML = "🎙️ Listening...";
+ voiceMessage("मैं सुन रहा हूँ। अब अपना सवाल बोलें।");
+
+ voiceWatchdog = setTimeout(()=>{
+  if(activeRecognition === rec){
+   errorHandled = true;
+   try{rec.abort();}catch(error){}
+   resetVoiceButton();
+   voiceMessage("Voice input समय पर पूरा नहीं हुआ। Internet, microphone permission और Google Speech Services जाँचकर फिर कोशिश करें।");
+  }
+ },15000);
+
+ rec.onstart = ()=>{
+  if(activeRecognition === rec){
+   btn.classList.add("listening");
+   btn.innerHTML = "🎙️ Listening...";
+  }
  };
 
- rec.onend = () => {
-  btn.classList.remove("listening");
-  btn.disabled = false;
-  btn.innerHTML = '<span class="g-dots">● ● ● ●</span> Speak / बोलें';
- };
+ rec.onresult = event=>{
+  if(activeRecognition !== rec) return;
+  gotResult = true;
 
- rec.onerror = e => {
-  btn.classList.remove("listening");
-  btn.disabled = false;
-  btn.innerHTML = '<span class="g-dots">● ● ● ●</span> Speak / बोलें';
+  if(voiceWatchdog){
+   clearTimeout(voiceWatchdog);
+   voiceWatchdog = null;
+  }
 
-  const errors = {
-   "not-allowed": "Microphone permission Allow करें।",
-   "service-not-allowed": "Browser की voice service उपलब्ध नहीं है।",
-   "audio-capture": "Microphone नहीं मिल रहा है।",
-   "no-speech": "आवाज़ सुनाई नहीं दी। फिर कोशिश करें।",
-   "network": "Voice service के लिए Internet जाँचें।",
-   "language-not-supported": "यह भाषा voice input में समर्थित नहीं है।"
-  };
+  const spoken = event.results?.[0]?.[0]?.transcript?.trim();
 
-  alert("Voice error: " + (errors[e.error] || e.error || "Unknown error"));
- };
+  if(!spoken){
+   errorHandled = true;
+   resetVoiceButton();
+   voiceMessage("आपकी आवाज़ समझ नहीं आई। कृपया दोबारा बोलें।");
+   return;
+  }
 
- rec.onresult = e => {
-  const spoken = e.results[0][0].transcript.toLowerCase();
+  const text = spoken.toLowerCase();
   let topic = "emergency";
 
-  if(/snake|सांप|सर्प|साप/.test(spoken)){
+  if(/snake|सांप|सर्प|साप/.test(text)){
    topic = "snakebite";
-  } else if(/first aid|चोट|जखम|प्राथमिक उपचार/.test(spoken)){
+  }else if(/first aid|चोट|जखम|प्राथमिक उपचार/.test(text)){
    topic = "firstaid";
-  } else if(/personal|safety|सुरक्षा/.test(spoken)){
+  }else if(/personal|safety|सुरक्षा/.test(text)){
    topic = "personal";
   }
 
-  showReply(
-   "You said: " + spoken + "\n\n" +
-   ({
-    emergency:"If there is immediate danger, call 112.",
-    snakebite:"Keep still and seek urgent medical care. Do not cut, suck, ice or tightly tie the affected area.",
-    firstaid:"For serious injury or breathing difficulty, call 112 and seek medical help.",
-    personal:"Move to a safer public place if possible and call 112 if in immediate danger."
-   }[topic])
-  );
+  const answers = {
+   emergency:"If there is immediate danger, call 112.",
+   snakebite:"Keep still and seek urgent medical care. Do not cut, suck, ice or tightly tie the affected area.",
+   firstaid:"For serious injury or breathing difficulty, call 112 and seek medical help.",
+   personal:"Move to a safer public place if possible and call 112 if in immediate danger."
+  };
+
+  resetVoiceButton();
+  showReply("You said: " + spoken + "\n\n" + answers[topic]);
  };
 
- try {
+ rec.onerror = event=>{
+  if(activeRecognition !== rec) return;
+  errorHandled = true;
+
+  const errors = {
+   "not-allowed":"Microphone permission Allow करें। Chrome की Site settings में Microphone अनुमति जाँचें।",
+   "service-not-allowed":"Browser की voice service उपलब्ध नहीं है। Google Speech Services जाँचें।",
+   "audio-capture":"Microphone नहीं मिल रहा है। फोन का microphone जाँचें।",
+   "no-speech":"आवाज़ सुनाई नहीं दी। कृपया Speak दबाकर फिर बोलें।",
+   "network":"Voice service के लिए Internet connection जाँचें।",
+   "language-not-supported":"चुनी गई भाषा Voice Input में समर्थित नहीं है। Hindi या English चुनकर कोशिश करें.",
+   "aborted":"Voice input बंद हो गया। फिर कोशिश करें।"
+  };
+
+  if(voiceWatchdog){
+   clearTimeout(voiceWatchdog);
+   voiceWatchdog = null;
+  }
+
+  resetVoiceButton();
+  voiceMessage(errors[event.error] || ("Voice error: " + (event.error || "Unknown error")));
+ };
+
+ rec.onend = ()=>{
+  if(activeRecognition !== rec) return;
+
+  if(voiceWatchdog){
+   clearTimeout(voiceWatchdog);
+   voiceWatchdog = null;
+  }
+
+  resetVoiceButton();
+
+  if(!gotResult && !errorHandled){
+   voiceMessage("Voice input पूरा नहीं हुआ। Speak बटन दबाकर फिर कोशिश करें।");
+  }
+ };
+
+ try{
   rec.start();
- } catch(error) {
-  btn.disabled = false;
-  btn.innerHTML = '<span class="g-dots">● ● ● ●</span> Speak / बोलें';
-  alert("Voice could not start: " + error.message);
+ }catch(error){
+  resetVoiceButton();
+  voiceMessage("Voice शुरू नहीं हो सका। कृपया थोड़ी देर बाद फिर कोशिश करें।");
  }
 }
 
@@ -688,14 +774,6 @@ async function enableNotifications(){
   $("alertStatus").textContent = "Could not request notification permission in this browser.";
  }
 }
-
-document.querySelectorAll("[data-save-check]").forEach(box=>{
- const key = "lgai-check-" + box.dataset.saveCheck;
- try{box.checked = localStorage.getItem(key) === "1";}catch(error){}
- box.addEventListener("change",()=>{
-  try{localStorage.setItem(key,box.checked ? "1" : "0");}catch(error){}
- });
-});
 
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
