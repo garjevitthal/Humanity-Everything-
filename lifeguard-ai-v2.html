@@ -1,367 +1,544 @@
+
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LifeGuard AI 4.0 · One World · One Humanity</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="preconnect" href="https://googleapis.com">
-  <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #0b0f19;
-      --surface: #131926;
-      --surface-2: #1c2436;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --g-blue: #4285F4;
-      --g-red: #EA4335;
-      --g-yellow: #FBBC05;
-      --g-green: #34A853;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0f19">
+<meta name="description" content="LifeGuard AI 4.0 - One World, One Humanity. Safety and emergency information.">
+<title>LifeGuard AI 4.0 · One World · One Humanity</title>
+<link rel="manifest" href="./manifest.json">
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
+<style>
+:root {
+  --bg: #0b0f19;
+  --surface: #131926;
+  --surface-2: #1c2436;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --g-blue: #4285F4;
+  --g-red: #EA4335;
+  --g-yellow: #FBBC05;
+  --g-green: #34A853;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, 'Noto Sans', system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  background: radial-gradient(circle at top center, #172038 0%, var(--bg) 55%);
+  color: var(--text);
+  padding: 16px;
+  padding-bottom: 96px;
+  min-height: 100vh;
+}
+button, a { font: inherit; }
+button { cursor: pointer; }
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--g-blue), #1a73e8);
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  box-shadow: 0 4px 12px rgba(66,133,244,.4);
+}
+.ver-pill {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: .68rem;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: rgba(66,133,244,.18);
+  color: #8ab4f8;
+  border: 1px solid rgba(138,180,248,.3);
+}
+.sos-setting-btn {
+  background: var(--surface-2);
+  color: #e2e8f0;
+  border: 1px solid rgba(255,255,255,.08);
+  padding: 8px 14px;
+  border-radius: 99px;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.loc-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(28,36,54,.85);
+  border: 1px solid rgba(255,255,255,.07);
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: .84rem;
+  color: #cbd5e1;
+  margin-bottom: 18px;
+}
+.loc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--g-green);
+  box-shadow: 0 0 8px var(--g-green);
+}
+.sos-hero {
+  width: 100%;
+  background: linear-gradient(135deg,#ef4444,#dc2626);
+  color: #fff;
+  border: none;
+  border-radius: 22px;
+  padding: 18px 20px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 10px 25px rgba(234,67,53,.38);
+  margin-bottom: 14px;
+}
+.sos-hero:active { transform: scale(.98); }
+.dial-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.dial-card {
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 18px;
+  padding: 14px;
+  text-decoration: none;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dial-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+.d-red { background: rgba(234,67,53,.18); color: #f87171; }
+.d-blue { background: rgba(66,133,244,.18); color: #60a5fa; }
+.dial-title { font-weight: 800; font-size: .98rem; }
+.dial-sub { font-size: .74rem; color: var(--muted); }
+.google-ai-card {
+  position: relative;
+  background: var(--surface);
+  border-radius: 24px;
+  padding: 20px 16px;
+  margin-bottom: 18px;
+  border: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 12px 30px rgba(0,0,0,.45);
+  overflow: hidden;
+}
+.google-ai-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg,var(--g-blue),var(--g-red),var(--g-yellow),var(--g-green));
+}
+.ai-header {
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 800;
+  background: linear-gradient(90deg,#8ab4f8,#f28b82,#fdd663,#81c995);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 6px;
+}
+.ai-sub {
+  text-align: center;
+  font-size: .82rem;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+.g-ai-btn-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.g-ai-glow {
+  position: absolute;
+  width: 240px;
+  height: 56px;
+  border-radius: 99px;
+  background: linear-gradient(90deg,var(--g-blue),var(--g-red),var(--g-yellow),var(--g-green),var(--g-blue));
+  background-size: 300% 300%;
+  filter: blur(12px);
+  opacity: .65;
+  animation: googleGradient 4s ease infinite;
+}
+.g-ai-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 28px;
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#161e2e,#161e2e) padding-box,
+    linear-gradient(90deg,var(--g-blue),var(--g-red),var(--g-yellow),var(--g-green)) border-box;
+  color: white;
+  font-size: .98rem;
+  font-weight: 700;
+}
+.g-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 16px;
+}
+.g-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+}
+.g-dots span:nth-child(1) { background: var(--g-blue); }
+.g-dots span:nth-child(2) { background: var(--g-red); }
+.g-dots span:nth-child(3) { background: var(--g-yellow); }
+.g-dots span:nth-child(4) { background: var(--g-green); }
+.g-ai-btn.listening .g-dots span {
+  animation: voiceWave .7s ease-in-out infinite alternate;
+}
+.g-ai-btn.listening .g-dots span:nth-child(2) { animation-delay: .15s; }
+.g-ai-btn.listening .g-dots span:nth-child(3) { animation-delay: .3s; }
+.g-ai-btn.listening .g-dots span:nth-child(4) { animation-delay: .45s; }
+@keyframes googleGradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes voiceWave {
+  0% { height: 5px; }
+  100% { height: 18px; }
+}
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.g-chip {
+  background: var(--surface-2);
+  color: #e2e8f0;
+  border: 1px solid rgba(255,255,255,.09);
+  padding: 7px 13px;
+  border-radius: 99px;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.g-chip:active {
+  background: rgba(66,133,244,.2);
+  border-color: var(--g-blue);
+}
+.ai-reply {
+  margin-top: 16px;
+  background: #0d1320;
+  border: 1px solid rgba(66,133,244,.35);
+  border-radius: 16px;
+  padding: 14px;
+  font-size: .9rem;
+  line-height: 1.6;
+  display: none;
+}
+.section-card {
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 22px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.sec-title { font-size: .95rem; font-weight: 700; color: #e2e8f0; }
+.refresh-pill {
+  background: rgba(66,133,244,.15);
+  color: #8ab4f8;
+  border: none;
+  padding: 5px 11px;
+  border-radius: 99px;
+  font-size: .76rem;
+  font-weight: 700;
+}
+.nearby-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface-2);
+  padding: 12px;
+  border-radius: 14px;
+  margin-top: 8px;
+  gap: 10px;
+}
+.nearby-name { font-size: .88rem; font-weight: 700; }
+.nearby-meta { font-size: .75rem; color: #81c995; margin-top: 2px; font-weight: 600; }
+.route-btn {
+  background: rgba(66,133,244,.18);
+  color: #8ab4f8;
+  text-decoration: none;
+  padding: 8px 13px;
+  border-radius: 99px;
+  font-size: .78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.bottom-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(19,25,38,.94);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255,255,255,.08);
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 8px;
+  z-index: 100;
+}
+.nav-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: .76rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 14px;
+  border-radius: 99px;
+}
+@media (max-width: 380px) {
+  .dial-row { grid-template-columns: 1fr; }
+  .brand { font-size: 1.05rem; }
+}
+</style>
+</head>
 
-    body {
-      background: radial-gradient(circle at top center, #172038 0%, var(--bg) 55%);
-      color: var(--text);
-      padding: 16px;
-      padding-bottom: 96px;
-      min-height: 100vh;
-    }
+<body>
+<header class="top-bar">
+  <div class="brand">
+    <div class="brand-icon">🛡️</div>
+    <div>
+      LifeGuard AI
+      <div class="ver-pill">VERSION 4.0 · ONE WORLD · ONE HUMANITY</div>
+    </div>
+  </div>
+  <button class="sos-setting-btn" onclick="showHelp()">Help</button>
+</header>
 
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 1.25rem;
-      font-weight: 800;
-    }
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--g-blue), #1a73e8);
-      display: grid;
-      place-items: center;
-      font-size: 1.1rem;
-      box-shadow: 0 4px 12px rgba(66, 133, 244, 0.4);
-    }
-    .ver-pill {
-      font-size: 0.7rem;
-      padding: 3px 9px;
-      border-radius: 99px;
-      background: rgba(66, 133, 244, 0.18);
-      color: #8ab4f8;
-      border: 1px solid rgba(138, 180, 248, 0.3);
-    }
-    .sos-setting-btn {
-      background: var(--surface-2);
-      color: #e2e8f0;
-      border: 1px solid rgba(255,255,255,0.08);
-      padding: 8px 14px;
-      border-radius: 99px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
+<div class="loc-chip">
+  <span class="loc-dot"></span>
+  <span id="locationText">Location is not being shared</span>
+</div>
 
-    .loc-chip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(28, 36, 54, 0.85);
-      border: 1px solid rgba(255,255,255,0.07);
-      padding: 10px 14px;
-      border-radius: 16px;
-      font-size: 0.84rem;
-      color: #cbd5e1;
-      margin-bottom: 18px;
-    }
-    .loc-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--g-green);
-      box-shadow: 0 0 8px var(--g-green);
-      flex-shrink: 0;
-    }
+<button class="sos-hero" onclick="callEmergency()">
+  🚨 EMERGENCY · CALL 112
+</button>
 
-    .sos-hero {
-      width: 100%;
-      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-      color: #fff;
-      border: none;
-      border-radius: 22px;
-      padding: 18px 20px;
-      font-size: 1.08rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      cursor: pointer;
-      box-shadow: 0 10px 25px rgba(234, 67, 53, 0.38), inset 0 1px 1px rgba(255,255,255,0.3);
-      margin-bottom: 14px;
-    }
-    .sos-hero:active { transform: scale(0.98); }
+<div class="dial-row">
+  <a class="dial-card" href="tel:112">
+    <span class="dial-icon d-red">📞</span>
+    <span>
+      <span class="dial-title">Emergency 112</span><br>
+      <span class="dial-sub">India emergency number</span>
+    </span>
+  </a>
+  <a class="dial-card" href="sms:112">
+    <span class="dial-icon d-blue">✉️</span>
+    <span>
+      <span class="dial-title">SMS</span><br>
+      <span class="dial-sub">Open SMS application</span>
+    </span>
+  </a>
+</div>
 
-    .dial-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .dial-card {
-      background: var(--surface);
-      border: 1px solid rgba(255,255,255,0.07);
-      border-radius: 18px;
-      padding: 14px;
-      text-decoration: none;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .dial-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      font-size: 1.2rem;
-      flex-shrink: 0;
-    }
-    .d-red { background: rgba(234, 67, 53, 0.18); color: #f87171; }
-    .d-blue { background: rgba(66, 133, 244, 0.18); color: #60a5fa; }
-    .dial-title { font-weight: 800; font-size: 0.98rem; }
-    .dial-sub { font-size: 0.74rem; color: var(--muted); }
+<section class="google-ai-card">
+  <div class="ai-header">✦ LifeGuard AI Assistant</div>
+  <p class="ai-sub">Safety information and emergency guidance</p>
+  <div class="g-ai-btn-wrap">
+    <div class="g-ai-glow"></div>
+    <button class="g-ai-btn" id="voiceButton" onclick="startVoice()">
+      <span class="g-dots"><span></span><span></span><span></span><span></span></span>
+      Speak
+    </button>
+  </div>
+  <div class="chips-row">
+    <button class="g-chip" onclick="askSafety('Emergency help')">Emergency help</button>
+    <button class="g-chip" onclick="askSafety('First aid guidance')">First aid</button>
+    <button class="g-chip" onclick="askSafety('Personal safety')">Personal safety</button>
+  </div>
+  <div class="ai-reply" id="aiReply" role="status"></div>
+</section>
 
-    /* Google Gemini / Assistant Glowing AI Card */
-    .google-ai-card {
-      position: relative;
-      background: var(--surface);
-      border-radius: 24px;
-      padding: 20px 16px;
-      margin-bottom: 18px;
-      border: 1px solid rgba(255,255,255,0.08);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-      overflow: hidden;
-    }
-    .google-ai-card::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--g-blue), var(--g-red), var(--g-yellow), var(--g-green));
-    }
+<section class="section-card">
+  <div class="sec-head">
+    <span class="sec-title">📍 Nearby Help</span>
+    <button class="refresh-pill" onclick="findNearby()">Find near me</button>
+  </div>
+  <div id="nearbyResults">
+    <p class="dial-sub">Choose Find near me to search nearby services.</p>
+  </div>
+</section>
 
-    .ai-header {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-size: 1rem;
-      font-weight: 800;
-      background: linear-gradient(90deg, #8ab4f8, #f28b82, #fdd663, #81c995);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
-    }
-    .ai-sub {
-      text-align: center;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 16px;
-    }
+<section class="section-card">
+  <div class="sec-head">
+    <span class="sec-title">ℹ️ About LifeGuard AI</span>
+  </div>
+  <p class="dial-sub">
+    LifeGuard AI is a safety information prototype.
+    It does not automatically contact emergency services,
+    send SMS messages, or replace professional emergency help.
+  </p>
+</section>
 
-    .g-ai-btn-wrap {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      margin-bottom: 14px;
-    }
-    .g-ai-glow {
-      position: absolute;
-      width: 240px;
-      height: 56px;
-      border-radius: 99px;
-      background: linear-gradient(90deg, var(--g-blue), var(--g-red), var(--g-yellow), var(--g-green), var(--g-blue));
-      background-size: 300% 300%;
-      filter: blur(12px);
-      opacity: 0.65;
-      animation: googleGradient 4s ease infinite;
-      z-index: 0;
-    }
-    .g-ai-btn {
-      position: relative;
-      z-index: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 14px 28px;
-      border-radius: 99px;
-      border: 2px solid transparent;
-      background:
-        linear-gradient(#161e2e, #161e2e) padding-box,
-        linear-gradient(90deg, var(--g-blue), var(--g-red), var(--g-yellow), var(--g-green)) border-box;
-      color: #ffffff;
-      font-size: 0.98rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
-    }
-    .g-ai-btn:active { transform: scale(0.96); }
+<nav class="bottom-bar">
+  <button class="nav-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠<span>Home</span></button>
+  <button class="nav-btn" onclick="showHelp()">🆘<span>Help</span></button>
+  <button class="nav-btn" onclick="findNearby()">📍<span>Nearby</span></button>
+</nav>
 
-    .g-dots {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      height: 16px;
-    }
-    .g-dots span {
-      width: 5px;
-      height: 5px;
-      border-radius: 99px;
-    }
-    .g-dots span:nth-child(1) { background: var(--g-blue); }
-    .g-dots span:nth-child(2) { background: var(--g-red); }
-    .g-dots span:nth-child(3) { background: var(--g-yellow); }
-    .g-dots span:nth-child(4) { background: var(--g-green); }
+<script>
+function callEmergency() {
+  if (confirm("Call India's emergency number 112?")) {
+    window.location.href = "tel:112";
+  }
+}
 
-    .g-ai-btn.listening .g-dots span {
-      animation: voiceWave 0.7s ease-in-out infinite alternate;
-    }
-    .g-ai-btn.listening .g-dots span:nth-child(2) { animation-delay: 0.15s; }
-    .g-ai-btn.listening .g-dots span:nth-child(3) { animation-delay: 0.3s; }
-    .g-ai-btn.listening .g-dots span:nth-child(4) { animation-delay: 0.45s; }
+function showHelp() {
+  alert("For an immediate emergency in India, call 112. This prototype does not automatically contact emergency services.");
+}
 
-    @keyframes googleGradient {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    @keyframes voiceWave {
-      0% { height: 5px; }
-      100% { height: 18px; }
-    }
+function askSafety(topic) {
+  const reply = document.getElementById("aiReply");
+  reply.style.display = "block";
+  reply.textContent =
+    topic + ": If there is immediate danger, move to a safe place if possible and contact emergency services at 112. This is general information, not an AI emergency response service.";
+}
 
-    .chips-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-    }
-    .g-chip {
-      background: var(--surface-2);
-      color: #e2e8f0;
-      border: 1px solid rgba(255,255,255,0.09);
-      padding: 7px 13px;
-      border-radius: 99px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .g-chip:active {
-      background: rgba(66, 133, 244, 0.2);
-      border-color: var(--g-blue);
-    }
+function startVoice() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    .ai-reply {
-      margin-top: 16px;
-      background: #0d1320;
-      border: 1px solid rgba(66, 133, 244, 0.35);
-      border-radius: 16px;
-      padding: 14px;
-      font-size: 0.9rem;
-      line-height: 1.6;
-      display: none;
-    }
+  if (!SpeechRecognition) {
+    alert("Voice input is not supported in this browser. Please use the on-screen options.");
+    return;
+  }
 
-    /* Near Me Section */
-    .section-card {
-      background: var(--surface);
-      border: 1px solid rgba(255,255,255,0.07);
-      border-radius: 22px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .sec-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .sec-title { font-size: 0.95rem; font-weight: 700; color: #e2e8f0; }
-    .refresh-pill {
-      background: rgba(66, 133, 244, 0.15);
-      color: #8ab4f8;
-      border: none;
-      padding: 5px 11px;
-      border-radius: 99px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .nearby-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--surface-2);
-      padding: 12px;
-      border-radius: 14px;
-      margin-top: 8px;
-      gap: 10px;
-    }
-    .nearby-name { font-size: 0.88rem; font-weight: 700; }
-    .nearby-meta { font-size: 0.75rem; color: #81c995; margin-top: 2px; font-weight: 600; }
-    .route-btn {
-      background: rgba(66, 133, 244, 0.18);
-      color: #8ab4f8;
-      text-decoration: none;
-      padding: 8px 13px;
-      border-radius: 99px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
 
-    /* Bottom Navigation */
-    .bottom-bar {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: rgba(19, 25, 38, 0.94);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid rgba(255,255,255,0.08);
-      display: flex;
-      justify-content: space-around;
-      padding: 10px 8px;
-      z-index: 100;
-    }
-    .nav-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 0.76rem;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      padding: 4px 14px;
-      border-radius: 99px;
-    }
+  recognition.onstart = () => {
+    document.getElementById("voiceButton").classList.add("listening");
+  };
+
+  recognition.onend = () => {
+    document.getElementById("voiceButton").classList.remove("listening");
+  };
+
+  recognition.onresult = event => {
+    askSafety(event.results[0][0].transcript);
+  };
+
+  recognition.onerror = () => {
+    document.getElementById("voiceButton").classList.remove("listening");
+    alert("Voice input could not start. Please try again.");
+  };
+
+  recognition.start();
+}
+
+function findNearby() {
+  const results = document.getElementById("nearbyResults");
+
+  if (!navigator.geolocation) {
+    results.textContent = "Location is not supported by this browser.";
+    return;
+  }
+
+  results.textContent = "Requesting location permission…";
+
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+
+      document.getElementById("locationText").textContent =
+        "Location used for this search only";
+
+      results.replaceChildren();
+
+      const places = [
+        ["Nearby hospitals", "hospitals"],
+        ["Nearby police stations", "police+station"]
+      ];
+
+      places.forEach(place => {
+        const row = document.createElement("div");
+        row.className = "nearby-row";
+
+        const info = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "nearby-name";
+        name.textContent = place[0];
+
+        const meta = document.createElement("div");
+        meta.className = "nearby-meta";
+        meta.textContent = "Open map search";
+
+        info.append(name, meta);
+
+        const link = document.createElement("a");
+        link.className = "route-btn";
+        link.textContent = "View";
+        link.href = "https://www.google.com/maps/search/" +
+          place[1] + "/@" + lat + "," + lon + ",14z";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        row.append(info, link);
+        results.append(row);
+      });
+    },
+    () => {
+      results.textContent =
+        "Location permission was not granted. You can search for nearby services in Maps.";
+    },
+    { enableHighAccuracy: false, timeout: 10000 }
+  );
+}
+</script>
+</body>
+</html>
