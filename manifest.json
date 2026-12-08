@@ -1,18 +1,28 @@
+
 {
-  "name": "LifeGuard AI 4.0",
+  "id": "./",
+  "name": "LifeGuard AI – One World One Humanity",
   "short_name": "LifeGuard AI",
-  "description": "आपातकालीन सुरक्षा, लाइव लोकेशन SOS और AI फर्स्ट-एड असिस्टेंट",
-  "start_url": "./index.html",
+  "description": "Emergency assistance, safety information and nearby help services.",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0b0f19",
-  "theme_color": "#0b0f19",
   "orientation": "portrait",
+  "background_color": "#071426",
+  "theme_color": "#071426",
+  "categories": [
+    "health",
+    "utilities",
+    "lifestyle"
+  ],
   "icons": [
     {
-      "src": "https://flaticon.com",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "./lifeguard-notification-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }
