@@ -31,7 +31,7 @@
     .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .brand { font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
     .badge { background: var(--blue); font-size: 0.7rem; padding: 2px 8px; border-radius: 12px; }
-    .location-bar { font-size: 0.85rem; color: #38bdf8; background: rgba(56, 189, 248, 0.1); padding: 8px 12px; border-radius: 10px; margin-bottom: 16px; }
+    .location-bar { font-size: 0.85rem; color: #38bdf8; background: rgba(56, 189, 248, 0.1); padding: 10px 12px; border-radius: 12px; margin-bottom: 16px; line-height: 1.4; }
 
     /* 3D SOS Button */
     .sos-btn {
@@ -87,6 +87,26 @@
       display: none; font-size: 0.9rem; line-height: 1.5;
     }
 
+    /* Nearby Help List */
+    .nearby-item {
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .nearby-info { font-size: 0.85rem; }
+    .nearby-dist { font-size: 0.75rem; color: var(--green); font-weight: 700; margin-top: 2px; }
+    .map-btn {
+      background: #1e293b; color: #38bdf8; text-decoration: none;
+      padding: 8px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 700;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      white-space: nowrap;
+    }
+
     /* Bottom Navigation Bar */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0;
@@ -132,7 +152,7 @@
     <button onclick="saveContact()" style="background:#334155; color:white; border:none; padding:6px 10px; border-radius:10px; font-size:0.8rem;">⚙️ SOS नंबर</button>
   </div>
 
-  <div class="location-bar" id="locText">📍 आपकी लोकेशन खोजी जा रही है...</div>
+  <div class="location-bar" id="locText">📍 आपकी सटीक लोकेशन और पता खोजा जा रहा है...</div>
 
   <!-- 3D SOS Button -->
   <button class="sos-btn" onclick="sendSOS()">🚨 SOS: परिवार को लाइव लोकेशन भेजें</button>
@@ -160,10 +180,15 @@
     <div class="ai-response" id="aiOutput"></div>
   </div>
 
-  <!-- Step 3 Container (अगले कदम में इसे लाइव करेंगे) -->
-  <div class="card-3d" id="nearbySection">
-    <div class="section-title">🏥 नज़दीकी अस्पताल व पुलिस (कदम 3 में जुड़ने वाला है)</div>
-    <p style="font-size:0.85rem; color:#94a3b8;">कदम 3 में यहाँ आपकी GPS लोकेशन से 5 किमी के अंदर के अस्पताल और पुलिस स्टेशन दिखेंगे।</p>
+  <!-- STEP 3: Live Near Me Emergency Services (All India) -->
+  <div class="card-3d">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="section-title" style="margin:0;">🏥 आपके पास की तत्काल मदद (Near Me)</div>
+      <button onclick="refreshNearby()" style="background:#334155; color:#38bdf8; border:none; padding:4px 8px; border-radius:8px; font-size:0.75rem;">🔄 रिफ्रेश</button>
+    </div>
+    <div id="nearbyList" style="margin-top:8px;">
+      <p style="font-size:0.85rem; color:#94a3b8;">GPS लोकेशन मिलते ही नज़दीकी अस्पताल और पुलिस स्टेशन की लिस्ट यहाँ दिखेगी...</p>
+    </div>
   </div>
 
   <!-- Bottom Navigation -->
@@ -192,20 +217,3 @@
         <a class="portal-link" href="https://bbc.com" target="_blank">🌐 International News</a>
         <a class="portal-link" href="https://cybercrime.gov.in" target="_blank">🔐 Cyber Safety</a>
         <a class="portal-link" href="https://mohfw.gov.in" target="_blank">🏥 Health (eSanjeevani)</a>
-        <a class="portal-link" href="https://indianredcross.org" target="_blank">🩹 First Aid Guide</a>
-        <a class="portal-link" href="https://mha.gov.in" target="_blank">🏛 Home Ministry</a>
-        <a class="portal-link" href="https://ndma.gov.in" target="_blank">📢 SACHET Alerts</a>
-        <a class="portal-link" href="https://who.int" target="_blank">🧬 World Health (WHO)</a>
-        <a class="portal-link" href="https://un.org" target="_blank">🕊 United Nations</a>
-        <a class="portal-link" href="https://moef.gov.in" target="_blank">🌳 Environment</a>
-        <a class="portal-link" href="https://indiacode.nic.in" target="_blank">📚 India Code</a>
-        <a class="portal-link" href="https://india.gov.in" target="_blank">🇮🇳 India Portal</a>
-        <a class="portal-link" href="https://unep.org" target="_blank">🐾 Nature & Wildlife</a>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    let userLat = null, userLon = null;
-
-    // 1. Get Live GPS Location
