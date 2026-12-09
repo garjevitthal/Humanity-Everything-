@@ -1,4 +1,3 @@
-
 package org.oneworldhumanity.lifeguardai
 
 import android.Manifest
@@ -45,7 +44,7 @@ class MainActivity : ComponentActivity() {
             if (!granted) {
                 Toast.makeText(
                     this,
-                    "Location permission denied. Please allow location.",
+                    "Location permission denied.",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -68,7 +67,7 @@ class MainActivity : ComponentActivity() {
 
                 Toast.makeText(
                     this,
-                    "Microphone permission is needed for voice input.",
+                    "Microphone permission is needed.",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -266,28 +265,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 "sms", "smsto" -> {
-                    val number = uri.schemeSpecificPart
-                        .substringBefore("?")
-                        .substringBefore("#")
-                        .removePrefix("//")
-                        .trim()
-
-                    val body = uri.getQueryParameter("body") ?: ""
-
-                    val smsUri = Uri.fromParts(
-                        "smsto",
-                        number,
-                        null
-                    )
-
-                    val intent = Intent(
-                        Intent.ACTION_SENDTO,
-                        smsUri
-                    ).apply {
-                        putExtra("sms_body", body)
-                    }
-
-                    startActivity(intent)
+                    handleSms(uri)
                     return true
                 }
 
@@ -302,7 +280,7 @@ class MainActivity : ComponentActivity() {
         } catch (e: Exception) {
             Toast.makeText(
                 this,
-                "This action is not available on this device.",
+                "Unable to open this action.",
                 Toast.LENGTH_LONG
             ).show()
 
@@ -310,6 +288,80 @@ class MainActivity : ComponentActivity() {
         }
 
         return false
+    }
+
+    private fun handleSms(uri: Uri) {
+
+        val number = uri.schemeSpecificPart
+            .substringBefore("?")
+            .substringBefore("#")
+            .removePrefix("//")
+            .trim()
+
+        val body = uri.getQueryParameter("body") ?: ""
+
+        val smsUri = Uri.fromParts(
+            "smsto",
+            number,
+            null
+        )
+
+        val smsIntent = Intent(
+            Intent.ACTION_SENDTO,
+            smsUri
+        ).apply {
+            putExtra("sms_body", body)
+        }
+
+        try {
+            // Try the SMS app first.
+            startActivity(smsIntent)
+
+        } catch (smsError: ActivityNotFoundException) {
+
+            // Fallback: Android share chooser.
+            val shareText = if (body.isBlank()) {
+                "To: $number"
+            } else {
+                "To: $number\n\n$body"
+            }
+
+            val shareIntent = Intent(
+                Intent.ACTION_SEND
+            ).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, shareText)
+            }
+
+            try {
+                startActivity(
+                    Intent.createChooser(
+                        shareIntent,
+                        "Share SOS message"
+                    )
+                )
+
+            } catch (shareError: Exception) {
+
+                // Last fallback: copy message.
+                val clipboard =
+                    getSystemService(CLIPBOARD_SERVICE)
+                        as android.content.ClipboardManager
+
+                clipboard.setPrimaryClip(
+                    android.content.ClipData.newPlainText(
+                        "SOS message",
+                        shareText
+                    )
+                )
+
+                Toast.makeText(
+                    this,
+                    "SOS message copied. Open messaging app and paste it.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
     }
 
     private fun openIntentUrl(rawUrl: String) {
@@ -325,6 +377,7 @@ class MainActivity : ComponentActivity() {
 
             try {
                 startActivity(intent)
+
             } catch (e: ActivityNotFoundException) {
                 if (!fallbackUrl.isNullOrBlank()) {
                     openExternal(Uri.parse(fallbackUrl))
@@ -347,12 +400,14 @@ class MainActivity : ComponentActivity() {
             startActivity(
                 Intent(Intent.ACTION_VIEW, uri)
             )
+
         } catch (e: ActivityNotFoundException) {
             Toast.makeText(
                 this,
-                "No suitable app is available to open this link.",
+                "No suitable app is available.",
                 Toast.LENGTH_LONG
             ).show()
+
         } catch (e: Exception) {
             Toast.makeText(
                 this,
