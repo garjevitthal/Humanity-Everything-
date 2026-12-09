@@ -1,3 +1,4 @@
+
 name: LifeGuard AI Android Build
 
 on:
@@ -81,6 +82,7 @@ jobs:
 
           ASSETS_DIR="$PROJECT_DIR/app/src/main/assets"
           mkdir -p "$ASSETS_DIR"
+
           cp lifeguard-ai-v2.html "$ASSETS_DIR/index.html"
 
           test -s "$ASSETS_DIR/index.html"
@@ -88,8 +90,56 @@ jobs:
 
           echo "LifeGuard AI V4 HTML installed"
 
+      - name: Install V4 Android Activity and Version
+        run: |
+          set -euo pipefail
+
+          test -f MainActivity.kt
+
+          ACTIVITY=$(find "$PROJECT_DIR/app/src/main" \
+            -name MainActivity.kt | head -1)
+
+          test -n "$ACTIVITY"
+
+          cp MainActivity.kt "$ACTIVITY"
+
+          python3 - "$APP_GRADLE" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          p = Path(sys.argv[1])
+          s = p.read_text()
+
+          s, n1 = re.subn(
+              r'(?m)^(\s*versionCode\s*(?:=\s*)?)\d+',
+              r'\g<1>4',
+              s,
+              count=1
+          )
+
+          s, n2 = re.subn(
+              r'(?m)^(\s*versionName\s*(?:=\s*)?)["\'][^"\']+["\']',
+              r'\g<1>"4.0.0"',
+              s,
+              count=1
+          )
+
+          if not n1 or not n2:
+              raise SystemExit(
+                  "Could not update versionCode/versionName"
+              )
+
+          p.write_text(s)
+          print("Android version set to 4.0.0")
+          PY
+
+          echo "V4 Android Activity installed"
+
       - name: Fix MODE_PRIVATE
         run: |
+          set -euo pipefail
+
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -111,6 +161,8 @@ jobs:
 
       - name: Configure Java 17
         run: |
+          set -euo pipefail
+
           if [ "$APP_TYPE" = "kotlin" ]; then
             cat >> "$APP_GRADLE" <<'EOF'
 
