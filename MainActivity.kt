@@ -25,21 +25,16 @@ class MainActivity : ComponentActivity() {
     private val MICROPHONE_REQUEST = 102
 
     private var pendingGeoOrigin: String? = null
-    private var pendingGeoCallback:
-        GeolocationPermissions.Callback? = null
-
+    private var pendingGeoCallback: GeolocationPermissions.Callback? = null
     private var pendingAudioRequest: PermissionRequest? = null
 
     private fun hasLocationPermission(): Boolean {
-        val fine = checkSelfPermission(
+        return checkSelfPermission(
             Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-
-        val coarse = checkSelfPermission(
+        ) == PackageManager.PERMISSION_GRANTED ||
+        checkSelfPermission(
             Manifest.permission.ACCESS_COARSE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
-
-        return fine || coarse
     }
 
     private fun requestGeoPermission(
@@ -63,32 +58,25 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    private fun handleWebPermission(
-        request: PermissionRequest
-    ) {
-        val wantsAudio =
-            request.resources.contains(
-                PermissionRequest.RESOURCE_AUDIO_CAPTURE
-            )
+    private fun handleWebPermission(request: PermissionRequest) {
+        val wantsAudio = request.resources.contains(
+            PermissionRequest.RESOURCE_AUDIO_CAPTURE
+        )
 
         if (!wantsAudio) {
             request.deny()
             return
         }
 
-        val granted = checkSelfPermission(
-            Manifest.permission.RECORD_AUDIO
-        ) == PackageManager.PERMISSION_GRANTED
-
-        if (granted) {
+        if (
+            checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
             request.grant(
-                arrayOf(
-                    PermissionRequest.RESOURCE_AUDIO_CAPTURE
-                )
+                arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
             )
         } else {
             pendingAudioRequest = request
-
             requestPermissions(
                 arrayOf(Manifest.permission.RECORD_AUDIO),
                 MICROPHONE_REQUEST
@@ -102,13 +90,10 @@ class MainActivity : ComponentActivity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(
-            requestCode,
-            permissions,
-            grantResults
+            requestCode, permissions, grantResults
         )
 
         when (requestCode) {
-
             LOCATION_REQUEST -> {
                 val granted = hasLocationPermission()
 
@@ -124,7 +109,7 @@ class MainActivity : ComponentActivity() {
                 if (!granted) {
                     Toast.makeText(
                         this,
-                        "Location permission denied. Please allow location to use Nearby and SOS location.",
+                        "Please allow location permission.",
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -135,21 +120,17 @@ class MainActivity : ComponentActivity() {
                 pendingAudioRequest = null
 
                 if (
-                    checkSelfPermission(
-                        Manifest.permission.RECORD_AUDIO
-                    ) == PackageManager.PERMISSION_GRANTED
+                    checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                    PackageManager.PERMISSION_GRANTED
                 ) {
                     request?.grant(
-                        arrayOf(
-                            PermissionRequest.RESOURCE_AUDIO_CAPTURE
-                        )
+                        arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
                     )
                 } else {
                     request?.deny()
-
                     Toast.makeText(
                         this,
-                        "Microphone permission is needed for voice input.",
+                        "Please allow microphone permission.",
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -161,19 +142,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            var browser by remember {
-                mutableStateOf<WebView?>(null)
-            }
+            var browser by remember { mutableStateOf<WebView?>(null) }
 
-            BackHandler(
-                enabled = browser?.canGoBack() == true
-            ) {
+            BackHandler(enabled = browser?.canGoBack() == true) {
                 browser?.goBack()
             }
 
             AndroidView(
                 factory = { context ->
-
                     WebView(context).apply {
 
                         settings.javaScriptEnabled = true
@@ -189,10 +165,7 @@ class MainActivity : ComponentActivity() {
                                 view: WebView?,
                                 request: WebResourceRequest?
                             ): Boolean {
-
-                                val uri = request?.url
-                                    ?: return false
-
+                                val uri = request?.url ?: return false
                                 return handleExternalUrl(uri)
                             }
 
@@ -201,14 +174,8 @@ class MainActivity : ComponentActivity() {
                                 view: WebView?,
                                 url: String?
                             ): Boolean {
-
-                                if (url.isNullOrBlank()) {
-                                    return false
-                                }
-
-                                return handleExternalUrl(
-                                    Uri.parse(url)
-                                )
+                                if (url.isNullOrBlank()) return false
+                                return handleExternalUrl(Uri.parse(url))
                             }
                         }
 
@@ -219,27 +186,20 @@ class MainActivity : ComponentActivity() {
                                 callback: GeolocationPermissions.Callback?
                             ) {
                                 if (origin == null || callback == null) {
-                                    callback?.invoke(
-                                        origin ?: "",
-                                        false,
-                                        false
-                                    )
+                                    callback?.invoke(origin ?: "", false, false)
                                     return
                                 }
 
-                                requestGeoPermission(
-                                    origin,
-                                    callback
-                                )
+                                requestGeoPermission(origin, callback)
                             }
 
                             override fun onPermissionRequest(
                                 request: PermissionRequest?
                             ) {
-                                if (request == null) return
-
-                                runOnUiThread {
-                                    handleWebPermission(request)
+                                if (request != null) {
+                                    runOnUiThread {
+                                        handleWebPermission(request)
+                                    }
                                 }
                             }
 
@@ -252,14 +212,10 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
-                        loadUrl(
-                            "file:///android_asset/index.html"
-                        )
-
+                        loadUrl("file:///android_asset/index.html")
                         browser = this
                     }
                 },
-
                 update = {
                     browser = it
                 }
@@ -268,33 +224,53 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleExternalUrl(uri: Uri): Boolean {
-
         val scheme = uri.scheme?.lowercase() ?: return false
 
-        if (
-            scheme == "tel" ||
-            scheme == "sms" ||
-            scheme == "smsto" ||
-            scheme == "mailto"
-        ) {
-            try {
-                val intent = when (scheme) {
-                    "tel" -> Intent(Intent.ACTION_DIAL, uri)
-                    "sms", "smsto" ->
-                        Intent(Intent.ACTION_SENDTO, uri)
-                    else -> Intent(Intent.ACTION_SENDTO, uri)
+        try {
+            when (scheme) {
+                "tel" -> {
+                    startActivity(
+                        Intent(Intent.ACTION_DIAL, uri)
+                    )
+                    return true
                 }
 
-                startActivity(intent)
+                "sms", "smsto" -> {
+                    val number = (
+                        uri.path
+                            ?: uri.schemeSpecificPart.substringBefore("?")
+                    ).trim()
 
-            } catch (e: Exception) {
-                Toast.makeText(
-                    this,
-                    "This action is not available on this device.",
-                    Toast.LENGTH_LONG
-                ).show()
+                    val body = uri.getQueryParameter("body") ?: ""
+
+                    val smsUri = Uri.parse(
+                        "smsto:${Uri.encode(number)}"
+                    )
+
+                    val intent = Intent(
+                        Intent.ACTION_SENDTO,
+                        smsUri
+                    ).apply {
+                        putExtra("sms_body", body)
+                    }
+
+                    startActivity(intent)
+                    return true
+                }
+
+                "mailto" -> {
+                    startActivity(
+                        Intent(Intent.ACTION_SENDTO, uri)
+                    )
+                    return true
+                }
             }
-
+        } catch (e: Exception) {
+            Toast.makeText(
+                this,
+                "Phone or SMS app is not available.",
+                Toast.LENGTH_LONG
+            ).show()
             return true
         }
 
