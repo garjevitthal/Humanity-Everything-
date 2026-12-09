@@ -89,10 +89,20 @@ class MainActivity : ComponentActivity() {
     }
 
     private inner class LifeGuardBridge {
+
         @JavascriptInterface
         fun speak(text: String, language: String) {
             runOnUiThread {
                 speakNative(text, language)
+            }
+        }
+
+        // Opens the SMS application with a draft.
+        // It never sends an SMS automatically.
+        @JavascriptInterface
+        fun openSms(number: String, body: String) {
+            runOnUiThread {
+                openSmsDraft(number, body)
             }
         }
     }
@@ -225,7 +235,6 @@ class MainActivity : ComponentActivity() {
                         settings.setGeolocationEnabled(true)
                         settings.mediaPlaybackRequiresUserGesture = false
 
-                        // Open target="_blank" links in this WebView.
                         settings.javaScriptCanOpenWindowsAutomatically = false
                         settings.setSupportMultipleWindows(false)
 
@@ -235,6 +244,7 @@ class MainActivity : ComponentActivity() {
                         )
 
                         webViewClient = object : WebViewClient() {
+
                             override fun shouldOverrideUrlLoading(
                                 view: WebView?,
                                 request: WebResourceRequest?
@@ -254,6 +264,7 @@ class MainActivity : ComponentActivity() {
                         }
 
                         webChromeClient = object : WebChromeClient() {
+
                             override fun onGeolocationPermissionsShowPrompt(
                                 origin: String?,
                                 callback: GeolocationPermissions.Callback?
@@ -310,17 +321,10 @@ class MainActivity : ComponentActivity() {
                     true
                 }
 
+                // Open all HTTP/HTTPS links outside the app WebView.
                 "https", "http" -> {
-                    val host = uri.host?.lowercase() ?: ""
-                    if (
-                        host.contains("google.com") &&
-                        uri.path?.contains("maps") == true
-                    ) {
-                        openExternal(uri)
-                        true
-                    } else {
-                        false
-                    }
+                    openExternal(uri)
+                    true
                 }
 
                 "geo" -> {
@@ -361,6 +365,7 @@ class MainActivity : ComponentActivity() {
 
     private fun handleSms(uri: Uri) {
         val rawPart = uri.schemeSpecificPart ?: ""
+
         val number = rawPart
             .substringBefore("?")
             .substringBefore("#")
@@ -369,7 +374,13 @@ class MainActivity : ComponentActivity() {
 
         val body = uri.getQueryParameter("body") ?: ""
 
-        if (number.isBlank()) {
+        openSmsDraft(number, body)
+    }
+
+    private fun openSmsDraft(number: String, body: String) {
+        val cleanNumber = number.trim()
+
+        if (cleanNumber.isBlank()) {
             Toast.makeText(
                 this,
                 "Contact number is missing.",
@@ -378,47 +389,72 @@ class MainActivity : ComponentActivity() {
             return
         }
 
-        val smsUri = Uri.fromParts("smsto", number, null)
+        val smsText = body
+        val smsUri = Uri.fromParts(
+            "smsto",
+            cleanNumber,
+            null
+        )
+
         val smsIntent = Intent(
             Intent.ACTION_SENDTO,
             smsUri
         ).apply {
-            putExtra("sms_body", body)
+            putExtra("sms_body", smsText)
+            putExtra(Intent.EXTRA_TEXT, smsText)
         }
 
         try {
             startActivity(smsIntent)
-        } catch (smsError: ActivityNotFoundException) {
-            val shareText = "To: $number\n\n$body"
-            try {
-                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, shareText)
-                }
-                startActivity(
-                    Intent.createChooser(
-                        shareIntent,
-                        "Share emergency message"
-                    )
-                )
-            } catch (shareError: Exception) {
-                val clipboard = getSystemService(
-                    Context.CLIPBOARD_SERVICE
-                ) as ClipboardManager
+            return
+        } catch (e: ActivityNotFoundException) {
+            // Try the share sheet below.
+        } catch (e: Exception) {
+            // Try the share sheet below.
+        }
 
-                clipboard.setPrimaryClip(
-                    ClipData.newPlainText(
-                        "Emergency message",
-                        shareText
-                    )
-                )
+        val shareText = "To: $cleanNumber\n\n$smsText"
 
-                Toast.makeText(
-                    this,
-                    "Message copied. Open your messaging app and paste it.",
-                    Toast.LENGTH_LONG
-                ).show()
+        try {
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, shareText)
             }
+
+            startActivity(
+                Intent.createChooser(
+                    shareIntent,
+                    "Prepare emergency message"
+                )
+            )
+            return
+        } catch (e: Exception) {
+            // Copy message as a final fallback.
+        }
+
+        try {
+            val clipboard = getSystemService(
+                Context.CLIPBOARD_SERVICE
+            ) as ClipboardManager
+
+            clipboard.setPrimaryClip(
+                ClipData.newPlainText(
+                    "Emergency message",
+                    shareText
+                )
+            )
+
+            Toast.makeText(
+                this,
+                "Messaging app unavailable. Message copied to clipboard.",
+                Toast.LENGTH_LONG
+            ).show()
+        } catch (e: Exception) {
+            Toast.makeText(
+                this,
+                "Unable to prepare SMS on this device.",
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 
