@@ -3,14 +3,16 @@ package org.oneworldhumanity.lifeguardai
 
 import android.Manifest
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
-import android.webkit.JavascriptInterface
-import java.util.Locale
 import android.webkit.GeolocationPermissions
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -21,8 +23,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.viewinterop.AndroidView
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
 
@@ -45,7 +51,7 @@ class MainActivity : ComponentActivity() {
             } else {
                 Toast.makeText(
                     this,
-                    "Voice output unavailable. Check Android Text-to-speech settings.",
+                    "Voice output is unavailable. Check Android Text-to-speech settings.",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -53,13 +59,15 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun speakNative(text: String, language: String) {
+        if (text.isBlank()) return
+
         if (!ttsReady) {
             pendingSpeech = text to language
             return
         }
 
         val locale = Locale.forLanguageTag(
-            language.ifBlank { "hi-IN" }
+            language.ifBlank { "en-IN" }
         )
 
         val result = textToSpeech?.setLanguage(locale)
@@ -107,7 +115,7 @@ class MainActivity : ComponentActivity() {
             if (!granted) {
                 Toast.makeText(
                     this,
-                    "Location permission denied.",
+                    "Location permission denied. You can still prepare an SMS without location.",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -117,7 +125,6 @@ class MainActivity : ComponentActivity() {
         registerForActivityResult(
             ActivityResultContracts.RequestPermission()
         ) { granted ->
-
             val request = pendingAudioRequest
             pendingAudioRequest = null
 
@@ -127,10 +134,9 @@ class MainActivity : ComponentActivity() {
                 )
             } else {
                 request?.deny()
-
                 Toast.makeText(
                     this,
-                    "Microphone permission is needed.",
+                    "Microphone permission was denied.",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -211,16 +217,17 @@ class MainActivity : ComponentActivity() {
 
             AndroidView(
                 factory = { context ->
-
                     WebView(context).apply {
-
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
                         settings.allowFileAccess = true
                         settings.allowContentAccess = true
                         settings.setGeolocationEnabled(true)
                         settings.mediaPlaybackRequiresUserGesture = false
-                        settings.javaScriptCanOpenWindowsAutomatically = true
+
+                        // Open target="_blank" links in this WebView.
+                        settings.javaScriptCanOpenWindowsAutomatically = false
+                        settings.setSupportMultipleWindows(false)
 
                         addJavascriptInterface(
                             LifeGuardBridge(),
@@ -228,7 +235,6 @@ class MainActivity : ComponentActivity() {
                         )
 
                         webViewClient = object : WebViewClient() {
-
                             override fun shouldOverrideUrlLoading(
                                 view: WebView?,
                                 request: WebResourceRequest?
@@ -248,7 +254,6 @@ class MainActivity : ComponentActivity() {
                         }
 
                         webChromeClient = object : WebChromeClient() {
-
                             override fun onGeolocationPermissionsShowPrompt(
                                 origin: String?,
                                 callback: GeolocationPermissions.Callback?
@@ -288,7 +293,6 @@ class MainActivity : ComponentActivity() {
                         browser = this
                     }
                 },
-
                 update = {
                     browser = it
                 }
@@ -299,69 +303,65 @@ class MainActivity : ComponentActivity() {
     private fun handleExternalUrl(uri: Uri): Boolean {
         val scheme = uri.scheme?.lowercase() ?: return false
 
-        try {
+        return try {
             when (scheme) {
-
                 "intent" -> {
                     openIntentUrl(uri.toString())
-                    return true
+                    true
                 }
 
                 "https", "http" -> {
                     val host = uri.host?.lowercase() ?: ""
-
                     if (
                         host.contains("google.com") &&
                         uri.path?.contains("maps") == true
                     ) {
                         openExternal(uri)
-                        return true
+                        true
+                    } else {
+                        false
                     }
-
-                    return false
                 }
 
                 "geo" -> {
                     openExternal(uri)
-                    return true
+                    true
                 }
 
                 "tel" -> {
                     startActivity(
                         Intent(Intent.ACTION_DIAL, uri)
                     )
-                    return true
+                    true
                 }
 
                 "sms", "smsto" -> {
                     handleSms(uri)
-                    return true
+                    true
                 }
 
                 "mailto" -> {
                     startActivity(
                         Intent(Intent.ACTION_SENDTO, uri)
                     )
-                    return true
+                    true
                 }
-            }
 
+                else -> false
+            }
         } catch (e: Exception) {
             Toast.makeText(
                 this,
                 "Unable to open this action.",
                 Toast.LENGTH_LONG
             ).show()
-
-            return true
+            true
         }
-
-        return false
     }
 
     private fun handleSms(uri: Uri) {
-
-        val number = uri.schemeSpecificPart
+        val rawPart = uri.schemeSpecificPart ?: ""
+        val number = rawPart
             .substringBefore("?")
             .substringBefore("#")
             .removePrefix("//")
@@ -369,12 +369,16 @@ class MainActivity : ComponentActivity() {
 
         val body = uri.getQueryParameter("body") ?: ""
 
-        val smsUri = Uri.fromParts(
-            "smsto",
-            number,
-            null
-        )
+        if (number.isBlank()) {
+            Toast.makeText(
+                this,
+                "Contact number is missing.",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
 
+        val smsUri = Uri.fromParts("smsto", number, null)
         val smsIntent = Intent(
             Intent.ACTION_SENDTO,
             smsUri
@@ -384,46 +388,34 @@ class MainActivity : ComponentActivity() {
 
         try {
             startActivity(smsIntent)
-
-        } catch (smsError: Exception) {
-
-            val shareText = if (body.isBlank()) {
-                "To: $number"
-            } else {
-                "To: $number\n\n$body"
-            }
-
-            val shareIntent = Intent(
-                Intent.ACTION_SEND
-            ).apply {
-                type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, shareText)
-            }
-
+        } catch (smsError: ActivityNotFoundException) {
+            val shareText = "To: $number\n\n$body"
             try {
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, shareText)
+                }
                 startActivity(
                     Intent.createChooser(
                         shareIntent,
-                        "Share SOS message"
+                        "Share emergency message"
                     )
                 )
-
             } catch (shareError: Exception) {
-
-                val clipboard =
-                    getSystemService(CLIPBOARD_SERVICE)
-                        as android.content.ClipboardManager
+                val clipboard = getSystemService(
+                    Context.CLIPBOARD_SERVICE
+                ) as ClipboardManager
 
                 clipboard.setPrimaryClip(
-                    android.content.ClipData.newPlainText(
-                        "SOS message",
+                    ClipData.newPlainText(
+                        "Emergency message",
                         shareText
                     )
                 )
 
                 Toast.makeText(
                     this,
-                    "SOS message copied. Open messaging app and paste it.",
+                    "Message copied. Open your messaging app and paste it.",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -443,7 +435,6 @@ class MainActivity : ComponentActivity() {
 
             try {
                 startActivity(intent)
-
             } catch (e: ActivityNotFoundException) {
                 if (!fallbackUrl.isNullOrBlank()) {
                     openExternal(Uri.parse(fallbackUrl))
@@ -453,7 +444,6 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
-
         } catch (e: Exception) {
             openExternal(
                 Uri.parse("https://www.google.com/maps/")
@@ -466,14 +456,12 @@ class MainActivity : ComponentActivity() {
             startActivity(
                 Intent(Intent.ACTION_VIEW, uri)
             )
-
         } catch (e: ActivityNotFoundException) {
             Toast.makeText(
                 this,
                 "No suitable app is available.",
                 Toast.LENGTH_LONG
             ).show()
-
         } catch (e: Exception) {
             Toast.makeText(
                 this,
@@ -492,7 +480,6 @@ class MainActivity : ComponentActivity() {
             false,
             false
         )
-
         pendingGeoCallback = null
         pendingGeoOrigin = null
 
