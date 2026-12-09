@@ -1,3 +1,4 @@
+
 package org.oneworldhumanity.lifeguardai
 
 import android.Manifest
@@ -15,17 +16,62 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
 import androidx.compose.ui.viewinterop.AndroidView
 
 class MainActivity : ComponentActivity() {
 
-    private val LOCATION_REQUEST = 101
-    private val MICROPHONE_REQUEST = 102
-
     private var pendingGeoOrigin: String? = null
     private var pendingGeoCallback: GeolocationPermissions.Callback? = null
     private var pendingAudioRequest: PermissionRequest? = null
+
+    private val locationPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestMultiplePermissions()
+        ) {
+            val granted = hasLocationPermission()
+
+            pendingGeoCallback?.invoke(
+                pendingGeoOrigin ?: "",
+                granted,
+                false
+            )
+
+            pendingGeoCallback = null
+            pendingGeoOrigin = null
+
+            if (!granted) {
+                Toast.makeText(
+                    this,
+                    "Location permission denied. Please allow location.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+
+    private val microphonePermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+
+            val request = pendingAudioRequest
+            pendingAudioRequest = null
+
+            if (granted) {
+                request?.grant(
+                    arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
+                )
+            } else {
+                request?.deny()
+
+                Toast.makeText(
+                    this,
+                    "Microphone permission is needed for voice input.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
 
     private fun hasLocationPermission(): Boolean {
         val fine = checkSelfPermission(
@@ -51,12 +97,11 @@ class MainActivity : ComponentActivity() {
         pendingGeoOrigin = origin
         pendingGeoCallback = callback
 
-        requestPermissions(
+        locationPermissionLauncher.launch(
             arrayOf(
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION
-            ),
-            LOCATION_REQUEST
+            )
         )
     }
 
@@ -81,69 +126,9 @@ class MainActivity : ComponentActivity() {
         } else {
             pendingAudioRequest = request
 
-            requestPermissions(
-                arrayOf(Manifest.permission.RECORD_AUDIO),
-                MICROPHONE_REQUEST
+            microphonePermissionLauncher.launch(
+                Manifest.permission.RECORD_AUDIO
             )
-        }
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(
-            requestCode,
-            permissions,
-            grantResults
-        )
-
-        when (requestCode) {
-
-            LOCATION_REQUEST -> {
-                val granted = hasLocationPermission()
-
-                pendingGeoCallback?.invoke(
-                    pendingGeoOrigin ?: "",
-                    granted,
-                    false
-                )
-
-                pendingGeoCallback = null
-                pendingGeoOrigin = null
-
-                if (!granted) {
-                    Toast.makeText(
-                        this,
-                        "Location permission denied. Please allow location to use Nearby and SOS location.",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-
-            MICROPHONE_REQUEST -> {
-                val request = pendingAudioRequest
-                pendingAudioRequest = null
-
-                if (
-                    checkSelfPermission(
-                        Manifest.permission.RECORD_AUDIO
-                    ) == PackageManager.PERMISSION_GRANTED
-                ) {
-                    request?.grant(
-                        arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
-                    )
-                } else {
-                    request?.deny()
-
-                    Toast.makeText(
-                        this,
-                        "Microphone permission is needed for voice input.",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
         }
     }
 
@@ -189,10 +174,7 @@ class MainActivity : ComponentActivity() {
                                 url: String?
                             ): Boolean {
                                 if (url.isNullOrBlank()) return false
-
-                                return handleExternalUrl(
-                                    Uri.parse(url)
-                                )
+                                return handleExternalUrl(Uri.parse(url))
                             }
                         }
 
@@ -234,7 +216,6 @@ class MainActivity : ComponentActivity() {
                         }
 
                         loadUrl("file:///android_asset/index.html")
-
                         browser = this
                     }
                 },
