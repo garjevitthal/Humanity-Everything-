@@ -1,8 +1,83 @@
+name: LifeGuard AI Android Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Signed APK and AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+          accept-android-sdk-licenses: true
+
+      - name: Install Android Packages
+        run: |
+          set -euo pipefail
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+      - name: Extract Android Project
+        run: |
+          set -euo pipefail
+          test -f LifeGuardAI-Android-Starter.zip
+          mkdir -p android-src
+          unzip -q LifeGuardAI-Android-Starter.zip -d android-src
+
+      - name: Find Android Project
+        run: |
+          set -euo pipefail
+
+          SETTINGS=$(find android-src \
+            \( -name settings.gradle.kts -o -name settings.gradle \) \
+            | head -1)
+
+          test -n "$SETTINGS"
+
+          PROJECT_DIR=$(dirname "$SETTINGS")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+          if [ -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
+            echo "APP_GRADLE=$PROJECT_DIR/app/build.gradle.kts" >> "$GITHUB_ENV"
+            echo "APP_TYPE=kotlin" >> "$GITHUB_ENV"
+          elif [ -f "$PROJECT_DIR/app/build.gradle" ]; then
+            echo "APP_GRADLE=$PROJECT_DIR/app/build.gradle" >> "$GITHUB_ENV"
+            echo "APP_TYPE=groovy" >> "$GITHUB_ENV"
+          else
+            echo "::error::App Gradle file missing"
+            exit 1
+          fi
+
       - name: Install LifeGuard AI V4 Website
         run: |
           set -euo pipefail
 
-          test -f lifeguard-ai-v2.html
+          test -f lifeguard-ai-v2.html || {
+            echo "::error::V4 HTML file missing"
+            exit 1
+          }
 
           ASSETS_DIR="$PROJECT_DIR/app/src/main/assets"
           mkdir -p "$ASSETS_DIR"
@@ -12,3 +87,191 @@
           grep -q "LifeGuard AI 4.0" "$ASSETS_DIR/index.html"
 
           echo "LifeGuard AI V4 HTML installed"
+
+      - name: Fix MODE_PRIVATE
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          files = list(Path("android-src").rglob("MainActivity.kt"))
+
+          if not files:
+              raise SystemExit("MainActivity.kt not found")
+
+          for f in files:
+              s = f.read_text()
+              s = re.sub(
+                  r'(?<![\w.])MODE_PRIVATE\b',
+                  'android.content.Context.MODE_PRIVATE',
+                  s
+              )
+              f.write_text(s)
+          PY
+
+      - name: Configure Java 17
+        run: |
+          if [ "$APP_TYPE" = "kotlin" ]; then
+            cat >> "$APP_GRADLE" <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+
+          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
+          else
+            cat >> "$APP_GRADLE" <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          }
+          EOF
+          fi
+
+      - name: Decode and Validate Keystore
+        env:
+          KEY_DATA: ${{ secrets.LIFEGUARD_KEYSTORE_DATA }}
+          STORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          test -n "$KEY_DATA"
+          test -n "$STORE_PASSWORD"
+
+          KEYSTORE="$RUNNER_TEMP/lifeguard-release.jks"
+
+          printf '%s' "$KEY_DATA" |
+            tr -d '[:space:]' |
+            base64 --decode > "$KEYSTORE"
+
+          test -s "$KEYSTORE"
+
+          keytool -list -v \
+            -keystore "$KEYSTORE" \
+            -storepass "$STORE_PASSWORD" \
+            > "$RUNNER_TEMP/keystore-info.txt"
+
+          KEY_ALIAS=$(awk -F': ' \
+            '/^Alias name:/{print $2; exit}' \
+            "$RUNNER_TEMP/keystore-info.txt" | tr -d '\r')
+
+          test -n "$KEY_ALIAS"
+
+          echo "LIFEGUARD_KEYSTORE_FILE=$KEYSTORE" >> "$GITHUB_ENV"
+          echo "LIFEGUARD_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+
+          echo "Keystore validation successful"
+
+      - name: Configure App Signing
+        env:
+          STORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.LIFEGUARD_KEY_PASSWORD || secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          if [ "$APP_TYPE" = "kotlin" ]; then
+            cat >> "$APP_GRADLE" <<'EOF'
+
+          android {
+              signingConfigs {
+                  create("lifeguardRelease") {
+                      storeFile = file(System.getenv("LIFEGUARD_KEYSTORE_FILE"))
+                      storePassword = System.getenv("STORE_PASSWORD")
+                      keyAlias = System.getenv("LIFEGUARD_KEY_ALIAS")
+                      keyPassword = System.getenv("KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  getByName("release") {
+                      signingConfig = signingConfigs.getByName("lifeguardRelease")
+                  }
+              }
+          }
+          EOF
+          else
+            cat >> "$APP_GRADLE" <<'EOF'
+
+          android {
+              signingConfigs {
+                  lifeguardRelease {
+                      storeFile file(System.getenv('LIFEGUARD_KEYSTORE_FILE'))
+                      storePassword System.getenv('STORE_PASSWORD')
+                      keyAlias System.getenv('LIFEGUARD_KEY_ALIAS')
+                      keyPassword System.getenv('KEY_PASSWORD')
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.lifeguardRelease
+                  }
+              }
+          }
+          EOF
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build Signed APK and AAB
+        env:
+          STORE_PASSWORD: ${{ secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.LIFEGUARD_KEY_PASSWORD || secrets.LIFEGUARD_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          gradle -p "$PROJECT_DIR" \
+            --no-daemon \
+            assembleRelease bundleRelease
+
+          APK=$(find "$PROJECT_DIR" \
+            -path '*/outputs/apk/release/*.apk' \
+            -type f | head -1)
+
+          AAB=$(find "$PROJECT_DIR" \
+            -path '*/outputs/bundle/release/*.aab' \
+            -type f | head -1)
+
+          test -n "$APK"
+          test -n "$AAB"
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+
+          APKSIGNER=$(find "$SDK_ROOT/build-tools" \
+            -type f -name apksigner | sort -V | tail -1)
+
+          test -x "$APKSIGNER"
+
+          "$APKSIGNER" verify --verbose "$APK"
+          jarsigner -verify "$AAB"
+
+          echo "Signed APK verified"
+          echo "Signed AAB verified"
+
+      - name: Upload Signed Files
+        uses: actions/upload-artifact@v4
+        with:
+          name: LifeGuardAI-Signed-Release
+          path: |
+            android-src/**/build/outputs/apk/release/*.apk
+            android-src/**/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 14
