@@ -2,6 +2,7 @@
 package org.oneworldhumanity.lifeguardai
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -233,6 +234,30 @@ class MainActivity : ComponentActivity() {
         try {
             when (scheme) {
 
+                "intent" -> {
+                    openIntentUrl(uri.toString())
+                    return true
+                }
+
+                "https", "http" -> {
+                    val host = uri.host?.lowercase() ?: ""
+
+                    if (
+                        host.contains("google.com") &&
+                        uri.path?.contains("maps") == true
+                    ) {
+                        openExternal(uri)
+                        return true
+                    }
+
+                    return false
+                }
+
+                "geo" -> {
+                    openExternal(uri)
+                    return true
+                }
+
                 "tel" -> {
                     startActivity(
                         Intent(Intent.ACTION_DIAL, uri)
@@ -285,6 +310,56 @@ class MainActivity : ComponentActivity() {
         }
 
         return false
+    }
+
+    private fun openIntentUrl(rawUrl: String) {
+        try {
+            val intent = Intent.parseUri(
+                rawUrl,
+                Intent.URI_INTENT_SCHEME
+            )
+
+            val fallbackUrl = intent.getStringExtra(
+                "browser_fallback_url"
+            )
+
+            try {
+                startActivity(intent)
+            } catch (e: ActivityNotFoundException) {
+                if (!fallbackUrl.isNullOrBlank()) {
+                    openExternal(Uri.parse(fallbackUrl))
+                } else {
+                    openExternal(
+                        Uri.parse("https://www.google.com/maps/")
+                    )
+                }
+            }
+
+        } catch (e: Exception) {
+            openExternal(
+                Uri.parse("https://www.google.com/maps/")
+            )
+        }
+    }
+
+    private fun openExternal(uri: Uri) {
+        try {
+            startActivity(
+                Intent(Intent.ACTION_VIEW, uri)
+            )
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(
+                this,
+                "No suitable app is available to open this link.",
+                Toast.LENGTH_LONG
+            ).show()
+        } catch (e: Exception) {
+            Toast.makeText(
+                this,
+                "Unable to open this link.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     override fun onDestroy() {
