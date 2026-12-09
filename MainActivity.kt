@@ -1,3 +1,4 @@
+
 package org.oneworldhumanity.lifeguardai
 
 import android.Manifest
@@ -6,6 +7,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import android.webkit.JavascriptInterface
+import java.util.Locale
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
@@ -25,6 +29,65 @@ class MainActivity : ComponentActivity() {
     private var pendingGeoOrigin: String? = null
     private var pendingGeoCallback: GeolocationPermissions.Callback? = null
     private var pendingAudioRequest: PermissionRequest? = null
+
+    private var textToSpeech: TextToSpeech? = null
+    private var ttsReady = false
+    private var pendingSpeech: Pair<String, String>? = null
+
+    private fun initializeSpeech() {
+        textToSpeech = TextToSpeech(this) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                ttsReady = true
+                pendingSpeech?.let { (text, language) ->
+                    speakNative(text, language)
+                }
+                pendingSpeech = null
+            } else {
+                Toast.makeText(
+                    this,
+                    "Voice output unavailable. Check Android Text-to-speech settings.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
+    private fun speakNative(text: String, language: String) {
+        if (!ttsReady) {
+            pendingSpeech = text to language
+            return
+        }
+
+        val locale = Locale.forLanguageTag(
+            language.ifBlank { "hi-IN" }
+        )
+
+        val result = textToSpeech?.setLanguage(locale)
+
+        if (
+            result == TextToSpeech.LANG_MISSING_DATA ||
+            result == TextToSpeech.LANG_NOT_SUPPORTED
+        ) {
+            textToSpeech?.language = Locale.ENGLISH
+        }
+
+        textToSpeech?.setSpeechRate(0.95f)
+        textToSpeech?.speak(
+            text,
+            TextToSpeech.QUEUE_FLUSH,
+            null,
+            "lifeguard-ai-reply"
+        )
+    }
+
+    private inner class LifeGuardBridge {
+        @JavascriptInterface
+        fun speak(text: String, language: String) {
+            runOnUiThread {
+                speakNative(text, language)
+            }
+        }
+    }
 
     private val locationPermissionLauncher =
         registerForActivityResult(
@@ -125,7 +188,6 @@ class MainActivity : ComponentActivity() {
             )
         } else {
             pendingAudioRequest = request
-
             microphonePermissionLauncher.launch(
                 Manifest.permission.RECORD_AUDIO
             )
@@ -134,6 +196,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        initializeSpeech()
 
         setContent {
             var browser by remember {
@@ -157,6 +220,12 @@ class MainActivity : ComponentActivity() {
                         settings.allowContentAccess = true
                         settings.setGeolocationEnabled(true)
                         settings.mediaPlaybackRequiresUserGesture = false
+                        settings.javaScriptCanOpenWindowsAutomatically = true
+
+                        addJavascriptInterface(
+                            LifeGuardBridge(),
+                            "LifeGuardNative"
+                        )
 
                         webViewClient = object : WebViewClient() {
 
@@ -314,12 +383,10 @@ class MainActivity : ComponentActivity() {
         }
 
         try {
-            // Try the SMS app first.
             startActivity(smsIntent)
 
-        } catch (smsError: ActivityNotFoundException) {
+        } catch (smsError: Exception) {
 
-            // Fallback: Android share chooser.
             val shareText = if (body.isBlank()) {
                 "To: $number"
             } else {
@@ -343,7 +410,6 @@ class MainActivity : ComponentActivity() {
 
             } catch (shareError: Exception) {
 
-                // Last fallback: copy message.
                 val clipboard =
                     getSystemService(CLIPBOARD_SERVICE)
                         as android.content.ClipboardManager
@@ -429,6 +495,11 @@ class MainActivity : ComponentActivity() {
 
         pendingGeoCallback = null
         pendingGeoOrigin = null
+
+        textToSpeech?.stop()
+        textToSpeech?.shutdown()
+        textToSpeech = null
+        ttsReady = false
 
         super.onDestroy()
     }
