@@ -250,6 +250,18 @@ class MainActivity : ComponentActivity() {
                                 request: WebResourceRequest?
                             ): Boolean {
                                 val uri = request?.url ?: return false
+
+                                // Keep iframe content, including the
+                                // embedded Google Map, inside the app.
+                                if (!request.isForMainFrame) {
+                                    return false
+                                }
+
+                                // Keep Google Maps pages inside WebView.
+                                if (isGoogleMapsUrl(uri)) {
+                                    return false
+                                }
+
                                 return handleExternalUrl(uri)
                             }
 
@@ -259,7 +271,15 @@ class MainActivity : ComponentActivity() {
                                 url: String?
                             ): Boolean {
                                 if (url.isNullOrBlank()) return false
-                                return handleExternalUrl(Uri.parse(url))
+
+                                val uri = Uri.parse(url)
+
+                                // Compatibility for older Android versions.
+                                if (isGoogleMapsUrl(uri)) {
+                                    return false
+                                }
+
+                                return handleExternalUrl(uri)
                             }
                         }
 
@@ -311,6 +331,21 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // Recognize Google Maps URLs so map navigation can stay in the app.
+    private fun isGoogleMapsUrl(uri: Uri): Boolean {
+        val host = uri.host?.lowercase() ?: return false
+        val path = uri.path?.lowercase() ?: ""
+
+        return (
+            host == "maps.google.com" ||
+            host == "maps.app.goo.gl" ||
+            (
+                (host == "google.com" || host == "www.google.com") &&
+                path.startsWith("/maps")
+            )
+        )
+    }
+
     private fun handleExternalUrl(uri: Uri): Boolean {
         val scheme = uri.scheme?.lowercase() ?: return false
 
@@ -321,7 +356,6 @@ class MainActivity : ComponentActivity() {
                     true
                 }
 
-                // Open all HTTP/HTTPS links outside the app WebView.
                 "https", "http" -> {
                     openExternal(uri)
                     true
