@@ -23,10 +23,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import java.util.Locale
 
@@ -97,8 +100,8 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // Opens the SMS application with a draft.
-        // It never sends an SMS automatically.
+        // Opens SMS application with a prepared draft.
+        // SMS is never sent automatically.
         @JavascriptInterface
         fun openSms(number: String, body: String) {
             runOnUiThread {
@@ -226,8 +229,13 @@ class MainActivity : ComponentActivity() {
             }
 
             AndroidView(
+                modifier = Modifier
+                    .statusBarsPadding()
+                    .navigationBarsPadding(),
+
                 factory = { context ->
                     WebView(context).apply {
+
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
                         settings.allowFileAccess = true
@@ -249,15 +257,25 @@ class MainActivity : ComponentActivity() {
                                 view: WebView?,
                                 request: WebResourceRequest?
                             ): Boolean {
+
                                 val uri = request?.url ?: return false
 
-                                // Keep iframe content, including the
-                                // embedded Google Map, inside the app.
+                                // Keep embedded map and iframe content inside WebView.
                                 if (!request.isForMainFrame) {
                                     return false
                                 }
 
-                                // Keep Google Maps pages inside WebView.
+                                // Handle Google Maps intent links inside WebView.
+                                if (
+                                    openGoogleMapsIntentInsideWebView(
+                                        view,
+                                        uri.toString()
+                                    )
+                                ) {
+                                    return true
+                                }
+
+                                // Keep normal Google Maps HTTPS pages inside WebView.
                                 if (isGoogleMapsUrl(uri)) {
                                     return false
                                 }
@@ -270,11 +288,21 @@ class MainActivity : ComponentActivity() {
                                 view: WebView?,
                                 url: String?
                             ): Boolean {
+
                                 if (url.isNullOrBlank()) return false
 
                                 val uri = Uri.parse(url)
 
                                 // Compatibility for older Android versions.
+                                if (
+                                    openGoogleMapsIntentInsideWebView(
+                                        view,
+                                        url
+                                    )
+                                ) {
+                                    return true
+                                }
+
                                 if (isGoogleMapsUrl(uri)) {
                                     return false
                                 }
@@ -324,6 +352,7 @@ class MainActivity : ComponentActivity() {
                         browser = this
                     }
                 },
+
                 update = {
                     browser = it
                 }
@@ -331,7 +360,50 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // Recognize Google Maps URLs so map navigation can stay in the app.
+    // Convert Google Maps intent:// URLs into HTTPS URLs.
+    // This keeps supported Maps pages inside the app's WebView.
+    private fun openGoogleMapsIntentInsideWebView(
+        view: WebView?,
+        rawUrl: String
+    ): Boolean {
+
+        if (!rawUrl.startsWith("intent:", ignoreCase = true)) {
+            return false
+        }
+
+        if (
+            !rawUrl.contains("google.com/maps", ignoreCase = true) &&
+            !rawUrl.contains("maps.google.com", ignoreCase = true)
+        ) {
+            return false
+        }
+
+        val fallback = try {
+            Intent.parseUri(
+                rawUrl,
+                Intent.URI_INTENT_SCHEME
+            ).getStringExtra("browser_fallback_url")
+        } catch (e: Exception) {
+            null
+        }
+
+        val direct = rawUrl
+            .substringBefore("#Intent;")
+            .replaceFirst(
+                Regex("^intent://", RegexOption.IGNORE_CASE),
+                "https://"
+            )
+
+        val target = listOfNotNull(fallback, direct)
+            .firstOrNull { candidate ->
+                val uri = Uri.parse(candidate)
+                uri.scheme == "https" && isGoogleMapsUrl(uri)
+            } ?: "https://www.google.com/maps/"
+
+        view?.loadUrl(target)
+        return true
+    }
+
     private fun isGoogleMapsUrl(uri: Uri): Boolean {
         val host = uri.host?.lowercase() ?: return false
         val path = uri.path?.lowercase() ?: ""
@@ -424,6 +496,7 @@ class MainActivity : ComponentActivity() {
         }
 
         val smsText = body
+
         val smsUri = Uri.fromParts(
             "smsto",
             cleanNumber,
