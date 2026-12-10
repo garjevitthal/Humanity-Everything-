@@ -238,13 +238,43 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
         if (rawUrl.isBlank()) return false
 
-        if (rawUrl.startsWith("intent://")) {
+        val uri = Uri.parse(rawUrl)
+        val scheme = uri.scheme?.lowercase(Locale.ROOT)
 
-            val converted = convertIntentUrl(rawUrl)
+        // Android intent links
+        if (scheme == "intent") {
+            try {
+                val intent = Intent.parseUri(
+                    rawUrl,
+                    Intent.URI_INTENT_SCHEME
+                )
 
-            if (converted != null) {
-                view?.loadUrl(converted)
-            } else {
+                intent.action = Intent.ACTION_VIEW
+                intent.addCategory(Intent.CATEGORY_BROWSABLE)
+
+                if (intent.resolveActivity(packageManager) != null) {
+                    startActivity(intent)
+                    return true
+                }
+
+                val fallbackUrl = intent.dataString
+
+                if (!fallbackUrl.isNullOrBlank() &&
+                    (fallbackUrl.startsWith("https://") ||
+                     fallbackUrl.startsWith("http://"))
+                ) {
+                    openExternalIntent(
+                        Intent(Intent.ACTION_VIEW, Uri.parse(fallbackUrl))
+                    )
+                } else {
+                    Toast.makeText(
+                        this,
+                        "No compatible app found for this link",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+
+            } catch (e: Exception) {
                 Toast.makeText(
                     this,
                     "Map link could not be opened",
@@ -255,69 +285,65 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             return true
         }
 
-        return when {
+        return when (scheme) {
 
-            rawUrl.startsWith("tel:") -> {
+            "tel" -> {
                 openExternalIntent(
-                    Intent(Intent.ACTION_DIAL, Uri.parse(rawUrl))
+                    Intent(Intent.ACTION_DIAL, uri)
                 )
                 true
             }
 
-            rawUrl.startsWith("sms:") -> {
+            "sms", "smsto" -> {
                 openExternalIntent(
-                    Intent(Intent.ACTION_SENDTO, Uri.parse(rawUrl))
+                    Intent(Intent.ACTION_SENDTO, uri)
                 )
                 true
             }
 
-            rawUrl.startsWith("mailto:") -> {
+            "mailto" -> {
                 openExternalIntent(
-                    Intent(Intent.ACTION_SENDTO, Uri.parse(rawUrl))
+                    Intent(Intent.ACTION_SENDTO, uri)
                 )
                 true
             }
 
-            rawUrl.startsWith("geo:") -> {
-
-                val geoUri = Uri.parse(rawUrl)
-
-                val mapUrl =
-                    "https://www.google.com/maps/search/?api=1&query=" +
-                    Uri.encode(geoUri.schemeSpecificPart)
-
-                view?.loadUrl(mapUrl)
+            "geo" -> {
+                openExternalIntent(
+                    Intent(Intent.ACTION_VIEW, uri)
+                )
                 true
             }
 
-            rawUrl.startsWith("https://") ||
-            rawUrl.startsWith("http://") -> {
-                false
+            "https", "http" -> {
+
+                if (isGoogleMapsUrl(uri)) {
+                    openExternalIntent(
+                        Intent(Intent.ACTION_VIEW, uri)
+                    )
+                    true
+                } else {
+                    // Normal website links remain inside WebView.
+                    false
+                }
             }
 
             else -> true
         }
     }
 
-    private fun convertIntentUrl(rawUrl: String): String? {
+    private fun isGoogleMapsUrl(uri: Uri): Boolean {
 
-        return try {
+        val host = uri.host?.lowercase(Locale.ROOT) ?: return false
+        val path = uri.path?.lowercase(Locale.ROOT) ?: ""
 
-            val data = rawUrl.substringBefore("#Intent;")
-            val intentPart = rawUrl.substringAfter("#Intent;", "")
-
-            val scheme = Regex("scheme=([^;]+)")
-                .find(intentPart)
-                ?.groupValues
-                ?.get(1) ?: "https"
-
-            val path = data.removePrefix("intent://")
-
-            "$scheme://$path"
-
-        } catch (e: Exception) {
-            null
-        }
+        return host == "maps.google.com" ||
+            host == "maps.app.goo.gl" ||
+            host == "goo.gl" ||
+            (host == "google.com" && path.startsWith("/maps")) ||
+            (host == "www.google.com" && path.startsWith("/maps")) ||
+            (host == "maps.google.co.in") ||
+            (host.endsWith(".google.com") && path.startsWith("/maps"))
     }
 
     private fun openExternalIntent(intent: Intent) {
@@ -332,6 +358,14 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 "No compatible app found",
                 Toast.LENGTH_SHORT
             ).show()
+
+        } catch (e: Exception) {
+
+            Toast.makeText(
+                this,
+                "Unable to open this link",
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
@@ -343,7 +377,6 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             runOnUiThread {
 
                 try {
-
                     val uri = Uri.parse(
                         "smsto:${Uri.encode(number)}"
                     )
@@ -354,7 +387,6 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                     )
 
                     intent.putExtra("sms_body", message)
-
                     startActivity(intent)
 
                 } catch (e: Exception) {
@@ -374,7 +406,6 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         fun speak(message: String) {
 
             runOnUiThread {
-
                 textToSpeech?.speak(
                     message,
                     TextToSpeech.QUEUE_FLUSH,
