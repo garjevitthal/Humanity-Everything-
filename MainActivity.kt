@@ -21,15 +21,12 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
-import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -40,14 +37,26 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     private var webView: WebView? = null
     private var textToSpeech: TextToSpeech? = null
     private var pendingWebPermission: PermissionRequest? = null
+    private var pendingGeoCallback: GeolocationPermissions.Callback? = null
+    private var pendingGeoOrigin: String? = null
 
     private val locationPermissionLauncher =
         registerForActivityResult(
             ActivityResultContracts.RequestMultiplePermissions()
         ) { permissions ->
+
             val granted =
                 permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
                 permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+
+            pendingGeoCallback?.invoke(
+                pendingGeoOrigin,
+                granted,
+                false
+            )
+
+            pendingGeoCallback = null
+            pendingGeoOrigin = null
 
             Toast.makeText(
                 this,
@@ -61,14 +70,13 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         registerForActivityResult(
             ActivityResultContracts.RequestPermission()
         ) { granted ->
+
             val request = pendingWebPermission
             pendingWebPermission = null
 
             if (granted && request != null) {
                 request.grant(
-                    request.resources.filter {
-                        it == PermissionRequest.RESOURCE_AUDIO_CAPTURE
-                    }.toTypedArray()
+                    arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
                 )
             } else {
                 request?.deny()
@@ -88,20 +96,24 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
+
                     AndroidView(
                         modifier = Modifier
                             .fillMaxSize()
                             .statusBarsPadding()
                             .navigationBarsPadding(),
+
                         factory = { context ->
+
                             WebView(context).apply {
+
                                 webView = this
 
                                 settings.apply {
                                     javaScriptEnabled = true
                                     domStorageEnabled = true
                                     databaseEnabled = true
-                                    geolocationEnabled = true
+                                    setGeolocationEnabled(true)
                                     javaScriptCanOpenWindowsAutomatically = true
                                     loadsImagesAutomatically = true
                                     mixedContentMode =
@@ -109,7 +121,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                                 }
 
                                 addJavascriptInterface(
-                                    LifeGuardNative(this@MainActivity),
+                                    LifeGuardNative(),
                                     "LifeGuardNative"
                                 )
 
@@ -119,6 +131,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                                         origin: String?,
                                         callback: GeolocationPermissions.Callback?
                                     ) {
+
                                         val fineGranted =
                                             ContextCompat.checkSelfPermission(
                                                 this@MainActivity,
@@ -134,7 +147,9 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                                         if (fineGranted || coarseGranted) {
                                             callback?.invoke(origin, true, false)
                                         } else {
-                                            callback?.invoke(origin, false, false)
+                                            pendingGeoCallback = callback
+                                            pendingGeoOrigin = origin
+
                                             locationPermissionLauncher.launch(
                                                 arrayOf(
                                                     Manifest.permission.ACCESS_FINE_LOCATION,
@@ -173,6 +188,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                                             )
                                         } else {
                                             pendingWebPermission = request
+
                                             microphonePermissionLauncher.launch(
                                                 Manifest.permission.RECORD_AUDIO
                                             )
@@ -186,6 +202,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                                         view: WebView?,
                                         request: WebResourceRequest?
                                     ): Boolean {
+
                                         val url = request?.url?.toString()
                                             ?: return false
 
@@ -201,7 +218,9 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                                     }
                                 }
 
-                                loadUrl("file:///android_asset/index.html")
+                                loadUrl(
+                                    "file:///android_asset/index.html"
+                                )
                             }
                         }
                     )
@@ -210,12 +229,15 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         }
     }
 
-    private fun handleUrl(view: WebView?, rawUrl: String): Boolean {
+    private fun handleUrl(
+        view: WebView?,
+        rawUrl: String
+    ): Boolean {
+
         if (rawUrl.isBlank()) return false
 
-        // Google Maps intent links are converted to HTTPS
-        // and opened inside the app's WebView.
         if (rawUrl.startsWith("intent://")) {
+
             val converted = convertIntentUrl(rawUrl)
 
             if (converted != null) {
@@ -227,10 +249,12 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                     Toast.LENGTH_SHORT
                 ).show()
             }
+
             return true
         }
 
         return when {
+
             rawUrl.startsWith("tel:") -> {
                 openExternalIntent(
                     Intent(Intent.ACTION_DIAL, Uri.parse(rawUrl))
@@ -253,7 +277,9 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             }
 
             rawUrl.startsWith("geo:") -> {
+
                 val geoUri = Uri.parse(rawUrl)
+
                 val mapUrl =
                     "https://www.google.com/maps/search/?api=1&query=" +
                     Uri.encode(geoUri.schemeSpecificPart)
@@ -264,7 +290,6 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
             rawUrl.startsWith("https://") ||
             rawUrl.startsWith("http://") -> {
-                // Keep web pages and maps inside the app.
                 false
             }
 
@@ -273,7 +298,9 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun convertIntentUrl(rawUrl: String): String? {
+
         return try {
+
             val data = rawUrl.substringBefore("#Intent;")
             val intentPart = rawUrl.substringAfter("#Intent;", "")
 
@@ -283,16 +310,21 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 ?.get(1) ?: "https"
 
             val path = data.removePrefix("intent://")
+
             "$scheme://$path"
+
         } catch (e: Exception) {
             null
         }
     }
 
     private fun openExternalIntent(intent: Intent) {
+
         try {
             startActivity(intent)
+
         } catch (e: ActivityNotFoundException) {
+
             Toast.makeText(
                 this,
                 "No compatible app found",
@@ -301,22 +333,34 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         }
     }
 
-    inner class LifeGuardNative(
-        private val activity: MainActivity
-    ) {
+    inner class LifeGuardNative {
 
         @JavascriptInterface
         fun openSms(number: String, message: String) {
-            activity.runOnUiThread {
+
+            runOnUiThread {
+
                 try {
-                    val uri = Uri.parse("smsto:${Uri.encode(number)}")
-                    val intent = Intent(Intent.ACTION_SENDTO, uri)
+
+                    val uri = Uri.parse(
+                        "smsto:${Uri.encode(number)}"
+                    )
+
+                    val intent = Intent(
+                        Intent.ACTION_SENDTO,
+                        uri
+                    )
+
                     intent.putExtra("sms_body", message)
-                    activity.startActivity(intent)
+
+                    startActivity(intent)
+
                 } catch (e: Exception) {
+
                     copyMessage(message)
+
                     Toast.makeText(
-                        activity,
+                        this@MainActivity,
                         "SMS app unavailable. Message copied.",
                         Toast.LENGTH_LONG
                     ).show()
@@ -326,7 +370,9 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
         @JavascriptInterface
         fun speak(message: String) {
-            activity.runOnUiThread {
+
+            runOnUiThread {
+
                 textToSpeech?.speak(
                     message,
                     TextToSpeech.QUEUE_FLUSH,
@@ -338,32 +384,41 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
         @JavascriptInterface
         fun stopSpeaking() {
-            activity.runOnUiThread {
+
+            runOnUiThread {
                 textToSpeech?.stop()
             }
         }
 
         @JavascriptInterface
         fun copyMessage(message: String) {
-            activity.runOnUiThread {
+
+            runOnUiThread {
+
                 val clipboard =
-                    activity.getSystemService(Context.CLIPBOARD_SERVICE)
+                    getSystemService(Context.CLIPBOARD_SERVICE)
                         as ClipboardManager
 
                 clipboard.setPrimaryClip(
-                    ClipData.newPlainText("LifeGuard AI", message)
+                    ClipData.newPlainText(
+                        "LifeGuard AI",
+                        message
+                    )
                 )
             }
         }
     }
 
     override fun onInit(status: Int) {
+
         if (status == TextToSpeech.SUCCESS) {
             textToSpeech?.language = Locale.ENGLISH
         }
     }
 
+    @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+
         if (webView?.canGoBack() == true) {
             webView?.goBack()
         } else {
@@ -372,6 +427,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     }
 
     override fun onDestroy() {
+
         webView?.apply {
             stopLoading()
             removeJavascriptInterface("LifeGuardNative")
