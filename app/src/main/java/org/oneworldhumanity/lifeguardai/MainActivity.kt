@@ -27,6 +27,8 @@ class MainActivity : ComponentActivity() {
 
     private var webView: WebView? = null
 
+    private val website = "https://garjevitthal.github.io/Humanity-Everything-/"
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,7 +72,7 @@ class MainActivity : ComponentActivity() {
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
                         settings.setGeolocationEnabled(true)
-                        settings.mediaPlaybackRequiresUserGesture = false
+                        settings.mediaPlaybackRequiresUserGesture = true
 
                         webViewClient = object : WebViewClient() {
 
@@ -78,19 +80,17 @@ class MainActivity : ComponentActivity() {
                                 view: WebView,
                                 request: android.webkit.WebResourceRequest
                             ): Boolean {
-                                val url = request.url.toString()
+                                val uri = request.url
+                                val url = uri.toString()
 
                                 if (
-                                    url.startsWith("tel:") ||
-                                    url.startsWith("sms:") ||
-                                    url.startsWith("mailto:") ||
-                                    url.startsWith("geo:")
+                                    uri.scheme == "tel" ||
+                                    uri.scheme == "sms" ||
+                                    uri.scheme == "mailto" ||
+                                    uri.scheme == "geo"
                                 ) {
                                     startActivity(
-                                        Intent(
-                                            Intent.ACTION_VIEW,
-                                            Uri.parse(url)
-                                        )
+                                        Intent(Intent.ACTION_VIEW, uri)
                                     )
                                     return true
                                 }
@@ -112,27 +112,52 @@ class MainActivity : ComponentActivity() {
                                 origin: String,
                                 callback: GeolocationPermissions.Callback
                             ) {
-                                callback.invoke(origin, true, false)
+                                val hasLocation =
+                                    ContextCompat.checkSelfPermission(
+                                        this@MainActivity,
+                                        Manifest.permission.ACCESS_FINE_LOCATION
+                                    ) == PackageManager.PERMISSION_GRANTED ||
+                                    ContextCompat.checkSelfPermission(
+                                        this@MainActivity,
+                                        Manifest.permission.ACCESS_COARSE_LOCATION
+                                    ) == PackageManager.PERMISSION_GRANTED
+
+                                val uri = Uri.parse(origin)
+                                val trusted =
+                                    uri.scheme == "https" &&
+                                    uri.host == "garjevitthal.github.io"
+
+                                callback.invoke(
+                                    origin,
+                                    trusted && hasLocation,
+                                    false
+                                )
                             }
 
                             override fun onPermissionRequest(
                                 request: PermissionRequest
                             ) {
                                 runOnUiThread {
-                                    val allowedOrigin =
-                                        "https://garjevitthal.github.io"
-
-                                    if (
+                                    val uri = Uri.parse(
                                         request.origin.toString()
-                                            .startsWith(allowedOrigin) &&
-                                        request.resources.all {
-                                            it == PermissionRequest.RESOURCE_AUDIO_CAPTURE
-                                        } &&
+                                    )
+
+                                    val trusted =
+                                        uri.scheme == "https" &&
+                                        uri.host == "garjevitthal.github.io"
+
+                                    val hasAudio =
                                         ContextCompat.checkSelfPermission(
                                             this@MainActivity,
                                             Manifest.permission.RECORD_AUDIO
                                         ) == PackageManager.PERMISSION_GRANTED
-                                    ) {
+
+                                    val audioOnly =
+                                        request.resources.all {
+                                            it == PermissionRequest.RESOURCE_AUDIO_CAPTURE
+                                        }
+
+                                    if (trusted && hasAudio && audioOnly) {
                                         request.grant(request.resources)
                                     } else {
                                         request.deny()
@@ -141,7 +166,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
-                        loadUrl("file:///android_asset/index.html")
+                        loadUrl(website)
                     }
                 }
             )
