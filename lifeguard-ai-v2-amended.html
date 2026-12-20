@@ -70,13 +70,6 @@ function distanceKm(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/18
 function checkAlerts(){$('alertStatus').textContent='No live alert feed is connected. Check official IMD, NDMA or SACHET links for current verified alerts.'}async function enableNotifications(){if(!('Notification'in window)){alert('Notifications are not supported in this browser.');return}try{const p=await Notification.requestPermission();$('alertStatus').textContent=p==='granted'?'Browser notification permission granted. Live government alerts are not connected.':'Notification permission was not granted.'}catch(e){$('alertStatus').textContent='Could not request notification permission.'}}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn(e)));applyLang('hi-IN');
 </script>
-<section id="android-app-download" style="text-align:center;padding:20px;margin:16px;background:#131926;border-radius:18px;color:white;">
-  <h2>LifeGuard AI Android App</h2>
-  <p>Download the official LifeGuard AI Android application.</p>
-  <a href="https://github.com/garjevitthal/Humanity-Everything-/releases/download/v1.0.0/app-release.apk"
-     download="LifeGuard-AI.apk"
-     style="display:inline-block;padding:14px 24px;background:#1685e5;color:white;text-decoration:none;border-radius:12px;font-weight:bold;">
-    📥 Download LifeGuard AI APK
-  </a>
+
 </section>
 </body></html>
