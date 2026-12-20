@@ -1,5 +1,4 @@
 
-
 package org.oneworldhumanity.lifeguardai
 
 import android.Manifest
@@ -70,22 +69,28 @@ class MainActivity : ComponentActivity() {
 
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
-                        settings.geolocationEnabled = true
+                        settings.setGeolocationEnabled(true)
                         settings.mediaPlaybackRequiresUserGesture = false
 
                         webViewClient = object : WebViewClient() {
+
                             override fun shouldOverrideUrlLoading(
                                 view: WebView,
                                 request: android.webkit.WebResourceRequest
                             ): Boolean {
                                 val url = request.url.toString()
 
-                                if (url.startsWith("tel:") ||
+                                if (
+                                    url.startsWith("tel:") ||
                                     url.startsWith("sms:") ||
                                     url.startsWith("mailto:") ||
-                                    url.startsWith("geo:")) {
+                                    url.startsWith("geo:")
+                                ) {
                                     startActivity(
-                                        Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                                        Intent(
+                                            Intent.ACTION_VIEW,
+                                            Uri.parse(url)
+                                        )
                                     )
                                     return true
                                 }
@@ -102,6 +107,7 @@ class MainActivity : ComponentActivity() {
                         }
 
                         webChromeClient = object : WebChromeClient() {
+
                             override fun onGeolocationPermissionsShowPrompt(
                                 origin: String,
                                 callback: GeolocationPermissions.Callback
@@ -113,7 +119,24 @@ class MainActivity : ComponentActivity() {
                                 request: PermissionRequest
                             ) {
                                 runOnUiThread {
-                                    request.grant(request.resources)
+                                    val allowedOrigin =
+                                        "https://garjevitthal.github.io"
+
+                                    if (
+                                        request.origin.toString()
+                                            .startsWith(allowedOrigin) &&
+                                        request.resources.all {
+                                            it == PermissionRequest.RESOURCE_AUDIO_CAPTURE
+                                        } &&
+                                        ContextCompat.checkSelfPermission(
+                                            this@MainActivity,
+                                            Manifest.permission.RECORD_AUDIO
+                                        ) == PackageManager.PERMISSION_GRANTED
+                                    ) {
+                                        request.grant(request.resources)
+                                    } else {
+                                        request.deny()
+                                    }
                                 }
                             }
                         }
