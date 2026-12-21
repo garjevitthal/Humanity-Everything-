@@ -1,4 +1,3 @@
-
 "use strict";
 
 const http = require("node:http");
@@ -11,8 +10,13 @@ const REQUEST_TIMEOUT_MS = 10000;
 const CHAT_TIMEOUT_MS = 30000;
 const MAX_CHAT_BODY = 12000;
 const MAX_MESSAGE_LENGTH = 2000;
+
 const CHAT_LIMIT = 10;
 const CHAT_WINDOW_MS = 60 * 1000;
+
+// Conservative shared Gemini budget for this server instance.
+const GEMINI_MAX_PER_MINUTE = 4;
+const GEMINI_MAX_PER_DAY = 18;
 
 const FEEDS = [
   {
@@ -29,6 +33,10 @@ let cache = { expiresAt: 0, data: null };
 let refreshPromise = null;
 
 const chatRequests = new Map();
+const geminiRequestTimes = [];
+
+let geminiDailyCount = 0;
+let geminiDailyKey = "";
 
 function send(res, status, data, corsOrigin = "") {
   res.writeHead(status, {
@@ -279,7 +287,53 @@ function checkChatLimit(req) {
 }
 
 // ------------------------------
-// GEMINI AI CHAT WITH RETRIES
+// SHARED GEMINI QUOTA GUARD
+// ------------------------------
+
+function checkGeminiBudget() {
+  const now = Date.now();
+
+  const pacificDay = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Los_Angeles",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(new Date(now));
+
+  if (pacificDay !== geminiDailyKey) {
+    geminiDailyKey = pacificDay;
+    geminiDailyCount = 0;
+  }
+
+  while (
+    geminiRequestTimes.length &&
+    now - geminiRequestTimes[0] >= 60 * 1000
+  ) {
+    geminiRequestTimes.shift();
+  }
+
+  if (geminiDailyCount >= GEMINI_MAX_PER_DAY) {
+    return {
+      allowed: false,
+      message: "LifeGuard AI has reached today's free AI usage limit. Please try again after the daily reset."
+    };
+  }
+
+  if (geminiRequestTimes.length >= GEMINI_MAX_PER_MINUTE) {
+    return {
+      allowed: false,
+      message: "LifeGuard AI is busy. Please wait a minute before asking again."
+    };
+  }
+
+  geminiRequestTimes.push(now);
+  geminiDailyCount += 1;
+
+  return { allowed: true };
+}
+
+// ------------------------------
+// GEMINI AI CHAT
 // ------------------------------
 
 async function handleChat(req, res, corsOrigin) {
@@ -335,6 +389,14 @@ async function handleChat(req, res, corsOrigin) {
     }, corsOrigin);
   }
 
+  const budget = checkGeminiBudget();
+
+  if (!budget.allowed) {
+    return send(res, 429, {
+      error: budget.message
+    }, corsOrigin);
+  }
+
   const controller = new AbortController();
 
   const timer = setTimeout(
@@ -361,14 +423,16 @@ async function handleChat(req, res, corsOrigin) {
       }],
       generationConfig: {
         temperature: 0.4,
-        maxOutputTokens: 700
+        maxOutputTokens: 450
       }
     });
 
-    const retryableStatuses = new Set([429, 500, 502, 503, 504]);
+    // Do not retry 429: it can consume more quota.
+    // Retry only temporary server errors, once.
+    const retryableStatuses = new Set([500, 502, 503, 504]);
     let response;
 
-    for (let attempt = 0; attempt < 3; attempt += 1) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
       response = await fetch(
         "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
         {
@@ -385,37 +449,24 @@ async function handleChat(req, res, corsOrigin) {
       if (
         response.ok ||
         !retryableStatuses.has(response.status) ||
-        attempt === 2
+        attempt === 1
       ) {
         break;
       }
 
-      const retryAfter = Number(
-        response.headers.get("retry-after") || 0
-      );
-
-      const waitMs = Math.min(
-        4000,
-        retryAfter > 0
-          ? retryAfter * 1000
-          : 800 * (attempt + 1)
-      );
-
       console.warn(
-        "Gemini temporary error; retrying:",
-        response.status,
-        "attempt:",
-        attempt + 1
+        "Gemini temporary server error; one retry:",
+        response.status
       );
 
-      await new Promise(resolve => setTimeout(resolve, waitMs));
+      await new Promise(resolve => setTimeout(resolve, 1000));
     }
 
     if (!response.ok) {
       console.error("Gemini API error:", response.status);
 
       const statusMessage = response.status === 429
-        ? "Gemini is temporarily rate-limited. Please wait a little and try again."
+        ? "Gemini free usage limit reached. Please try again after the quota resets."
         : [500, 502, 503, 504].includes(response.status)
           ? "Gemini is temporarily unavailable. Please try again shortly."
           : "AI service could not answer. Please try again.";
