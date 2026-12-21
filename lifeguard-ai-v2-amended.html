@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -35,12 +34,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .quick{display:grid;grid-template-columns:1fr;gap:11px}
 .quick .btn{min-height:58px;font-size:1rem}
 .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;font-size:clamp(1.1rem,4.7vw,1.55rem);font-weight:900}
-.ai{text-align:center;padding:18px}
+.ai{text-align:left;padding:18px}
 .ai h2{margin:0 0 8px;color:#8feaff;font-size:1.3rem}
 .ai p{margin:0 auto 14px;color:var(--muted);font-size:.88rem;line-height:1.5;max-width:540px}
 .ai-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px}
 .reply{display:none;margin-top:13px;padding:12px;border-radius:13px;background:#031331;border:1px solid #43caff;color:#fff;line-height:1.5;text-align:left}
-.gemini-chat{margin-top:16px;padding-top:14px;border-top:1px solid #65cfff66;text-align:left}
+.gemini-chat{margin-top:0;padding-top:0;border-top:0;text-align:left}
 .gemini-chat h3{margin:0 0 8px;color:#d7c1ff;font-size:1.08rem}
 .chat-note{font-size:.78rem;margin:0 0 10px;color:#d6e7ff}
 .chat-messages{display:grid;gap:9px;max-height:360px;overflow-y:auto;padding:11px;border-radius:13px;background:#031331;border:1px solid #56cfff;min-height:82px}
@@ -131,16 +130,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
  <div class="sos-status" id="sosStatus" role="status" aria-live="polite"></div>
 </section>
 
-<!-- AI ASSISTANT -->
+<!-- GEMINI AI: moved into the former AI ASSISTANT position -->
 <section class="panel ai" id="aiAssistant">
- <h2>✦ LifeGuard AI Safety Assistant</h2>
- <p>Ask safety questions and receive AI guidance. Not a substitute for emergency responders or medical professionals.</p>
- <div class="ai-actions">
-  <button class="btn" onclick="showTip('emergency')">🚨 Emergency Help</button>
-  <button class="btn" onclick="showTip('firstaid')">🩹 First Aid</button>
-  <button class="btn" onclick="showTip('personal')">🛡️ Personal Safety</button>
- </div>
- <div class="reply" id="aiReply" role="status" aria-live="polite"></div>
  <div class="gemini-chat" id="geminiChat">
   <h3>🤖 Ask LifeGuard AI · Gemini</h3>
   <p class="chat-note">Ask general safety questions. Do not share passwords, API keys, phone numbers or private information. In an emergency in India, call 112.</p>
@@ -356,18 +347,6 @@ function openSOSMessage(contacts,message){
  const smsUrl='sms:'+numbers+'?body='+encodeURIComponent(message);
  status.textContent='Your messaging app is opening. Check the recipients and message, then press Send.';
  window.location.href=smsUrl;
-}
-
-// QUICK SAFETY TIPS
-function showTip(type){
- const tips={
-  emergency:'If there is immediate danger in India, call 112. Move to a safer public place if possible and follow emergency responders’ instructions.',
-  firstaid:'For a serious injury, breathing difficulty, unconsciousness or heavy bleeding, call 112 and seek urgent medical care. Do not delay professional help.',
-  personal:'Move toward a safer public place if possible, contact a trusted person and call 112 if you are in immediate danger.'
- };
- const box=document.getElementById('aiReply');
- box.textContent=tips[type]||'For immediate danger in India, call 112.';
- box.style.display='block';
 }
 
 // LANGUAGE
