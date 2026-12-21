@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,93 +9,46 @@
 <link rel="canonical" href="https://garjevitthal.github.io/Humanity-Everything-/">
 
 <style>
-:root{
- --navy:#061746;--blue:#0878ef;--cyan:#00d9ff;
- --white:#f8fbff;--muted:#d6e7ff;--green:#00c96b;
- --red:#ef263d;--purple:#7b2cff
-}
+:root{--navy:#061746;--blue:#78b9e6;--cyan:#78b9e6;--white:#f8fbff;--muted:#d6e7ff;--green:#78b9e6;--red:#78b9e6;--purple:#78b9e6}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:16px}
-body{
- margin:0;padding:env(safe-area-inset-top) 14px calc(104px + env(safe-area-inset-bottom));
- font-family:Arial,system-ui,sans-serif;color:var(--white);
- background:radial-gradient(ellipse at top,#124ca7 0,#071b50 44%,#030b25 100%);
- min-height:100vh
-}
-button,a{font:inherit}
-a{color:inherit;text-decoration:none}
+body{margin:0;padding:env(safe-area-inset-top) 14px calc(104px + env(safe-area-inset-bottom));font-family:Arial,system-ui,sans-serif;color:var(--white);background:radial-gradient(ellipse at top,#124ca7 0,#071b50 44%,#030b25 100%);min-height:100vh}
+button,a{font:inherit}a{color:inherit;text-decoration:none}
 .wrap{max-width:760px;margin:auto}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 2px 16px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.logo{
- width:52px;height:52px;display:grid;place-items:center;border-radius:17px;
- background:linear-gradient(145deg,#25dfff,#0755df 60%,#08265c);
- border:2px solid #9cf3ff;box-shadow:0 0 18px #00bfff77,inset 0 2px 5px #fff9;font-size:29px
-}
+.logo{width:52px;height:52px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#25dfff,#0755df 60%,#08265c);border:2px solid #9cf3ff;box-shadow:0 0 18px #00bfff77,inset 0 2px 5px #fff9;font-size:29px}
 .brand h1{font-size:clamp(1.35rem,5vw,2.1rem);margin:0;line-height:1.05;letter-spacing:-1px}
 .brand h1 span{color:#ffe33c}
 .tagline{margin:5px 0 0;color:#d6eaff;font-weight:700;font-size:.8rem;letter-spacing:.3px}
-
-.btn{
- display:inline-flex;align-items:center;justify-content:center;gap:8px;
- min-height:44px;padding:11px 15px;border:1px solid #9deaff;border-radius:15px;
- color:white;background:linear-gradient(145deg,#168df7,#0646b4 65%,#06255f);
- box-shadow:0 5px 0 #03163e,0 9px 16px #0008,inset 0 1px 0 #ffffff9c;
- text-shadow:0 1px 2px #001b55;font-weight:800;cursor:pointer;
- transition:transform .15s,filter .15s
-}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 15px;border:1px solid #9deaff;border-radius:15px;color:white;background:linear-gradient(145deg,#8bc8ed,#69a9d8 65%,#5596c8);border-color:#b8e2ff;color:#082746;box-shadow:0 3px 0 #356f9d,0 7px 12px #0006,inset 0 1px 0 #ffffff9c;text-shadow:none;font-weight:800;cursor:pointer;transition:transform .15s,filter .15s}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #03163e,0 4px 8px #0008}
 .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .btn:focus-visible,a:focus-visible{outline:3px solid #fff36b;outline-offset:3px}
-.btn.red{background:linear-gradient(145deg,#ff5868,#d70d2b 65%,#76051b);border-color:#ffb6bf;box-shadow:0 5px 0 #650719,0 9px 16px #0008,inset 0 1px 0 #fff9}
-.btn.green{background:linear-gradient(145deg,#27f18b,#00a94d 65%,#00632d);border-color:#a5ffd0;box-shadow:0 5px 0 #00512b,0 9px 16px #0008,inset 0 1px 0 #fff9}
-.btn.purple{background:linear-gradient(145deg,#b66bff,#7021d9 65%,#351078);border-color:#e0c2ff;box-shadow:0 5px 0 #2c0b64,0 9px 16px #0008,inset 0 1px 0 #fff9}
-.btn.gold{background:linear-gradient(145deg,#ffe66b,#e59a00 65%,#8c4c00);border-color:#fff2a5;color:#251300;text-shadow:none;box-shadow:0 5px 0 #704000,0 9px 16px #0008,inset 0 1px 0 #fff9}
-
-.panel{
- margin:13px 0;padding:16px;border:1px solid #56cfff;border-radius:22px;
- background:linear-gradient(145deg,#0d3479ed,#071b49f2);
- box-shadow:0 10px 24px #0008,inset 0 1px 0 #ffffff30
-}
+.btn.red,.btn.green,.btn.purple,.btn.gold{background:linear-gradient(145deg,#8bc8ed,#69a9d8 65%,#5596c8);border:1px solid #b8e2ff;color:#082746;box-shadow:0 3px 0 #356f9d,0 7px 12px #0006,inset 0 1px 0 #ffffff9c;text-shadow:none}
+.panel{margin:13px 0;padding:16px;border:1px solid #56cfff;border-radius:22px;background:linear-gradient(145deg,#0d3479ed,#071b49f2);box-shadow:0 10px 24px #0008,inset 0 1px 0 #ffffff30}
 .sos{width:100%;min-height:76px;font-size:clamp(1.05rem,4vw,1.45rem);letter-spacing:.3px;border-radius:20px;margin:4px 0 12px}
-.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.quick .btn{min-height:72px;font-size:1rem;flex-direction:column}
+.quick{display:grid;grid-template-columns:1fr;gap:11px}
+.quick .btn{min-height:58px;font-size:1rem}
 .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;font-size:clamp(1.1rem,4.7vw,1.55rem);font-weight:900}
-
-.ai{text-align:center;padding:18px}
-.ai h2{margin:0 0 8px;color:#8feaff;font-size:1.3rem}
-.ai p{margin:0 auto 14px;color:var(--muted);font-size:.88rem;line-height:1.5;max-width:540px}
-.ai-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px}
-.reply{display:none;margin-top:13px;padding:12px;border-radius:13px;background:#031331;border:1px solid #43caff;color:#fff;line-height:1.5;text-align:left}
-
-.gemini-chat{margin-top:16px;padding-top:14px;border-top:1px solid #65cfff66;text-align:left}
-.gemini-chat h3{margin:0 0 8px;color:#d7c1ff;font-size:1.08rem}
-.chat-note{font-size:.78rem;margin:0 0 10px;color:#d6e7ff}
-.chat-messages{
- display:grid;gap:9px;max-height:360px;overflow-y:auto;padding:11px;
- border-radius:13px;background:#031331;border:1px solid #56cfff;min-height:82px
-}
+.ai{text-align:left;padding:18px}
+.gemini-chat{margin-top:0;padding-top:0;border-top:0;text-align:left}
+.gemini-chat h3{display:flex;align-items:center;gap:9px;margin:0 0 12px;color:#eaf6ff;font-size:1.08rem}
+.gemini-mark{width:25px;height:25px;flex:none}
+.chat-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
+.chat-controls .btn{width:100%;height:46px;min-height:46px;padding:8px 6px;font-size:.86rem}
+.chat-messages{display:grid;gap:9px;max-height:360px;overflow-y:auto;padding:11px;border-radius:13px;background:#031331;border:1px solid #56cfff;min-height:82px}
 .chat-message{max-width:96%;padding:10px 12px;border-radius:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}
 .chat-message.user{justify-self:end;background:#075dbb}
 .chat-message.ai{justify-self:start;background:#122a59;border:1px solid #8d9fff}
-.chat-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:9px}
-.chat-form textarea{
- width:100%;min-height:48px;max-height:130px;resize:vertical;padding:11px;
- border-radius:12px;border:1px solid #9deaff;background:#fff;color:#061746;font:inherit
-}
+.chat-form{display:grid;grid-template-columns:1fr;gap:0;margin-top:9px}
+.chat-form textarea{width:100%;min-height:48px;max-height:130px;resize:vertical;padding:11px;border-radius:12px;border:1px solid #9deaff;background:#fff;color:#061746;font:inherit}
 .chat-status{min-height:20px;margin-top:7px;font-size:.76rem;color:#d6e7ff}
-.voice-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-.voice-tools .btn{flex:1;min-width:120px}
-.ai-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px}
-.ai-quick .btn{min-height:53px;font-size:.83rem}
 
 .sos-panel{border:2px solid #ff7180;background:linear-gradient(145deg,#64172b,#31112f 65%,#071b49)}
 .sos-panel h2{color:#ffd5dc}
-.contact-input{
- width:100%;min-height:45px;padding:11px;margin:5px 0 9px;
- border-radius:11px;border:1px solid #a5dfff;background:#fff;color:#061746;
- font:inherit
-}
+#sos[hidden]{display:none!important}
+.contact-input{width:100%;min-height:45px;padding:11px;margin:5px 0 9px;border-radius:11px;border:1px solid #a5dfff;background:#fff;color:#061746;font:inherit}
 .contact-list{display:grid;gap:8px}
 .contact-row{padding:10px;border:1px solid #ffb2bd;border-radius:12px;background:#3b132b}
 .contact-row label{font-size:.82rem;font-weight:800}
@@ -104,7 +56,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .sos-info{font-size:.78rem;line-height:1.5;color:#ffe1e5}
 .sos-status{min-height:22px;font-size:.8rem;color:#fff;margin-top:9px;line-height:1.5}
 .sos-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
-
 .nearby{border:2px solid #41ffb1;background:linear-gradient(145deg,#075c4b,#06346b 75%,#061b4c);padding:17px}
 .nearby .section-title{font-size:clamp(1.45rem,6vw,2.1rem);color:#fff;text-shadow:0 2px 5px #001b46}
 .nearby-sub{text-align:center;font-weight:800;color:#fff36d;margin:0 0 13px;font-size:.95rem}
@@ -116,15 +67,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .cat-row .btn{font-size:.82rem;padding:10px 5px;min-height:48px}
 #nearbyResults{display:grid;gap:8px;margin-top:10px}
 .note{font-size:.76rem;color:#c3d9f5;line-height:1.5;margin:10px 0 0}
-
 .services-toggle{width:100%;min-height:78px;justify-content:space-between;text-align:left;font-size:clamp(1.05rem,4vw,1.4rem);padding:14px 18px}
 .service-list{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}
 .service-list.open{display:grid}
-.service-item{
- min-height:88px;display:flex;flex-direction:column;justify-content:center;gap:5px;
- padding:12px;border-radius:15px;background:linear-gradient(145deg,#173e79,#091d48);
- border:1px solid #6dcfff;box-shadow:0 4px 0 #03102f,0 7px 12px #0007
-}
+.service-item{min-height:88px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:12px;border-radius:15px;background:linear-gradient(145deg,#173e79,#091d48);border:1px solid #6dcfff;box-shadow:0 4px 0 #03102f,0 7px 12px #0007}
 .service-item strong{font-size:.9rem}
 .service-item small{color:#c3ddff;line-height:1.35}
 .alert-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -135,125 +81,66 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .download h2{margin:0 0 5px;font-size:1.1rem}
 .download p{margin:0;color:#c8ddff;font-size:.82rem}
 .download .btn{min-width:150px}
-.bottom{
- position:fixed;z-index:20;left:0;right:0;bottom:0;
- padding:8px 10px calc(8px + env(safe-area-inset-bottom));
- display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
- background:#04143bef;border-top:1px solid #64cfff66;backdrop-filter:blur(14px)
-}
+.bottom{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#04143bef;border-top:1px solid #64cfff66;backdrop-filter:blur(14px)}
 .bottom .btn{min-height:58px;flex-direction:column;gap:2px;padding:7px 3px;border-radius:15px;font-size:1.1rem}
 .bottom .btn span{font-size:.68rem}
-
-@media(min-width:620px){
- body{padding-left:22px;padding-right:22px}
- .mapbox{height:310px}
- .service-list{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media(max-width:370px){
- body{padding-left:9px;padding-right:9px}
- .panel{padding:12px}
- .brand h1{font-size:1.25rem}
- .logo{width:44px;height:44px}
- .bottom{gap:5px;padding-left:6px;padding-right:6px}
- .bottom .btn{font-size:1rem}
- .bottom .btn span{font-size:.62rem}
- .nearby-tools{grid-template-columns:1fr}
- .mapbox{height:215px}
- .chat-form{grid-template-columns:1fr}
- .chat-form .btn{width:100%}
- .sos-actions{grid-template-columns:1fr}
-}
+@media(min-width:620px){body{padding-left:22px;padding-right:22px}.mapbox{height:310px}.service-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:370px){body{padding-left:9px;padding-right:9px}.panel{padding:12px}.brand h1{font-size:1.25rem}.logo{width:44px;height:44px}.bottom{gap:5px;padding-left:6px;padding-right:6px}.bottom .btn{font-size:1rem}.bottom .btn span{font-size:.62rem}.nearby-tools{grid-template-columns:1fr}.mapbox{height:215px}.sos-actions{grid-template-columns:1fr}}
 </style>
 </head>
 
 <body>
 <div class="wrap">
-
 <header id="top">
  <div class="brand">
   <div class="logo">🛡️</div>
-  <div>
-   <h1>Life<span>Guard</span> AI</h1>
-   <p class="tagline">One World · One Humanity</p>
-  </div>
+  <div><h1>Life<span>Guard</span> AI</h1><p class="tagline">One World · One Humanity</p></div>
  </div>
- <button class="btn" onclick="toggleLanguage()" aria-label="Change language">
-  🌐 <span id="langLabel">हिन्दी</span>
- </button>
+ <button class="btn" onclick="toggleLanguage()" aria-label="Change language">🌐 <span id="langLabel">हिन्दी</span></button>
 </header>
 
-<a class="btn red sos" href="tel:112">🚨 PANIC / SOS · EMERGENCY 112</a>
+<button class="btn red sos" id="panicButton" type="button" onclick="togglePanicSOS()" aria-expanded="false" aria-controls="sos">
+ 🚨 PANIC / SOS · EMERGENCY 112
+</button>
 
 <div class="quick">
- <a class="btn red" href="tel:112">📞 Emergency 112<small>India emergency number</small></a>
  <a class="btn" href="tel:1930">🛡️ Cyber Help 1930<small>Report cyber financial fraud</small></a>
 </div>
 
-<!-- SOS TRUSTED CONTACTS -->
-<section class="panel sos-panel" id="sos">
+<!-- SOS PANEL: opens only when PANIC / SOS is tapped -->
+<section class="panel sos-panel" id="sos" hidden>
  <h2 class="section-title">🚨 SOS Emergency Alert</h2>
- <p class="sos-info">
-  Save your trusted contacts on this device. In an emergency, prepare an SMS containing your current GPS location and Google Maps link.
- </p>
-
+ <button class="btn" type="button" onclick="togglePanicSOS()" style="width:100%;margin-bottom:10px">✖ Close SOS Panel</button>
+ <a class="btn red" href="tel:112" style="width:100%;margin:0 0 12px">📞 CALL EMERGENCY 112</a>
+ <p class="sos-info">Save your trusted contacts on this device. In an emergency, prepare an SMS containing your current GPS location and Google Maps link.</p>
  <div class="contact-list" id="contactList"></div>
-
  <div class="sos-actions">
   <button class="btn" type="button" onclick="saveContacts()">💾 Save Contacts</button>
-  <button class="btn gold" type="button" onclick="prepareSOS()">🚨 Send SOS Alert</button>
+  <button class="btn gold" type="button" onclick="prepareSOS()">🚨 Prepare SOS SMS</button>
  </div>
-
- <p class="sos-info">
-  SMS will open in your phone's messaging app. Check the recipients and press Send. Your location is requested only when you activate SOS.
- </p>
+ <p class="sos-info">SMS will open in your phone's messaging app. Check the recipients and press Send. Your location is requested only when you activate SOS.</p>
  <div class="sos-status" id="sosStatus" role="status" aria-live="polite"></div>
 </section>
 
-<!-- AI ASSISTANT -->
+<!-- GEMINI AI: moved into the former AI ASSISTANT position -->
 <section class="panel ai" id="aiAssistant">
- <h2>✦ LifeGuard AI Safety Assistant</h2>
- <p>Ask safety questions and receive AI guidance. Not a substitute for emergency responders or medical professionals.</p>
-
- <div class="ai-actions">
-  <button class="btn" onclick="showTip('emergency')">🚨 Emergency Help</button>
-  <button class="btn" onclick="showTip('firstaid')">🩹 First Aid</button>
-  <button class="btn" onclick="showTip('personal')">🛡️ Personal Safety</button>
- </div>
- <div class="reply" id="aiReply" role="status" aria-live="polite"></div>
-
  <div class="gemini-chat" id="geminiChat">
-  <h3>🤖 Ask LifeGuard AI · Gemini</h3>
-  <p class="chat-note">
-   Ask general safety questions. Do not share passwords, API keys, phone numbers or private information. In an emergency in India, call 112.
-  </p>
-
-  <div class="chat-messages" id="chatMessages" role="log" aria-live="polite">
-   <div class="chat-message ai">Namaste! I am LifeGuard AI. Ask me a safety-related question.</div>
-  </div>
-
+  <h3>
+   <svg class="gemini-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="geminiGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8bd5ff"/><stop offset=".52" stop-color="#8b9bff"/><stop offset="1" stop-color="#d6a4ff"/></linearGradient></defs><path fill="url(#geminiGradient)" d="M16 1.5c2.4 7.3 4.8 9.7 14.5 14.5C20.8 20.8 18.4 23.2 16 30.5 13.6 23.2 11.2 20.8 1.5 16 11.2 11.2 13.6 8.8 16 1.5Z"/></svg>
+   Ask LifeGuard AI · Gemini
+  </h3>
+  <div class="chat-messages" id="chatMessages" role="log" aria-live="polite"><div class="chat-message ai">Namaste! I am LifeGuard AI. Ask me anything.</div></div>
   <form class="chat-form" id="chatForm">
-   <textarea id="chatInput" maxlength="2000" placeholder="Type your safety question..." required></textarea>
-   <button class="btn purple" id="chatSend" type="submit">Send ➤</button>
+   <textarea id="chatInput" maxlength="2000" placeholder="Ask anything..." required></textarea>
+   <div class="chat-controls">
+    <button class="btn" id="chatSend" type="submit">Send ➤</button>
+    <button class="btn" id="voiceInputBtn" type="button" onclick="startVoiceInput()">🎙️ Speak</button>
+    <button class="btn" type="button" onclick="speakLastReply()">🔊 Listen</button>
+    <button class="btn" type="button" onclick="stopSpeaking()">⏹ Stop Voice</button>
+    <button class="btn" type="button" onclick="clearChat()">🧹 Clear Chat</button>
+   </div>
   </form>
-
-  <div class="voice-tools">
-   <button class="btn green" id="voiceInputBtn" type="button" onclick="startVoiceInput()">🎙️ Speak</button>
-   <button class="btn" type="button" onclick="speakLastReply()">🔊 Listen</button>
-   <button class="btn red" type="button" onclick="stopSpeaking()">⏹ Stop Voice</button>
-   <button class="btn" type="button" onclick="clearChat()">🧹 Clear Chat</button>
-  </div>
-
   <div class="chat-status" id="chatStatus" role="status"></div>
-
-  <h3 style="margin-top:16px">⚡ Quick AI Questions</h3>
-  <div class="ai-quick">
-   <button class="btn" onclick="askQuick('What should I do during a fire emergency?')">🔥 Fire Safety</button>
-   <button class="btn" onclick="askQuick('What should I do during an earthquake?')">🌍 Earthquake</button>
-   <button class="btn" onclick="askQuick('Explain basic first aid and when to call emergency services.')">🩹 First Aid</button>
-   <button class="btn" onclick="askQuick('How can I stay safe while travelling alone?')">🛡️ Personal Safety</button>
-   <button class="btn" onclick="askQuick('What should I do during a flood?')">🌊 Flood Safety</button>
-   <button class="btn" onclick="askQuick('What should I do during a cyclone warning?')">🌀 Cyclone Safety</button>
-  </div>
  </div>
 </section>
 
@@ -261,36 +148,25 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 <section class="panel nearby" id="nearby">
  <h2 class="section-title"><span>📍 Nearby Help · India</span></h2>
  <p class="nearby-sub">Hospitals · Police · Medical Stores</p>
-
  <div class="nearby-tools">
   <button class="btn green" onclick="findNearby()">🎯 Find Near Me</button>
-  <a class="btn" id="goButton" href="https://www.google.com/maps/search/?api=1&query=hospitals+near+me" target="_blank" rel="noopener noreferrer">GO ➜ Open Map</a>
+  <a class="btn" id="goButton" href="https://www.google.com/maps/search/?api=1&amp;query=hospitals+near+me" target="_blank" rel="noopener noreferrer">GO ➜ Open Map</a>
  </div>
-
  <div class="mapbox">
-  <iframe id="mapFrame" title="Nearby help map" loading="lazy"
-   src="https://www.google.com/maps?q=hospitals%20near%20India&output=embed"
-   referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+  <iframe id="mapFrame" title="Nearby help map" loading="lazy" src="https://www.google.com/maps?q=hospitals%20near%20India&amp;output=embed" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
  </div>
-
  <div class="cat-row">
   <button class="btn" onclick="setCategory('hospital')">🏥 Hospitals</button>
   <button class="btn" onclick="setCategory('police')">👮 Police</button>
   <button class="btn" onclick="setCategory('pharmacy')">💊 Medical</button>
  </div>
-
- <div id="nearbyResults" class="note" aria-live="polite">
-  Tap “Find Near Me” to request your location and search nearby public places.
- </div>
+ <div id="nearbyResults" class="note" aria-live="polite">Tap “Find Near Me” to request your location and search nearby public places.</div>
  <p class="note">Location is requested only when you tap the button. Check the destination and route before travelling. In an emergency, call 112.</p>
 </section>
 
 <!-- SAFETY SERVICES -->
 <section class="panel" id="services">
- <button class="btn purple services-toggle" onclick="toggleServices()" aria-expanded="false" aria-controls="serviceList">
-  🧰 Safety &amp; Support Services <span>＋</span>
- </button>
-
+ <button class="btn purple services-toggle" onclick="toggleServices()" aria-expanded="false" aria-controls="serviceList">🧰 Safety &amp; Support Services <span>＋</span></button>
  <div class="service-list" id="serviceList">
   <a class="service-item" href="https://ndma.gov.in/" target="_blank" rel="noopener"><strong>🛡️ Disaster Management</strong><small>National disaster resources</small></a>
   <a class="service-item" href="https://mausam.imd.gov.in/" target="_blank" rel="noopener"><strong>🌦️ Weather Alert</strong><small>India Meteorological Department</small></a>
@@ -325,17 +201,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 
 <section class="panel">
  <div class="feature-grid">
-  <a class="btn green" href="#sos">🚨<span>SOS Alert</span></a>
+  <button class="btn red" type="button" onclick="togglePanicSOS()">🚨<span>SOS Alert</span></button>
   <a class="btn gold" href="#about">ℹ️<span>About LifeGuard AI</span></a>
   <a class="btn purple" href="#privacy">🔒<span>Privacy Policy</span></a>
  </div>
 </section>
 
 <section class="panel download">
- <div>
-  <h2>🤖 LifeGuard AI Android App</h2>
-  <p>Download the official Android app.</p>
- </div>
+ <div><h2>🤖 LifeGuard AI Android App</h2><p>Download the official Android app.</p></div>
  <a class="btn green" href="https://github.com/garjevitthal/Humanity-Everything-/releases/download/v1.0.0/app-release.apk" download="LifeGuard-AI.apk">⬇️ Download APK</a>
 </section>
 
@@ -348,21 +221,29 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
  <h2 class="section-title">🔒 Privacy Policy</h2>
  <p class="note">Trusted contact numbers are saved locally in this browser on this device. SOS location is requested only when you activate the SOS feature. Location is included in an SMS draft for your review. The page uses location for Nearby Help only when you request it. Third-party map and information websites have their own privacy policies.</p>
 </section>
-
 </div>
 
 <nav class="bottom" aria-label="Main navigation">
  <a class="btn" href="#top">🏠<span>Home</span></a>
- <a class="btn red" href="#sos">🚨<span>SOS</span></a>
- <a class="btn green" href="#nearby">📍<span>Nearby</span></a>
- <a class="btn purple" href="#services">🧰<span>Services</span></a>
+ <button class="btn" type="button" onclick="togglePanicSOS()">🚨<span>SOS</span></button>
+ <a class="btn" href="#nearby">📍<span>Nearby</span></a>
+ <a class="btn" href="#services">🧰<span>Services</span></a>
 </nav>
 
 <script>
-// ------------------------------
-// SAFETY SERVICES
-// ------------------------------
+// PANIC / SOS PANEL
+function togglePanicSOS(){
+ const panel=document.getElementById('sos');
+ const button=document.getElementById('panicButton');
+ const opening=panel.hidden;
+ panel.hidden=!opening;
+ button.setAttribute('aria-expanded',String(opening));
+ if(opening){
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+}
 
+// SAFETY SERVICES
 function toggleServices(){
  const list=document.getElementById('serviceList');
  const btn=document.querySelector('.services-toggle');
@@ -371,449 +252,159 @@ function toggleServices(){
  btn.querySelector('span').textContent=open?'−':'＋';
 }
 
-// ------------------------------
 // NEARBY HELP
-// ------------------------------
-
 function setCategory(type){
- const q=type==='hospital'?'hospitals':
-         type==='police'?'police stations':'pharmacies';
-
- const url='https://www.google.com/maps/search/?api=1&query='+
-  encodeURIComponent(q+' near me');
-
- document.getElementById('mapFrame').src=
-  'https://www.google.com/maps?q='+
-  encodeURIComponent(q+' near me')+'&output=embed';
-
+ const q=type==='hospital'?'hospitals':type==='police'?'police stations':'pharmacies';
+ const url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' near me');
+ document.getElementById('mapFrame').src='https://www.google.com/maps?q='+encodeURIComponent(q+' near me')+'&output=embed';
  document.getElementById('goButton').href=url;
 }
-
 function findNearby(){
  const result=document.getElementById('nearbyResults');
-
- if(!navigator.geolocation){
-  result.textContent='Location is not supported by this browser. Use the map search buttons instead.';
-  return;
- }
-
+ if(!navigator.geolocation){result.textContent='Location is not supported by this browser. Use the map search buttons instead.';return;}
  result.textContent='Requesting location permission…';
-
  navigator.geolocation.getCurrentPosition(pos=>{
-  const lat=pos.coords.latitude;
-  const lon=pos.coords.longitude;
-  const destination=lat+','+lon;
-
-  document.getElementById('mapFrame').src=
-   'https://www.google.com/maps?q='+
-   encodeURIComponent(destination)+'&output=embed';
-
-  document.getElementById('goButton').href=
-   'https://www.google.com/maps/dir/?api=1&destination='+
-   encodeURIComponent(destination);
-
+  const lat=pos.coords.latitude,lon=pos.coords.longitude,destination=lat+','+lon;
+  document.getElementById('mapFrame').src='https://www.google.com/maps?q='+encodeURIComponent(destination)+'&output=embed';
+  document.getElementById('goButton').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination);
   result.textContent='Your location is ready. Tap GO to open directions in Google Maps. Choose Hospitals, Police or Medical to search for nearby services.';
-
  },()=>{
   result.textContent='Location permission was not granted. You can still use the map category buttons.';
  },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 }
 
-// ------------------------------
 // SOS TRUSTED CONTACTS
-// ------------------------------
-
 const CONTACT_STORAGE_KEY='lifeguard_trusted_contacts_v1';
 const MAX_CONTACTS=5;
-
 function renderContacts(){
  const container=document.getElementById('contactList');
  let contacts=[];
-
- try{
-  contacts=JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY)||'[]');
-  if(!Array.isArray(contacts))contacts=[];
- }catch(_){
-  contacts=[];
- }
-
+ try{contacts=JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY)||'[]');if(!Array.isArray(contacts))contacts=[];}catch(_){contacts=[];}
  container.innerHTML='';
-
  for(let i=0;i<MAX_CONTACTS;i++){
   const contact=contacts[i]||{name:'',phone:''};
-  const row=document.createElement('div');
-  row.className='contact-row';
-
-  const label=document.createElement('label');
-  label.textContent='Trusted Contact '+(i+1);
-
-  const name=document.createElement('input');
-  name.className='contact-input';
-  name.type='text';
-  name.maxLength=50;
-  name.placeholder='Contact name';
-  name.autocomplete='off';
-  name.value=contact.name||'';
-  name.dataset.field='name';
-
-  const phone=document.createElement('input');
-  phone.className='contact-input';
-  phone.type='tel';
-  phone.maxLength=16;
-  phone.placeholder='Mobile number with country code, e.g. +919876543210';
-  phone.autocomplete='tel';
-  phone.value=contact.phone||'';
-  phone.dataset.field='phone';
-
-  row.appendChild(label);
-  row.appendChild(name);
-  row.appendChild(phone);
-  container.appendChild(row);
+  const row=document.createElement('div');row.className='contact-row';
+  const label=document.createElement('label');label.textContent='Trusted Contact '+(i+1);
+  const name=document.createElement('input');name.className='contact-input';name.type='text';name.maxLength=50;name.placeholder='Contact name';name.autocomplete='off';name.value=contact.name||'';name.dataset.field='name';
+  const phone=document.createElement('input');phone.className='contact-input';phone.type='tel';phone.maxLength=16;phone.placeholder='Mobile number with country code, e.g. +919876543210';phone.autocomplete='tel';phone.value=contact.phone||'';phone.dataset.field='phone';
+  row.appendChild(label);row.appendChild(name);row.appendChild(phone);container.appendChild(row);
  }
 }
-
 function saveContacts(){
- const rows=document.querySelectorAll('.contact-row');
- const contacts=[];
- const status=document.getElementById('sosStatus');
-
+ const rows=document.querySelectorAll('.contact-row'),contacts=[],status=document.getElementById('sosStatus');
  for(const row of rows){
   const name=row.querySelector('[data-field="name"]').value.trim();
   const phone=row.querySelector('[data-field="phone"]').value.trim();
-
   if(!name&&!phone)continue;
-
   const normalized=phone.replace(/[\s()-]/g,'');
-
-  if(!name||!/^\+?[0-9]{8,15}$/.test(normalized)){
-   status.textContent='Please enter a name and a valid phone number for every contact.';
-   return false;
-  }
-
+  if(!name||!/^\+?[0-9]{8,15}$/.test(normalized)){status.textContent='Please enter a name and a valid phone number for every contact.';return false;}
   contacts.push({name,phone:normalized});
  }
-
- if(!contacts.length){
-  status.textContent='Please add at least one Trusted Contact.';
-  return false;
- }
-
- try{
-  localStorage.setItem(CONTACT_STORAGE_KEY,JSON.stringify(contacts));
-  status.textContent=contacts.length+' Trusted Contact(s) saved on this device.';
-  return true;
- }catch(_){
-  status.textContent='Could not save contacts in this browser.';
-  return false;
- }
+ if(!contacts.length){status.textContent='Please add at least one Trusted Contact.';return false;}
+ try{localStorage.setItem(CONTACT_STORAGE_KEY,JSON.stringify(contacts));status.textContent=contacts.length+' Trusted Contact(s) saved on this device.';return true;}
+ catch(_){status.textContent='Could not save contacts in this browser.';return false;}
 }
-
 function getSavedContacts(){
- try{
-  const contacts=JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY)||'[]');
-  return Array.isArray(contacts)?contacts:[];
- }catch(_){
-  return [];
- }
+ try{const contacts=JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY)||'[]');return Array.isArray(contacts)?contacts:[];}catch(_){return [];}
 }
-
 function prepareSOS(){
  const status=document.getElementById('sosStatus');
-
- // Save any contact edits before preparing the alert.
  if(!saveContacts())return;
-
  const contacts=getSavedContacts();
-
- if(!contacts.length){
-  status.textContent='Add a Trusted Contact before using SOS.';
-  return;
- }
-
- if(!confirm('Prepare an SOS SMS for your Trusted Contacts? Your phone will request your location.')){
-  status.textContent='SOS cancelled.';
-  return;
- }
-
- if(!navigator.geolocation){
-  openSOSMessage(contacts,'Location unavailable. Please contact me urgently.');
-  return;
- }
-
+ if(!contacts.length){status.textContent='Add a Trusted Contact before using SOS.';return;}
+ if(!confirm('Prepare an SOS SMS for your Trusted Contacts? Your phone will request your location.')){status.textContent='SOS cancelled.';return;}
+ if(!navigator.geolocation){openSOSMessage(contacts,'Location unavailable. Please contact me urgently.');return;}
  status.textContent='Getting your current GPS location…';
-
  navigator.geolocation.getCurrentPosition(pos=>{
-  const lat=pos.coords.latitude;
-  const lon=pos.coords.longitude;
-
+  const lat=pos.coords.latitude,lon=pos.coords.longitude;
   const mapsLink='https://www.google.com/maps?q='+lat+','+lon;
-
-  const message=
-   'SOS EMERGENCY ALERT! I may need help. '+
-   'My current location: '+mapsLink+
-   ' Please contact me urgently.';
-
+  const message='SOS EMERGENCY ALERT! I may need help. My current location: '+mapsLink+' Please contact me urgently.';
   openSOSMessage(contacts,message);
-
  },()=>{
-  const message=
-   'SOS EMERGENCY ALERT! I may need help. '+
-   'My GPS location could not be obtained. Please contact me urgently.';
-
+  const message='SOS EMERGENCY ALERT! I may need help. My GPS location could not be obtained. Please contact me urgently.';
   status.textContent='GPS location unavailable. Preparing SOS SMS without location.';
   openSOSMessage(contacts,message);
-
  },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }
-
 function openSOSMessage(contacts,message){
  const status=document.getElementById('sosStatus');
  const numbers=contacts.map(c=>c.phone).join(',');
-
  const smsUrl='sms:'+numbers+'?body='+encodeURIComponent(message);
-
- status.textContent=
-  'Your messaging app is opening. Check the recipients and message, then press Send.';
-
+ status.textContent='Your messaging app is opening. Check the recipients and message, then press Send.';
  window.location.href=smsUrl;
 }
 
-// ------------------------------
-// QUICK SAFETY TIPS
-// ------------------------------
-
-function showTip(type){
- const tips={
-  emergency:'If there is immediate danger in India, call 112. Move to a safer public place if possible and follow emergency responders’ instructions.',
-  firstaid:'For a serious injury, breathing difficulty, unconsciousness or heavy bleeding, call 112 and seek urgent medical care. Do not delay professional help.',
-  personal:'Move toward a safer public place if possible, contact a trusted person and call 112 if you are in immediate danger.'
- };
-
- const box=document.getElementById('aiReply');
- box.textContent=tips[type]||'For immediate danger in India, call 112.';
- box.style.display='block';
-}
-
-// ------------------------------
 // LANGUAGE
-// ------------------------------
-
 function toggleLanguage(){
  const current=document.documentElement.lang==='hi'?'en':'hi';
  document.documentElement.lang=current;
- document.getElementById('langLabel').textContent=
-  current==='hi'?'English':'हिन्दी';
-
- document.querySelector('.tagline').textContent=
-  current==='hi'?'एक दुनिया · एक मानवता':'One World · One Humanity';
+ document.getElementById('langLabel').textContent=current==='hi'?'English':'हिन्दी';
+ document.querySelector('.tagline').textContent=current==='hi'?'एक दुनिया · एक मानवता':'One World · One Humanity';
 }
 
-// ------------------------------
 // GEMINI AI CHAT
-// ------------------------------
-
 let lastAIReply='';
-
 function addChatMessage(text,type){
  const messages=document.getElementById('chatMessages');
  const item=document.createElement('div');
-
- item.className='chat-message '+type;
- item.textContent=text;
- messages.appendChild(item);
- messages.scrollTop=messages.scrollHeight;
-
- return item;
+ item.className='chat-message '+type;item.textContent=text;
+ messages.appendChild(item);messages.scrollTop=messages.scrollHeight;return item;
 }
-
 async function sendChatMessage(event){
  if(event)event.preventDefault();
-
- const input=document.getElementById('chatInput');
- const send=document.getElementById('chatSend');
- const status=document.getElementById('chatStatus');
-
- const message=input.value.trim();
- if(!message)return;
-
- addChatMessage(message,'user');
- input.value='';
- input.disabled=true;
- send.disabled=true;
- send.textContent='Wait…';
- status.textContent='Connecting to LifeGuard AI…';
-
+ const input=document.getElementById('chatInput'),send=document.getElementById('chatSend'),status=document.getElementById('chatStatus');
+ const message=input.value.trim();if(!message)return;
+ addChatMessage(message,'user');input.value='';input.disabled=true;send.disabled=true;send.textContent='Wait…';status.textContent='Connecting to LifeGuard AI…';
  const thinking=addChatMessage('Thinking…','ai');
-
  try{
-  const response=await fetch(
-   'https://humanity-everything.onrender.com/api/chat',
-   {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({message})
-   }
-  );
-
-  let data={};
-  try{data=await response.json();}catch(_){}
-
-  if(!response.ok){
-   throw new Error(data.error||'AI service is temporarily unavailable.');
-  }
-
-  if(typeof data.reply!=='string'||!data.reply.trim()){
-   throw new Error('No reply was received. Please try again.');
-  }
-
-  lastAIReply=data.reply;
-  thinking.textContent=data.reply;
-  status.textContent='Answer received. Tap Listen to hear the answer.';
-
+  const response=await fetch('https://humanity-everything.onrender.com/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
+  let data={};try{data=await response.json();}catch(_){}
+  if(!response.ok)throw new Error(data.error||'AI service is temporarily unavailable.');
+  if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('No reply was received. Please try again.');
+  lastAIReply=data.reply;thinking.textContent=data.reply;status.textContent='Answer received. Tap Listen to hear the answer.';
  }catch(error){
   thinking.textContent=error.message||'Could not connect. Please try again.';
   status.textContent='The free server may take a little time to wake up. Try again shortly.';
-
- }finally{
-  input.disabled=false;
-  send.disabled=false;
-  send.textContent='Send ➤';
-  input.focus();
- }
+ }finally{input.disabled=false;send.disabled=false;send.textContent='Send ➤';input.focus();}
 }
-
-function askQuick(question){
- const input=document.getElementById('chatInput');
- input.value=question;
- document.getElementById('geminiChat').scrollIntoView({behavior:'smooth',block:'center'});
- sendChatMessage();
-}
-
 function clearChat(){
  if(!confirm('Clear the current conversation?'))return;
-
- const messages=document.getElementById('chatMessages');
- messages.innerHTML='';
-
- const welcome=document.createElement('div');
- welcome.className='chat-message ai';
- welcome.textContent='Namaste! I am LifeGuard AI. Ask me a safety-related question.';
- messages.appendChild(welcome);
-
- lastAIReply='';
- document.getElementById('chatStatus').textContent='Chat cleared.';
- stopSpeaking();
+ const messages=document.getElementById('chatMessages');messages.innerHTML='';
+ const welcome=document.createElement('div');welcome.className='chat-message ai';welcome.textContent='Namaste! I am LifeGuard AI. Ask me a safety-related question.';
+ messages.appendChild(welcome);lastAIReply='';document.getElementById('chatStatus').textContent='Chat cleared.';stopSpeaking();
 }
 
-// ------------------------------
 // VOICE INPUT
-// ------------------------------
-
 let speechRecognition=null;
-
 function startVoiceInput(){
- const SpeechRecognition=
-  window.SpeechRecognition||window.webkitSpeechRecognition;
-
- const status=document.getElementById('chatStatus');
- const button=document.getElementById('voiceInputBtn');
-
- if(!SpeechRecognition){
-  status.textContent='Voice input is not supported in this browser. Try a supported Chrome browser.';
-  return;
- }
-
- if(speechRecognition){
-  try{speechRecognition.stop();}catch(_){}
- }
-
- speechRecognition=new SpeechRecognition();
- speechRecognition.lang='en-IN';
- speechRecognition.continuous=false;
- speechRecognition.interimResults=false;
- speechRecognition.maxAlternatives=1;
-
- button.disabled=true;
- status.textContent='Listening… Please speak your question.';
-
- speechRecognition.onresult=function(event){
-  const transcript=event.results[0][0].transcript;
-  document.getElementById('chatInput').value=transcript;
-  status.textContent='Voice captured. Tap Send to ask LifeGuard AI.';
- };
-
- speechRecognition.onerror=function(event){
-  status.textContent='Voice input error: '+event.error+'. You can type your question instead.';
- };
-
- speechRecognition.onend=function(){
-  button.disabled=false;
- };
-
- try{
-  speechRecognition.start();
- }catch(_){
-  button.disabled=false;
-  status.textContent='Could not start voice input. Please try again.';
- }
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const status=document.getElementById('chatStatus'),button=document.getElementById('voiceInputBtn');
+ if(!SpeechRecognition){status.textContent='Voice input is not supported in this browser. Try a supported Chrome browser.';return;}
+ if(speechRecognition){try{speechRecognition.stop();}catch(_){}}
+ speechRecognition=new SpeechRecognition();speechRecognition.lang='en-IN';speechRecognition.continuous=false;speechRecognition.interimResults=false;speechRecognition.maxAlternatives=1;
+ button.disabled=true;status.textContent='Listening… Please speak your question.';
+ speechRecognition.onresult=function(event){const transcript=event.results[0][0].transcript;document.getElementById('chatInput').value=transcript;status.textContent='Voice captured. Tap Send to ask LifeGuard AI.';};
+ speechRecognition.onerror=function(event){status.textContent='Voice input error: '+event.error+'. You can type your question instead.';};
+ speechRecognition.onend=function(){button.disabled=false;};
+ try{speechRecognition.start();}catch(_){button.disabled=false;status.textContent='Could not start voice input. Please try again.';}
 }
 
-// ------------------------------
 // VOICE OUTPUT
-// ------------------------------
-
 function speakText(text){
- if(!('speechSynthesis' in window)){
-  document.getElementById('chatStatus').textContent=
-   'Voice output is not supported by this browser.';
-  return;
- }
-
- if(!text){
-  document.getElementById('chatStatus').textContent=
-   'No AI answer is available to read yet.';
-  return;
- }
-
+ if(!('speechSynthesis' in window)){document.getElementById('chatStatus').textContent='Voice output is not supported by this browser.';return;}
+ if(!text){document.getElementById('chatStatus').textContent='No AI answer is available to read yet.';return;}
  window.speechSynthesis.cancel();
-
- const utterance=new SpeechSynthesisUtterance(text);
- utterance.lang='en-IN';
- utterance.rate=1;
- utterance.pitch=1;
-
- utterance.onstart=()=>{
-  document.getElementById('chatStatus').textContent='Speaking AI answer…';
- };
-
- utterance.onend=()=>{
-  document.getElementById('chatStatus').textContent='Voice playback finished.';
- };
-
- utterance.onerror=()=>{
-  document.getElementById('chatStatus').textContent='Voice playback could not be completed.';
- };
-
+ const utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-IN';utterance.rate=1;utterance.pitch=1;
+ utterance.onstart=()=>{document.getElementById('chatStatus').textContent='Speaking AI answer…';};
+ utterance.onend=()=>{document.getElementById('chatStatus').textContent='Voice playback finished.';};
+ utterance.onerror=()=>{document.getElementById('chatStatus').textContent='Voice playback could not be completed.';};
  window.speechSynthesis.speak(utterance);
 }
+function speakLastReply(){speakText(lastAIReply);}
+function stopSpeaking(){if('speechSynthesis' in window)window.speechSynthesis.cancel();}
 
-function speakLastReply(){
- speakText(lastAIReply);
-}
-
-function stopSpeaking(){
- if('speechSynthesis' in window){
-  window.speechSynthesis.cancel();
- }
-}
-
-// ------------------------------
 // INITIALIZATION
-// ------------------------------
-
-document.getElementById('chatForm')
- .addEventListener('submit',sendChatMessage);
-
+document.getElementById('chatForm').addEventListener('submit',sendChatMessage);
 renderContacts();
 </script>
 </body>
