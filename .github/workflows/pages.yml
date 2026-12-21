@@ -33,7 +33,7 @@ jobs:
       - name: Prepare website
         run: |
           mkdir -p _site
-          cp lifeguard-ai-v2-amended.html _site/index.html
+          cp index.html _site/index.html
           cp manifest.json _site/manifest.json
           cp sw.js _site/sw.js
           cp lifeguard-notification-icon.svg _site/lifeguard-notification-icon.svg
