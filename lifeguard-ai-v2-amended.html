@@ -1,115 +1,221 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#071b50">
-<title>LifeGuard AI | One World · One Humanity</title>
+<title>LifeGuard AI — Full Amended Website</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font-family:Arial,system-ui,sans-serif}
-#oldSite{position:fixed;inset:0;width:100%;height:100%;border:0;background:#071b50}
-#menuButton{position:fixed;z-index:1001;top:12px;right:12px;width:46px;height:46px;border:1px solid #9deaff;border-radius:14px;background:linear-gradient(145deg,#168df7,#0646b4);color:#fff;font-size:27px;font-weight:bold;box-shadow:0 4px 14px #0008;cursor:pointer}
-#hub{display:none;position:fixed;z-index:1000;inset:0;background:linear-gradient(145deg,#071b50,#030b25);color:#f8fbff;overflow:auto;padding:72px 14px 28px}
-#hub.open{display:block}.hub-wrap{max-width:900px;margin:auto}
-.hub-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-h1{font-size:1.45rem;margin:0}.intro{color:#d6e7ff;font-size:.9rem;line-height:1.5}
-#closeHub{border:1px solid #9deaff;border-radius:12px;padding:9px 13px;background:#0646b4;color:white;font-weight:bold}
-#appCategories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0}
-.app-cat{padding:11px 8px;border:1px solid #65cfff;border-radius:12px;background:#102d67;color:white;font-weight:bold;min-height:45px}
-.app-cat.active{background:#0878ef;border-color:#fff36b}
-#appSearch{width:100%;padding:13px;border:1px solid #9deaff;border-radius:12px;font-size:1rem;margin:5px 0 10px}
-#appCategoryInfo{color:#d6e7ff;font-size:.83rem;line-height:1.5;margin:4px 0 12px}
-#allAppsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.app-tile{display:flex;flex-direction:column;gap:6px;min-height:120px;padding:12px;border:1px solid #65cfff;border-radius:14px;background:linear-gradient(145deg,#173e79,#091d48);color:#fff;text-decoration:none}
-.app-emoji{font-size:1.5rem}.app-tile strong{font-size:.92rem}.app-tile small{font-size:.78rem;color:#c3ddff;line-height:1.35}.app-open{font-size:.74rem;color:#fff36b;font-weight:bold;margin-top:auto}
-.warning{margin:16px 0 0;padding:13px;border:1px solid #ffcf70;border-radius:13px;background:#382b16;color:#fff0c7;font-size:.8rem;line-height:1.5}
-@media(min-width:650px){#appCategories{grid-template-columns:repeat(4,minmax(0,1fr))}#allAppsGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html,body{margin:0;min-height:100%;font-family:Arial,system-ui,sans-serif;background:#fff;color:#10233f}
+#mergeLoading{max-width:620px;margin:12vh auto;padding:24px;text-align:center;font:16px/1.6 Arial,sans-serif}
+#mergeLoading strong{font-size:20px}
 </style>
 </head>
 <body>
-<iframe id="oldSite" title="LifeGuard AI original website" src="https://garjevitthal.github.io/Humanity-Everything-/lifeguard-ai-v2-amended.html"></iframe>
-<button id="menuButton" type="button" aria-label="Open All Apps Hub" aria-expanded="false" onclick="toggleHub()">⋮</button>
-<section id="hub" aria-label="All Apps Hub">
- <div class="hub-wrap">
-  <div class="hub-head"><h1>🌐 All Apps Hub</h1><button id="closeHub" type="button" onclick="toggleHub(false)">✕ Close</button></div>
-  <p class="intro">अपनी ज़रूरत की category चुनें। हर card में सेवा का छोटा परिचय और उसकी official website का link है।</p>
-  <div id="appCategories" aria-label="App categories">
-   <button type="button" class="app-cat active" data-category="All" onclick="setAppCategory('All',this)">🌐 सभी श्रेणियाँ</button>
-   <button type="button" class="app-cat" data-category="Social Media" onclick="setAppCategory('Social Media',this)">👥 Social Media</button>
-   <button type="button" class="app-cat" data-category="Search Engines" onclick="setAppCategory('Search Engines',this)">🔎 Search Engines</button>
-   <button type="button" class="app-cat" data-category="AI Tools" onclick="setAppCategory('AI Tools',this)">🧠 AI Tools</button>
-   <button type="button" class="app-cat" data-category="Operating Systems" onclick="setAppCategory('Operating Systems',this)">💻 Operating Systems</button>
-   <button type="button" class="app-cat" data-category="Govt Compliance India" onclick="setAppCategory('Govt Compliance India',this)">🇮🇳 Govt Compliance India</button>
-   <button type="button" class="app-cat" data-category="Banking Apps" onclick="setAppCategory('Banking Apps',this)">🏦 Banking Apps</button>
-   <button type="button" class="app-cat" data-category="Video AI Tools" onclick="setAppCategory('Video AI Tools',this)">🎬 Video AI Tools</button>
-  </div>
-  <input id="appSearch" type="search" placeholder="ऐप या सेवा खोजें…" aria-label="Search apps" oninput="renderAllApps()">
-  <p id="appCategoryInfo" aria-live="polite">सभी categories की सेवाएँ दिखाई जा रही हैं।</p>
-  <div id="allAppsGrid" aria-live="polite"></div>
-  <div class="warning"><strong>सुरक्षा सूचना:</strong> ये बाहरी official websites के links हैं; LifeGuard AI इन सेवाओं का मालिक नहीं है। Banking के लिए केवल अपने बैंक की verified website/app इस्तेमाल करें। OTP, UPI PIN, ATM PIN, CVV या password कभी किसी से साझा न करें। किसी भी सेवा की age eligibility और नियम जाँचें; नाबालिग उपयोगकर्ता वित्तीय या सरकारी लेन-देन में माता-पिता/अभिभावक की मदद लें।</div>
-  <p class="intro">कुछ सेवाओं के लिए अलग app, account, eligibility या शुल्क हो सकता है। इस directory में login, payment या personal data collection नहीं होता।</p>
- </div>
-</section>
+<div id="mergeLoading"><strong>🛡️ LifeGuard AI</strong><p>आपकी मूल वेबसाइट और All Apps Hub लोड हो रहे हैं…</p></div>
 <script>
-function toggleHub(force){
- const hub=document.getElementById('hub'),button=document.getElementById('menuButton');
- const open=typeof force==='boolean'?force:!hub.classList.contains('open');
- hub.classList.toggle('open',open);button.setAttribute('aria-expanded',String(open));
- if(open)document.getElementById('appSearch').focus();
-}
+(async function(){
+'use strict';
+const ORIGINAL_URL = new URL('./index.html', window.location.href).href;
+try {
+  const response = await fetch(ORIGINAL_URL, {cache:'no-store'});
+  if (!response.ok) throw new Error('Original website could not be loaded ('+response.status+').');
+  const source = await response.text();
+  const parsed = new DOMParser().parseFromString(source, 'text/html');
+  if (!parsed.querySelector('.wrap header')) throw new Error('Original LifeGuard AI page structure was not found.');
+  const style = document.createElement('style');
+  style.textContent = `
+  #allAppsMenuButton{width:44px;height:44px;flex:none;border:1px solid #9deaff;border-radius:14px;background:linear-gradient(145deg,#168df7,#0646b4);color:#fff;font-size:27px;font-weight:bold;box-shadow:0 3px 10px #0002;cursor:pointer}
+  #allAppsHub{display:none;position:fixed;z-index:9999;inset:0;overflow:auto;padding:72px 14px 28px;background:linear-gradient(145deg,#071b50,#030b25);color:#f8fbff}
+  #allAppsHub.open{display:block}
+  #allAppsHub .hub-wrap{max-width:920px;margin:auto}
+  #allAppsHub .hub-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  #allAppsHub h2{font-size:1.45rem;margin:0;color:#fff}
+  #allAppsHub .hub-intro{color:#d6e7ff;font-size:.9rem;line-height:1.5}
+  #allAppsHub .hub-close{border:1px solid #9deaff;border-radius:12px;padding:9px 13px;background:#0646b4;color:white;font-weight:bold}
+  #allAppsHub .hub-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0}
+  #allAppsHub .hub-cat{padding:11px 8px;border:1px solid #65cfff;border-radius:12px;background:#102d67;color:white;font-weight:bold;min-height:45px}
+  #allAppsHub .hub-cat.active{background:#0878ef;border-color:#fff36b}
+  #allAppsHub #hubSearch{width:100%;padding:13px;border:1px solid #9deaff;border-radius:12px;font-size:1rem;margin:5px 0 10px;box-sizing:border-box}
+  #allAppsHub #hubInfo{color:#d6e7ff;font-size:.83rem;line-height:1.5;margin:4px 0 12px}
+  #allAppsHub #hubGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #allAppsHub .hub-tile{display:flex;flex-direction:column;gap:6px;min-height:120px;padding:12px;border:1px solid #65cfff;border-radius:14px;background:linear-gradient(145deg,#173e79,#091d48);color:#fff;text-decoration:none}
+  #allAppsHub .hub-emoji{font-size:1.5rem}
+  #allAppsHub .hub-tile strong{font-size:.92rem}
+  #allAppsHub .hub-tile small{font-size:.78rem;color:#c3ddff;line-height:1.35}
+  #allAppsHub .hub-open{font-size:.74rem;color:#fff36b;font-weight:bold;margin-top:auto}
+  #allAppsHub .hub-warning{margin:16px 0 0;padding:13px;border:1px solid #ffcf70;border-radius:13px;background:#382b16;color:#fff0c7;font-size:.8rem;line-height:1.5}
+  @media(min-width:650px){#allAppsHub .hub-categories{grid-template-columns:repeat(4,minmax(0,1fr))}#allAppsHub #hubGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  `;
+  parsed.head.appendChild(style);
 
-const ALL_APPS=[
- // Social media
- ['💬','WhatsApp','Social Media','Messages and calls','https://www.whatsapp.com/'],['📸','Instagram','Social Media','Photos, reels and stories','https://www.instagram.com/'],['👥','Facebook','Social Media','Social networking and groups','https://www.facebook.com/'],['▶️','YouTube','Social Media','Videos and creator channels','https://www.youtube.com/'],['✈️','Telegram','Social Media','Messaging and public channels','https://telegram.org/'],['𝕏','X','Social Media','Public posts and updates','https://x.com/'],['👻','Snapchat','Social Media','Camera and messaging platform','https://www.snapchat.com/'],['💼','LinkedIn','Social Media','Professional networking','https://www.linkedin.com/'],['📌','Pinterest','Social Media','Ideas, images and collections','https://www.pinterest.com/'],['🧵','Threads','Social Media','Public conversations','https://www.threads.net/'],['🗨️','Reddit','Social Media','Communities and discussions','https://www.reddit.com/'],
- // Search engines
- ['🔎','Google Search','Search Engines','Web, images, maps and news search','https://www.google.com/'],['Ⓜ️','Bing','Search Engines','Microsoft web search','https://www.bing.com/'],['🦆','DuckDuckGo','Search Engines','Privacy-focused search','https://duckduckgo.com/'],['🦁','Brave Search','Search Engines','Independent search engine','https://search.brave.com/'],['🟣','Yahoo Search','Search Engines','Web search and news','https://search.yahoo.com/'],['🌱','Ecosia','Search Engines','Search with climate-focused projects','https://www.ecosia.org/'],['🔐','Startpage','Search Engines','Privacy-focused web search','https://www.startpage.com/'],['🌍','Qwant','Search Engines','European privacy-focused search','https://www.qwant.com/'],
- // AI tools
- ['✨','ChatGPT','AI Tools','AI assistant for learning and ideas','https://chatgpt.com/'],['♊','Google Gemini','AI Tools','Google AI assistant','https://gemini.google.com/'],['🧠','Microsoft Copilot','AI Tools','AI assistant and productivity help','https://copilot.microsoft.com/'],['🎨','Canva Magic Studio','AI Tools','Design and creative AI tools','https://www.canva.com/magic/'],['🔍','Perplexity','AI Tools','AI-powered answer and research engine','https://www.perplexity.ai/'],
- // Operating systems
- ['🤖','Android','Operating Systems','Google mobile operating system information','https://www.android.com/'],['🍎','Apple iOS','Operating Systems','iPhone operating system information','https://www.apple.com/ios/'],['🪟','Windows 11','Operating Systems','Microsoft desktop operating system','https://www.microsoft.com/windows/'],['🖥️','macOS','Operating Systems','Apple Mac operating system','https://www.apple.com/macos/'],['🐧','Ubuntu','Operating Systems','Linux operating system and downloads','https://ubuntu.com/'],['🌐','ChromeOS','Operating Systems','Google Chromebook operating system','https://www.google.com/chromebook/'],
- // India government compliance and public filing portals
- ['🧾','GST Portal','Govt Compliance India','GST registration, returns and taxpayer services','https://www.gst.gov.in/'],['📄','Income Tax e-Filing','Govt Compliance India','Income tax return and taxpayer services','https://www.incometax.gov.in/iec/foportal/'],['🏢','MCA21','Govt Compliance India','Company and LLP services and filings','https://www.mca.gov.in/'],['👷','EPFO','Govt Compliance India','Provident fund member and employer services','https://www.epfindia.gov.in/'],['🩺','ESIC','Govt Compliance India','Employees State Insurance services','https://www.esic.gov.in/'],['🏭','Udyam Registration','Govt Compliance India','Official MSME registration portal','https://udyamregistration.gov.in/'],['🚚','E-Way Bill','Govt Compliance India','GST e-way bill services','https://ewaybillgst.gov.in/'],['📑','TRACES','Govt Compliance India','TDS and tax credit services','https://www.tdscpc.gov.in/'],['🚢','ICEGATE','Govt Compliance India','Indian Customs electronic gateway','https://www.icegate.gov.in/'],['🛒','GeM','Govt Compliance India','Government e-Marketplace portal','https://gem.gov.in/'],['🇮🇳','India.gov.in','Govt Compliance India','National portal and citizen information','https://www.india.gov.in/'],
- // Bank official pages only - no embedded login or payment
- ['🏦','YONO SBI','Banking Apps','State Bank of India mobile banking information','https://sbi.bank.in/'],['🏦','HDFC Bank App','Banking Apps','HDFC official mobile banking information','https://www.hdfc.bank.in/ways-to-bank/digital-banking/hdfc-bank-mobilebanking-app'],['🏦','ICICI iMobile Pay','Banking Apps','ICICI official mobile banking information','https://www.icicibank.com/personal-banking/insta-banking/mobile-banking/imobile'],['🏦','Axis Mobile','Banking Apps','Axis Bank mobile banking information','https://www.axisbank.com/bank-smart/mobile-banking/axis-mobile'],['🏦','bob World','Banking Apps','Bank of Baroda official mobile banking page','https://bankofbaroda.bank.in/digital-products/instant-banking/bob-world'],['🏦','Canara ai1','Banking Apps','Canara Bank official mobile banking page','https://canarites.canarabank.bank.in/QR_CANARA/Home/CanaraAi1'],['🏦','PNB ONE','Banking Apps','Punjab National Bank official mobile banking page','https://www.pnb.bank.in/Mobile-Banking.html'],['🏦','Union Bank Vyom','Banking Apps','Union Bank digital banking information','https://www.unionbankofindia.co.in/'],
- // Video AI tools (age-appropriate general creative tools)
- ['🎬','Canva AI Video','Video AI Tools','AI video generation and editing features','https://www.canva.com/features/ai-video-generator/'],['🎞️','Microsoft Clipchamp','Video AI Tools','AI-assisted video editing and voiceovers','https://clipchamp.com/en/ai-video-editing-clipchamp/']
-];
-const APP_CATEGORY_INFO={
- 'All':'सभी 7 categories की curated सेवाएँ दिखाई जा रही हैं।',
- 'Social Media':'सोशल नेटवर्क, messaging और video community सेवाएँ।',
- 'Search Engines':'वेब पर जानकारी खोजने के लिए search engines।',
- 'AI Tools':'AI assistant, research और creative tools।',
- 'Operating Systems':'मोबाइल और कंप्यूटर operating systems की official जानकारी।',
- 'Govt Compliance India':'भारत सरकार के tax, company, labour और customs portals। आधिकारिक निर्देश जाँचें।',
- 'Banking Apps':'केवल बैंकों के official information pages; login/payment यहाँ नहीं होता।',
- 'Video AI Tools':'AI से video बनाने या edit करने के creative tools।'
-};
-let selectedAppCategory='All';
-function setAppCategory(category,button){
- selectedAppCategory=category;
- document.querySelectorAll('.app-cat').forEach(x=>x.classList.toggle('active',x===button));
- renderAllApps();
+  const menu = parsed.createElement('button');
+  menu.id = 'allAppsMenuButton';
+  menu.type = 'button';
+  menu.setAttribute('aria-label','Open All Apps Hub');
+  menu.setAttribute('aria-expanded','false');
+  menu.title = 'All Apps Hub';
+  menu.textContent = '⋮';
+  parsed.querySelector('.wrap header').appendChild(menu);
+
+  const hub = parsed.createElement('section');
+  hub.id = 'allAppsHub';
+  hub.setAttribute('aria-label','All Apps Hub');
+  hub.innerHTML = `
+    <div class="hub-wrap">
+      <div class="hub-head"><h2>🌐 All Apps Hub</h2><button class="hub-close" id="hubClose" type="button">✕ Close</button></div>
+      <p class="hub-intro">अपनी ज़रूरत की category चुनें। हर card में सेवा का परिचय और official website का link है।</p>
+      <div class="hub-categories" id="hubCategories">
+        <button class="hub-cat active" type="button" data-category="All">🌐 सभी श्रेणियाँ</button>
+        <button class="hub-cat" type="button" data-category="Social Media">👥 Social Media</button>
+        <button class="hub-cat" type="button" data-category="Search Engines">🔎 Search Engines</button>
+        <button class="hub-cat" type="button" data-category="AI Tools">🧠 AI Tools</button>
+        <button class="hub-cat" type="button" data-category="Operating Systems">💻 Operating Systems</button>
+        <button class="hub-cat" type="button" data-category="Govt Compliance India">🇮🇳 Govt Compliance India</button>
+        <button class="hub-cat" type="button" data-category="Banking Apps">🏦 Banking Apps</button>
+        <button class="hub-cat" type="button" data-category="Video AI Tools">🎬 Video AI Tools</button>
+      </div>
+      <input id="hubSearch" type="search" placeholder="ऐप या सेवा खोजें…" aria-label="Search apps">
+      <p id="hubInfo" aria-live="polite">सभी categories की सेवाएँ दिखाई जा रही हैं।</p>
+      <div id="hubGrid" aria-live="polite"></div>
+      <div class="hub-warning"><strong>सुरक्षा सूचना:</strong> ये बाहरी official websites के links हैं; LifeGuard AI इन सेवाओं का मालिक नहीं है। Banking के लिए केवल अपने बैंक की verified website/app इस्तेमाल करें। OTP, UPI PIN, ATM PIN, CVV या password कभी किसी से साझा न करें। किसी भी सेवा की age eligibility और नियम जाँचें; नाबालिग उपयोगकर्ता वित्तीय या सरकारी लेन-देन में माता-पिता/अभिभावक की मदद लें।</div>
+      <p class="hub-intro">कुछ सेवाओं के लिए अलग app, account, eligibility या शुल्क हो सकता है। इस directory में login, payment या personal data collection नहीं होता।</p>
+    </div>`;
+  parsed.body.insertBefore(hub, parsed.body.firstChild);
+
+  const apps = [
+  ['💬','WhatsApp','Social Media','Messages and calls','https://www.whatsapp.com/'],
+  ['📸','Instagram','Social Media','Photos, reels and stories','https://www.instagram.com/'],
+  ['👥','Facebook','Social Media','Social networking and groups','https://www.facebook.com/'],
+  ['▶️','YouTube','Social Media','Videos and creator channels','https://www.youtube.com/'],
+  ['✈️','Telegram','Social Media','Messaging and public channels','https://telegram.org/'],
+  ['𝕏','X','Social Media','Public posts and updates','https://x.com/'],
+  ['👻','Snapchat','Social Media','Camera and messaging platform','https://www.snapchat.com/'],
+  ['💼','LinkedIn','Social Media','Professional networking','https://www.linkedin.com/'],
+  ['📌','Pinterest','Social Media','Ideas, images and collections','https://www.pinterest.com/'],
+  ['🧵','Threads','Social Media','Public conversations','https://www.threads.net/'],
+  ['🗨️','Reddit','Social Media','Communities and discussions','https://www.reddit.com/'],
+  ['🔎','Google Search','Search Engines','Web, images, maps and news search','https://www.google.com/'],
+  ['Ⓜ️','Bing','Search Engines','Microsoft web search','https://www.bing.com/'],
+  ['🦆','DuckDuckGo','Search Engines','Privacy-focused search','https://duckduckgo.com/'],
+  ['🦁','Brave Search','Search Engines','Independent search engine','https://search.brave.com/'],
+  ['🟣','Yahoo Search','Search Engines','Web search and news','https://search.yahoo.com/'],
+  ['🌱','Ecosia','Search Engines','Search with climate-focused projects','https://www.ecosia.org/'],
+  ['🔐','Startpage','Search Engines','Privacy-focused web search','https://www.startpage.com/'],
+  ['🌍','Qwant','Search Engines','European privacy-focused search','https://www.qwant.com/'],
+  ['✨','ChatGPT','AI Tools','AI assistant for learning and ideas','https://chatgpt.com/'],
+  ['♊','Google Gemini','AI Tools','Google AI assistant','https://gemini.google.com/'],
+  ['🧠','Microsoft Copilot','AI Tools','AI assistant and productivity help','https://copilot.microsoft.com/'],
+  ['🎨','Canva Magic Studio','AI Tools','Design and creative AI tools','https://www.canva.com/magic/'],
+  ['🔍','Perplexity','AI Tools','AI-powered answer and research engine','https://www.perplexity.ai/'],
+  ['🤖','Android','Operating Systems','Google mobile operating system information','https://www.android.com/'],
+  ['🍎','Apple iOS','Operating Systems','iPhone operating system information','https://www.apple.com/ios/'],
+  ['🪟','Windows 11','Operating Systems','Microsoft desktop operating system','https://www.microsoft.com/windows/'],
+  ['🖥️','macOS','Operating Systems','Apple Mac operating system','https://www.apple.com/macos/'],
+  ['🐧','Ubuntu','Operating Systems','Linux operating system and downloads','https://ubuntu.com/'],
+  ['🌐','ChromeOS','Operating Systems','Google Chromebook operating system','https://www.google.com/chromebook/'],
+  ['🧾','GST Portal','Govt Compliance India','GST registration, returns and taxpayer services','https://www.gst.gov.in/'],
+  ['📄','Income Tax e-Filing','Govt Compliance India','Income tax return and taxpayer services','https://www.incometax.gov.in/iec/foportal/'],
+  ['🏢','MCA21','Govt Compliance India','Company and LLP services and filings','https://www.mca.gov.in/'],
+  ['👷','EPFO','Govt Compliance India','Provident fund member and employer services','https://www.epfindia.gov.in/'],
+  ['🩺','ESIC','Govt Compliance India','Employees State Insurance services','https://www.esic.gov.in/'],
+  ['🏭','Udyam Registration','Govt Compliance India','Official MSME registration portal','https://udyamregistration.gov.in/'],
+  ['🚚','E-Way Bill','Govt Compliance India','GST e-way bill services','https://ewaybillgst.gov.in/'],
+  ['📑','TRACES','Govt Compliance India','TDS and tax credit services','https://www.tdscpc.gov.in/'],
+  ['🚢','ICEGATE','Govt Compliance India','Indian Customs electronic gateway','https://www.icegate.gov.in/'],
+  ['🛒','GeM','Govt Compliance India','Government e-Marketplace portal','https://gem.gov.in/'],
+  ['🇮🇳','India.gov.in','Govt Compliance India','National portal and citizen information','https://www.india.gov.in/'],
+  ['🏦','YONO SBI','Banking Apps','State Bank of India mobile banking information','https://sbi.bank.in/'],
+  ['🏦','HDFC Bank App','Banking Apps','HDFC official mobile banking information','https://www.hdfc.bank.in/ways-to-bank/digital-banking/hdfc-bank-mobilebanking-app'],
+  ['🏦','ICICI iMobile Pay','Banking Apps','ICICI official mobile banking information','https://www.icicibank.com/personal-banking/insta-banking/mobile-banking/imobile'],
+  ['🏦','Axis Mobile','Banking Apps','Axis Bank mobile banking information','https://www.axisbank.com/bank-smart/mobile-banking/axis-mobile'],
+  ['🏦','bob World','Banking Apps','Bank of Baroda official mobile banking page','https://bankofbaroda.bank.in/digital-products/instant-banking/bob-world'],
+  ['🏦','Canara ai1','Banking Apps','Canara Bank official mobile banking page','https://canarites.canarabank.bank.in/QR_CANARA/Home/CanaraAi1'],
+  ['🏦','PNB ONE','Banking Apps','Punjab National Bank official mobile banking page','https://www.pnb.bank.in/Mobile-Banking.html'],
+  ['🏦','Union Bank Vyom','Banking Apps','Union Bank digital banking information','https://www.unionbankofindia.co.in/'],
+  ['🎬','Canva AI Video','Video AI Tools','AI video generation and editing features','https://www.canva.com/features/ai-video-generator/'],
+  ['🎞️','Microsoft Clipchamp','Video AI Tools','AI-assisted video editing and voiceovers','https://clipchamp.com/en/ai-video-editing-clipchamp/']
+  ];
+  const descriptions = {
+    'All':'सभी 7 categories की curated सेवाएँ दिखाई जा रही हैं।',
+    'Social Media':'सोशल नेटवर्क, messaging और video community सेवाएँ।',
+    'Search Engines':'वेब पर जानकारी खोजने के लिए search engines।',
+    'AI Tools':'AI assistant, research और creative tools।',
+    'Operating Systems':'मोबाइल और कंप्यूटर operating systems की official जानकारी।',
+    'Govt Compliance India':'भारत सरकार के tax, company, labour और customs portals। आधिकारिक निर्देश जाँचें।',
+    'Banking Apps':'केवल बैंकों के official information pages; login/payment यहाँ नहीं होता।',
+    'Video AI Tools':'AI से video बनाने या edit करने के creative tools।'
+  };
+  let category='All';
+  function render(){
+    const grid=parsed.getElementById('hubGrid'), query=parsed.getElementById('hubSearch').value.trim().toLowerCase();
+    grid.replaceChildren();
+    parsed.getElementById('hubInfo').textContent=descriptions[category];
+    const matches=apps.filter(a=>(category==='All'||a[2]===category)&&(!query||a.slice(1,4).join(' ').toLowerCase().includes(query)));
+    matches.forEach(a=>{
+      const link=parsed.createElement('a');link.className='hub-tile';link.href=a[4];link.target='_blank';link.rel='noopener noreferrer';
+      const emoji=parsed.createElement('span');emoji.className='hub-emoji';emoji.textContent=a[0];
+      const title=parsed.createElement('strong');title.textContent=a[1];
+      const desc=parsed.createElement('small');desc.textContent=a[3];
+      const open=parsed.createElement('span');open.className='hub-open';open.textContent='Official website ↗';
+      link.append(emoji,title,desc,open);grid.append(link);
+    });
+    if(!matches.length){const empty=parsed.createElement('p');empty.textContent='कोई सेवा नहीं मिली। दूसरा नाम खोजें।';grid.append(empty);}
+  }
+  // Event handlers are installed by a script that is serialized with the page.
+  // DOMParser event listeners do not survive outerHTML serialization.
+  const runtimeScript = parsed.createElement('script');
+  runtimeScript.textContent = `
+  const LIFE_GUARD_APPS = ${JSON.stringify(apps)};
+  const LIFE_GUARD_DESCRIPTIONS = ${JSON.stringify(descriptions)};
+  let lifeGuardCategory = 'All';
+  function renderLifeGuardApps(){
+    const grid=document.getElementById('hubGrid');
+    if(!grid)return;
+    const q=document.getElementById('hubSearch').value.trim().toLowerCase();
+    grid.replaceChildren();
+    document.getElementById('hubInfo').textContent=LIFE_GUARD_DESCRIPTIONS[lifeGuardCategory];
+    const found=LIFE_GUARD_APPS.filter(a=>(lifeGuardCategory==='All'||a[2]===lifeGuardCategory)&&(!q||a.slice(1,4).join(' ').toLowerCase().includes(q)));
+    found.forEach(a=>{
+      const link=document.createElement('a');link.className='hub-tile';link.href=a[4];link.target='_blank';link.rel='noopener noreferrer';
+      const emoji=document.createElement('span');emoji.className='hub-emoji';emoji.textContent=a[0];
+      const title=document.createElement('strong');title.textContent=a[1];
+      const desc=document.createElement('small');desc.textContent=a[3];
+      const open=document.createElement('span');open.className='hub-open';open.textContent='Official website ↗';
+      link.append(emoji,title,desc,open);grid.append(link);
+    });
+    if(!found.length){const empty=document.createElement('p');empty.textContent='कोई सेवा नहीं मिली। दूसरा नाम खोजें।';grid.append(empty);}
+  }
+  function setLifeGuardCategory(event){
+    const btn=event.target.closest('button[data-category]');if(!btn)return;
+    lifeGuardCategory=btn.dataset.category;
+    document.querySelectorAll('#hubCategories .hub-cat').forEach(x=>x.classList.toggle('active',x===btn));
+    renderLifeGuardApps();
+  }
+  function toggleLifeGuardHub(force){
+    const panel=document.getElementById('allAppsHub'),button=document.getElementById('allAppsMenuButton');
+    const open=typeof force==='boolean'?force:!panel.classList.contains('open');
+    panel.classList.toggle('open',open);button.setAttribute('aria-expanded',String(open));
+    if(open)document.getElementById('hubSearch').focus();
+  }
+  document.getElementById('allAppsMenuButton').addEventListener('click',()=>toggleLifeGuardHub());
+  document.getElementById('hubClose').addEventListener('click',()=>toggleLifeGuardHub(false));
+  document.getElementById('hubCategories').addEventListener('click',setLifeGuardCategory);
+  document.getElementById('hubSearch').addEventListener('input',renderLifeGuardApps);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleLifeGuardHub(false)});
+  renderLifeGuardApps();
+  `;
+  parsed.body.appendChild(runtimeScript);
+
+  // Rebuild the actual page from the original HTML plus the added menu and hub.
+  document.open();
+  document.write('<!DOCTYPE html>\n'+parsed.documentElement.outerHTML);
+  document.close();
+} catch(error) {
+  document.getElementById('mergeLoading').innerHTML =
+    '<strong>LifeGuard AI लोड नहीं हो पाया</strong><p>'+String(error.message||error)+'</p><p>Internet connection जाँचकर page reload करें।</p>';
 }
-function renderAllApps(){
- const grid=document.getElementById('allAppsGrid');
- const q=document.getElementById('appSearch').value.trim().toLowerCase();
- grid.replaceChildren();
- document.getElementById('appCategoryInfo').textContent=APP_CATEGORY_INFO[selectedAppCategory]||'';
- const matches=ALL_APPS.filter(([emoji,name,category,description])=>
-  (selectedAppCategory==='All'||category===selectedAppCategory)&&
-  (!q||[name,category,description].join(' ').toLowerCase().includes(q)));
- matches.forEach(([emoji,name,category,description,url])=>{
-  const a=document.createElement('a');a.className='app-tile';a.href=url;a.target='_blank';a.rel='noopener noreferrer';
-  const icon=document.createElement('span');icon.className='app-emoji';icon.textContent=emoji;
-  const title=document.createElement('strong');title.textContent=name;
-  const desc=document.createElement('small');desc.textContent=description;
-  const open=document.createElement('span');open.className='app-open';open.textContent='Official website ↗';
-  a.append(icon,title,desc,open);grid.append(a);
- });
- if(!matches.length){const p=document.createElement('p');p.textContent='कोई सेवा नहीं मिली। दूसरा नाम खोजें।';grid.append(p);}
-}
-renderAllApps();
-document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleHub(false)});
+})();
 </script>
 </body>
 </html>
