@@ -1,431 +1,115 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#071b50">
-<meta name="description" content="LifeGuard AI provides emergency guidance, disaster safety information, nearby public help resources and safety support in India.">
 <title>LifeGuard AI | One World · One Humanity</title>
-<link rel="canonical" href="https://garjevitthal.github.io/Humanity-Everything-/">
-
 <style>
-:root{--navy:#061746;--blue:#0878ef;--cyan:#00d9ff;--white:#f8fbff;--muted:#d6e7ff;--green:#00c96b;--red:#ef263d;--purple:#7b2cff}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:16px}
-body{margin:0;padding:env(safe-area-inset-top) 14px calc(104px + env(safe-area-inset-bottom));font-family:Arial,system-ui,sans-serif;color:var(--white);background:radial-gradient(ellipse at top,#124ca7 0,#071b50 44%,#030b25 100%);min-height:100vh}
-button,a{font:inherit}a{color:inherit;text-decoration:none}
-.wrap{max-width:760px;margin:auto}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 2px 16px}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
-.logo{width:52px;height:52px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#25dfff,#0755df 60%,#08265c);border:2px solid #9cf3ff;box-shadow:0 0 18px #00bfff77,inset 0 2px 5px #fff9;font-size:29px}
-.brand h1{font-size:clamp(1.35rem,5vw,2.1rem);margin:0;line-height:1.05;letter-spacing:-1px}
-.brand h1 span{color:#ffe33c}
-.tagline{margin:5px 0 0;color:#d6eaff;font-weight:700;font-size:.8rem;letter-spacing:.3px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 15px;border:1px solid #9deaff;border-radius:15px;color:white;background:linear-gradient(145deg,#168df7,#0646b4 65%,#06255f);box-shadow:0 5px 0 #03163e,0 9px 16px #0008,inset 0 1px 0 #ffffff9c;text-shadow:0 1px 2px #001b55;font-weight:800;cursor:pointer;transition:transform .15s,filter .15s}
-.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #03163e,0 4px 8px #0008}
-.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
-.btn:focus-visible,a:focus-visible{outline:3px solid #fff36b;outline-offset:3px}
-.btn.red{background:linear-gradient(145deg,#ff5868,#d70d2b 65%,#76051b);border-color:#ffb6bf;box-shadow:0 5px 0 #650719,0 9px 16px #0008,inset 0 1px 0 #fff9}
-.btn.green{background:linear-gradient(145deg,#27f18b,#00a94d 65%,#00632d);border-color:#a5ffd0;box-shadow:0 5px 0 #00512b,0 9px 16px #0008,inset 0 1px 0 #fff9}
-.btn.purple{background:linear-gradient(145deg,#b66bff,#7021d9 65%,#351078);border-color:#e0c2ff;box-shadow:0 5px 0 #2c0b64,0 9px 16px #0008,inset 0 1px 0 #fff9}
-.btn.gold{background:linear-gradient(145deg,#ffe66b,#e59a00 65%,#8c4c00);border-color:#fff2a5;color:#251300;text-shadow:none;box-shadow:0 5px 0 #704000,0 9px 16px #0008,inset 0 1px 0 #fff9}
-.panel{margin:13px 0;padding:16px;border:1px solid #56cfff;border-radius:22px;background:linear-gradient(145deg,#0d3479ed,#071b49f2);box-shadow:0 10px 24px #0008,inset 0 1px 0 #ffffff30}
-.sos{width:100%;min-height:76px;font-size:clamp(1.05rem,4vw,1.45rem);letter-spacing:.3px;border-radius:20px;margin:4px 0 12px}
-.quick{display:grid;grid-template-columns:1fr;gap:11px}
-.quick .btn{min-height:58px;font-size:1rem}
-.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;font-size:clamp(1.1rem,4.7vw,1.55rem);font-weight:900}
-.ai{text-align:left;padding:18px}
-.ai h2{margin:0 0 8px;color:#8feaff;font-size:1.3rem}
-.ai p{margin:0 auto 14px;color:var(--muted);font-size:.88rem;line-height:1.5;max-width:540px}
-.ai-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px}
-.reply{display:none;margin-top:13px;padding:12px;border-radius:13px;background:#031331;border:1px solid #43caff;color:#fff;line-height:1.5;text-align:left}
-.gemini-chat{margin-top:0;padding-top:0;border-top:0;text-align:left}
-.gemini-chat h3{margin:0 0 8px;color:#d7c1ff;font-size:1.08rem}
-.chat-note{font-size:.78rem;margin:0 0 10px;color:#d6e7ff}
-.chat-messages{display:grid;gap:9px;max-height:360px;overflow-y:auto;padding:11px;border-radius:13px;background:#031331;border:1px solid #56cfff;min-height:82px}
-.chat-message{max-width:96%;padding:10px 12px;border-radius:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}
-.chat-message.user{justify-self:end;background:#075dbb}
-.chat-message.ai{justify-self:start;background:#122a59;border:1px solid #8d9fff}
-.chat-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:9px}
-.chat-form textarea{width:100%;min-height:48px;max-height:130px;resize:vertical;padding:11px;border-radius:12px;border:1px solid #9deaff;background:#fff;color:#061746;font:inherit}
-.chat-status{min-height:20px;margin-top:7px;font-size:.76rem;color:#d6e7ff}
-.voice-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-.voice-tools .btn{flex:1;min-width:120px}
-.ai-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px}
-.ai-quick .btn{min-height:53px;font-size:.83rem}
-.sos-panel{border:2px solid #ff7180;background:linear-gradient(145deg,#64172b,#31112f 65%,#071b49)}
-.sos-panel h2{color:#ffd5dc}
-#sos[hidden]{display:none!important}
-.contact-input{width:100%;min-height:45px;padding:11px;margin:5px 0 9px;border-radius:11px;border:1px solid #a5dfff;background:#fff;color:#061746;font:inherit}
-.contact-list{display:grid;gap:8px}
-.contact-row{padding:10px;border:1px solid #ffb2bd;border-radius:12px;background:#3b132b}
-.contact-row label{font-size:.82rem;font-weight:800}
-.contact-row input{width:100%;margin-top:6px}
-.sos-info{font-size:.78rem;line-height:1.5;color:#ffe1e5}
-.sos-status{min-height:22px;font-size:.8rem;color:#fff;margin-top:9px;line-height:1.5}
-.sos-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
-.nearby{border:2px solid #41ffb1;background:linear-gradient(145deg,#075c4b,#06346b 75%,#061b4c);padding:17px}
-.nearby .section-title{font-size:clamp(1.45rem,6vw,2.1rem);color:#fff;text-shadow:0 2px 5px #001b46}
-.nearby-sub{text-align:center;font-weight:800;color:#fff36d;margin:0 0 13px;font-size:.95rem}
-.nearby-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.nearby-tools .btn{min-height:58px}
-.mapbox{height:245px;border-radius:17px;overflow:hidden;border:2px solid #a5eaff;background:#0a2147;box-shadow:inset 0 0 18px #0008}
-.mapbox iframe{width:100%;height:100%;border:0}
-.cat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.cat-row .btn{font-size:.82rem;padding:10px 5px;min-height:48px}
-#nearbyResults{display:grid;gap:8px;margin-top:10px}
-.note{font-size:.76rem;color:#c3d9f5;line-height:1.5;margin:10px 0 0}
-.services-toggle{width:100%;min-height:78px;justify-content:space-between;text-align:left;font-size:clamp(1.05rem,4vw,1.4rem);padding:14px 18px}
-.service-list{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}
-.service-list.open{display:grid}
-.service-item{min-height:88px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:12px;border-radius:15px;background:linear-gradient(145deg,#173e79,#091d48);border:1px solid #6dcfff;box-shadow:0 4px 0 #03102f,0 7px 12px #0007}
-.service-item strong{font-size:.9rem}
-.service-item small{color:#c3ddff;line-height:1.35}
-.alert-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.alert-grid .btn{min-height:68px;flex-direction:column;text-align:center;font-size:.92rem}
-.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.feature-grid .btn{min-height:70px;flex-direction:column;font-size:.8rem;padding:8px 5px}
-.download{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.download h2{margin:0 0 5px;font-size:1.1rem}
-.download p{margin:0;color:#c8ddff;font-size:.82rem}
-.download .btn{min-width:150px}
-.bottom{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#04143bef;border-top:1px solid #64cfff66;backdrop-filter:blur(14px)}
-.bottom .btn{min-height:58px;flex-direction:column;gap:2px;padding:7px 3px;border-radius:15px;font-size:1.1rem}
-.bottom .btn span{font-size:.68rem}
-@media(min-width:620px){body{padding-left:22px;padding-right:22px}.mapbox{height:310px}.service-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:370px){body{padding-left:9px;padding-right:9px}.panel{padding:12px}.brand h1{font-size:1.25rem}.logo{width:44px;height:44px}.bottom{gap:5px;padding-left:6px;padding-right:6px}.bottom .btn{font-size:1rem}.bottom .btn span{font-size:.62rem}.nearby-tools{grid-template-columns:1fr}.mapbox{height:215px}.chat-form{grid-template-columns:1fr}.chat-form .btn{width:100%}.sos-actions{grid-template-columns:1fr}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font-family:Arial,system-ui,sans-serif}
+#oldSite{position:fixed;inset:0;width:100%;height:100%;border:0;background:#071b50}
+#menuButton{position:fixed;z-index:1001;top:12px;right:12px;width:46px;height:46px;border:1px solid #9deaff;border-radius:14px;background:linear-gradient(145deg,#168df7,#0646b4);color:#fff;font-size:27px;font-weight:bold;box-shadow:0 4px 14px #0008;cursor:pointer}
+#hub{display:none;position:fixed;z-index:1000;inset:0;background:linear-gradient(145deg,#071b50,#030b25);color:#f8fbff;overflow:auto;padding:72px 14px 28px}
+#hub.open{display:block}.hub-wrap{max-width:900px;margin:auto}
+.hub-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+h1{font-size:1.45rem;margin:0}.intro{color:#d6e7ff;font-size:.9rem;line-height:1.5}
+#closeHub{border:1px solid #9deaff;border-radius:12px;padding:9px 13px;background:#0646b4;color:white;font-weight:bold}
+#appCategories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0}
+.app-cat{padding:11px 8px;border:1px solid #65cfff;border-radius:12px;background:#102d67;color:white;font-weight:bold;min-height:45px}
+.app-cat.active{background:#0878ef;border-color:#fff36b}
+#appSearch{width:100%;padding:13px;border:1px solid #9deaff;border-radius:12px;font-size:1rem;margin:5px 0 10px}
+#appCategoryInfo{color:#d6e7ff;font-size:.83rem;line-height:1.5;margin:4px 0 12px}
+#allAppsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.app-tile{display:flex;flex-direction:column;gap:6px;min-height:120px;padding:12px;border:1px solid #65cfff;border-radius:14px;background:linear-gradient(145deg,#173e79,#091d48);color:#fff;text-decoration:none}
+.app-emoji{font-size:1.5rem}.app-tile strong{font-size:.92rem}.app-tile small{font-size:.78rem;color:#c3ddff;line-height:1.35}.app-open{font-size:.74rem;color:#fff36b;font-weight:bold;margin-top:auto}
+.warning{margin:16px 0 0;padding:13px;border:1px solid #ffcf70;border-radius:13px;background:#382b16;color:#fff0c7;font-size:.8rem;line-height:1.5}
+@media(min-width:650px){#appCategories{grid-template-columns:repeat(4,minmax(0,1fr))}#allAppsGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
-
 <body>
-<div class="wrap">
-<header id="top">
- <div class="brand">
-  <div class="logo">🛡️</div>
-  <div><h1>Life<span>Guard</span> AI</h1><p class="tagline">One World · One Humanity</p></div>
- </div>
- <button class="btn" onclick="toggleLanguage()" aria-label="Change language">🌐 <span id="langLabel">हिन्दी</span></button>
-</header>
-
-<button class="btn red sos" id="panicButton" type="button" onclick="togglePanicSOS()" aria-expanded="false" aria-controls="sos">
- 🚨 PANIC / SOS · EMERGENCY 112
-</button>
-
-<div class="quick">
- <a class="btn" href="tel:1930">🛡️ Cyber Help 1930<small>Report cyber financial fraud</small></a>
-</div>
-
-<!-- SOS PANEL: opens only when PANIC / SOS is tapped -->
-<section class="panel sos-panel" id="sos" hidden>
- <h2 class="section-title">🚨 SOS Emergency Alert</h2>
- <button class="btn" type="button" onclick="togglePanicSOS()" style="width:100%;margin-bottom:10px">✖ Close SOS Panel</button>
- <a class="btn red" href="tel:112" style="width:100%;margin:0 0 12px">📞 CALL EMERGENCY 112</a>
- <p class="sos-info">Save your trusted contacts on this device. In an emergency, prepare an SMS containing your current GPS location and Google Maps link.</p>
- <div class="contact-list" id="contactList"></div>
- <div class="sos-actions">
-  <button class="btn" type="button" onclick="saveContacts()">💾 Save Contacts</button>
-  <button class="btn gold" type="button" onclick="prepareSOS()">🚨 Prepare SOS SMS</button>
- </div>
- <p class="sos-info">SMS will open in your phone's messaging app. Check the recipients and press Send. Your location is requested only when you activate SOS.</p>
- <div class="sos-status" id="sosStatus" role="status" aria-live="polite"></div>
-</section>
-
-<!-- GEMINI AI: moved into the former AI ASSISTANT position -->
-<section class="panel ai" id="aiAssistant">
- <div class="gemini-chat" id="geminiChat">
-  <h3>🤖 Ask LifeGuard AI · Gemini</h3>
-  <p class="chat-note">Ask general safety questions. Do not share passwords, API keys, phone numbers or private information. In an emergency in India, call 112.</p>
-  <div class="chat-messages" id="chatMessages" role="log" aria-live="polite"><div class="chat-message ai">Namaste! I am LifeGuard AI. Ask me a safety-related question.</div></div>
-  <form class="chat-form" id="chatForm">
-   <textarea id="chatInput" maxlength="2000" placeholder="Type your safety question..." required></textarea>
-   <button class="btn purple" id="chatSend" type="submit">Send ➤</button>
-  </form>
-  <div class="voice-tools">
-   <button class="btn green" id="voiceInputBtn" type="button" onclick="startVoiceInput()">🎙️ Speak</button>
-   <button class="btn" type="button" onclick="speakLastReply()">🔊 Listen</button>
-   <button class="btn red" type="button" onclick="stopSpeaking()">⏹ Stop Voice</button>
-   <button class="btn" type="button" onclick="clearChat()">🧹 Clear Chat</button>
+<iframe id="oldSite" title="LifeGuard AI original website" src="https://garjevitthal.github.io/Humanity-Everything-/lifeguard-ai-v2-amended.html"></iframe>
+<button id="menuButton" type="button" aria-label="Open All Apps Hub" aria-expanded="false" onclick="toggleHub()">⋮</button>
+<section id="hub" aria-label="All Apps Hub">
+ <div class="hub-wrap">
+  <div class="hub-head"><h1>🌐 All Apps Hub</h1><button id="closeHub" type="button" onclick="toggleHub(false)">✕ Close</button></div>
+  <p class="intro">अपनी ज़रूरत की category चुनें। हर card में सेवा का छोटा परिचय और उसकी official website का link है।</p>
+  <div id="appCategories" aria-label="App categories">
+   <button type="button" class="app-cat active" data-category="All" onclick="setAppCategory('All',this)">🌐 सभी श्रेणियाँ</button>
+   <button type="button" class="app-cat" data-category="Social Media" onclick="setAppCategory('Social Media',this)">👥 Social Media</button>
+   <button type="button" class="app-cat" data-category="Search Engines" onclick="setAppCategory('Search Engines',this)">🔎 Search Engines</button>
+   <button type="button" class="app-cat" data-category="AI Tools" onclick="setAppCategory('AI Tools',this)">🧠 AI Tools</button>
+   <button type="button" class="app-cat" data-category="Operating Systems" onclick="setAppCategory('Operating Systems',this)">💻 Operating Systems</button>
+   <button type="button" class="app-cat" data-category="Govt Compliance India" onclick="setAppCategory('Govt Compliance India',this)">🇮🇳 Govt Compliance India</button>
+   <button type="button" class="app-cat" data-category="Banking Apps" onclick="setAppCategory('Banking Apps',this)">🏦 Banking Apps</button>
+   <button type="button" class="app-cat" data-category="Video AI Tools" onclick="setAppCategory('Video AI Tools',this)">🎬 Video AI Tools</button>
   </div>
-  <div class="chat-status" id="chatStatus" role="status"></div>
-  <h3 style="margin-top:16px">⚡ Quick AI Questions</h3>
-  <div class="ai-quick">
-   <button class="btn" onclick="askQuick('What should I do during a fire emergency?')">🔥 Fire Safety</button>
-   <button class="btn" onclick="askQuick('What should I do during an earthquake?')">🌍 Earthquake</button>
-   <button class="btn" onclick="askQuick('Explain basic first aid and when to call emergency services.')">🩹 First Aid</button>
-   <button class="btn" onclick="askQuick('How can I stay safe while travelling alone?')">🛡️ Personal Safety</button>
-   <button class="btn" onclick="askQuick('What should I do during a flood?')">🌊 Flood Safety</button>
-   <button class="btn" onclick="askQuick('What should I do during a cyclone warning?')">🌀 Cyclone Safety</button>
-  </div>
+  <input id="appSearch" type="search" placeholder="ऐप या सेवा खोजें…" aria-label="Search apps" oninput="renderAllApps()">
+  <p id="appCategoryInfo" aria-live="polite">सभी categories की सेवाएँ दिखाई जा रही हैं।</p>
+  <div id="allAppsGrid" aria-live="polite"></div>
+  <div class="warning"><strong>सुरक्षा सूचना:</strong> ये बाहरी official websites के links हैं; LifeGuard AI इन सेवाओं का मालिक नहीं है। Banking के लिए केवल अपने बैंक की verified website/app इस्तेमाल करें। OTP, UPI PIN, ATM PIN, CVV या password कभी किसी से साझा न करें। किसी भी सेवा की age eligibility और नियम जाँचें; नाबालिग उपयोगकर्ता वित्तीय या सरकारी लेन-देन में माता-पिता/अभिभावक की मदद लें।</div>
+  <p class="intro">कुछ सेवाओं के लिए अलग app, account, eligibility या शुल्क हो सकता है। इस directory में login, payment या personal data collection नहीं होता।</p>
  </div>
 </section>
-
-<!-- NEARBY HELP -->
-<section class="panel nearby" id="nearby">
- <h2 class="section-title"><span>📍 Nearby Help · India</span></h2>
- <p class="nearby-sub">Hospitals · Police · Medical Stores</p>
- <div class="nearby-tools">
-  <button class="btn green" onclick="findNearby()">🎯 Find Near Me</button>
-  <a class="btn" id="goButton" href="https://www.google.com/maps/search/?api=1&amp;query=hospitals+near+me" target="_blank" rel="noopener noreferrer">GO ➜ Open Map</a>
- </div>
- <div class="mapbox">
-  <iframe id="mapFrame" title="Nearby help map" loading="lazy" src="https://www.google.com/maps?q=hospitals%20near%20India&amp;output=embed" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
- </div>
- <div class="cat-row">
-  <button class="btn" onclick="setCategory('hospital')">🏥 Hospitals</button>
-  <button class="btn" onclick="setCategory('police')">👮 Police</button>
-  <button class="btn" onclick="setCategory('pharmacy')">💊 Medical</button>
- </div>
- <div id="nearbyResults" class="note" aria-live="polite">Tap “Find Near Me” to request your location and search nearby public places.</div>
- <p class="note">Location is requested only when you tap the button. Check the destination and route before travelling. In an emergency, call 112.</p>
-</section>
-
-<!-- SAFETY SERVICES -->
-<section class="panel" id="services">
- <button class="btn purple services-toggle" onclick="toggleServices()" aria-expanded="false" aria-controls="serviceList">🧰 Safety &amp; Support Services <span>＋</span></button>
- <div class="service-list" id="serviceList">
-  <a class="service-item" href="https://ndma.gov.in/" target="_blank" rel="noopener"><strong>🛡️ Disaster Management</strong><small>National disaster resources</small></a>
-  <a class="service-item" href="https://mausam.imd.gov.in/" target="_blank" rel="noopener"><strong>🌦️ Weather Alert</strong><small>India Meteorological Department</small></a>
-  <a class="service-item" href="https://www.windy.com/-Hurricane-tracker/hurricanes?" target="_blank" rel="noopener"><strong>🌀 Cyclone Alert</strong><small>Weather tracking map</small></a>
-  <a class="service-item" href="https://www.windy.com/?rain" target="_blank" rel="noopener"><strong>🌧️ Rain Alert</strong><small>Rain map</small></a>
-  <a class="service-item" href="https://aff.india-water.gov.in/home.php" target="_blank" rel="noopener"><strong>🌊 Flood Alert</strong><small>India flood forecasting</small></a>
-  <a class="service-item" href="https://seismo.gov.in/" target="_blank" rel="noopener"><strong>🌍 Earthquake Alert</strong><small>National Centre for Seismology</small></a>
-  <a class="service-item" href="https://fsiforestfire.gov.in/" target="_blank" rel="noopener"><strong>🔥 Forest Fire Alert</strong><small>Forest fire monitoring</small></a>
-  <a class="service-item" href="https://airquality.cpcb.gov.in/" target="_blank" rel="noopener"><strong>🌫️ Air Quality</strong><small>Official AQI information</small></a>
-  <a class="service-item" href="https://cybercrime.gov.in/" target="_blank" rel="noopener"><strong>🔐 Cyber Safety</strong><small>Report cybercrime in India</small></a>
-  <a class="service-item" href="https://esanjeevani.mohfw.gov.in/" target="_blank" rel="noopener"><strong>🏥 Health Support</strong><small>Government telemedicine</small></a>
-  <a class="service-item" href="https://www.indianredcross.org/ircs/program/FirstAid/" target="_blank" rel="noopener"><strong>🩹 First Aid Guide</strong><small>Indian Red Cross resources</small></a>
-  <a class="service-item" href="https://sachet.ndma.gov.in/" target="_blank" rel="noopener"><strong>📢 SACHET Alerts</strong><small>Official disaster alerts portal</small></a>
-  <a class="service-item" href="https://www.who.int/" target="_blank" rel="noopener"><strong>🧬 World Health</strong><small>World Health Organization</small></a>
-  <a class="service-item" href="https://www.un.org/" target="_blank" rel="noopener"><strong>🕊️ United Nations</strong><small>Global cooperation and support</small></a>
-  <a class="service-item" href="https://moef.gov.in/" target="_blank" rel="noopener"><strong>🌳 Environment</strong><small>Environment and climate resources</small></a>
-  <a class="service-item" href="https://www.india.gov.in/" target="_blank" rel="noopener"><strong>🇮🇳 India Portal</strong><small>National government services</small></a>
- </div>
-</section>
-
-<!-- OFFICIAL ALERTS -->
-<section class="panel" id="alerts">
- <h2 class="section-title">🔔 Official Alerts &amp; Notifications</h2>
- <div class="alert-grid">
-  <a class="btn" href="https://mausam.imd.gov.in/" target="_blank" rel="noopener">🌤️ IMD Weather</a>
-  <a class="btn" href="https://ndma.gov.in/" target="_blank" rel="noopener">⚠️ NDMA Alerts</a>
-  <a class="btn" href="https://sachet.ndma.gov.in/" target="_blank" rel="noopener">🛡️ SACHET Alerts</a>
-  <a class="btn" href="https://www.india.gov.in/" target="_blank" rel="noopener">📢 Government Updates</a>
- </div>
- <p class="note">This page does not receive a live government alert feed; check official sources for current information.</p>
-</section>
-
-<section class="panel">
- <div class="feature-grid">
-  <button class="btn red" type="button" onclick="togglePanicSOS()">🚨<span>SOS Alert</span></button>
-  <a class="btn gold" href="#about">ℹ️<span>About LifeGuard AI</span></a>
-  <a class="btn purple" href="#privacy">🔒<span>Privacy Policy</span></a>
- </div>
-</section>
-
-<section class="panel download">
- <div><h2>🤖 LifeGuard AI Android App</h2><p>Download the official Android app.</p></div>
- <a class="btn green" href="https://github.com/garjevitthal/Humanity-Everything-/releases/download/v1.0.0/app-release.apk" download="LifeGuard-AI.apk">⬇️ Download APK</a>
-</section>
-
-<section class="panel" id="about">
- <h2 class="section-title">ℹ️ About LifeGuard AI</h2>
- <p class="note">LifeGuard AI · One World · One Humanity is a safety-information tool designed to make emergency numbers, safety guidance and public support resources easier to access. It does not automatically contact emergency services, send SMS in the background, continuously track location, diagnose illness or replace professional help.</p>
-</section>
-
-<section class="panel" id="privacy">
- <h2 class="section-title">🔒 Privacy Policy</h2>
- <p class="note">Trusted contact numbers are saved locally in this browser on this device. SOS location is requested only when you activate the SOS feature. Location is included in an SMS draft for your review. The page uses location for Nearby Help only when you request it. Third-party map and information websites have their own privacy policies.</p>
-</section>
-</div>
-
-<nav class="bottom" aria-label="Main navigation">
- <a class="btn" href="#top">🏠<span>Home</span></a>
- <button class="btn red" type="button" onclick="togglePanicSOS()">🚨<span>SOS</span></button>
- <a class="btn green" href="#nearby">📍<span>Nearby</span></a>
- <a class="btn purple" href="#services">🧰<span>Services</span></a>
-</nav>
-
 <script>
-// PANIC / SOS PANEL
-function togglePanicSOS(){
- const panel=document.getElementById('sos');
- const button=document.getElementById('panicButton');
- const opening=panel.hidden;
- panel.hidden=!opening;
- button.setAttribute('aria-expanded',String(opening));
- if(opening){
-  panel.scrollIntoView({behavior:'smooth',block:'start'});
- }
+function toggleHub(force){
+ const hub=document.getElementById('hub'),button=document.getElementById('menuButton');
+ const open=typeof force==='boolean'?force:!hub.classList.contains('open');
+ hub.classList.toggle('open',open);button.setAttribute('aria-expanded',String(open));
+ if(open)document.getElementById('appSearch').focus();
 }
 
-// SAFETY SERVICES
-function toggleServices(){
- const list=document.getElementById('serviceList');
- const btn=document.querySelector('.services-toggle');
- const open=list.classList.toggle('open');
- btn.setAttribute('aria-expanded',String(open));
- btn.querySelector('span').textContent=open?'−':'＋';
+const ALL_APPS=[
+ // Social media
+ ['💬','WhatsApp','Social Media','Messages and calls','https://www.whatsapp.com/'],['📸','Instagram','Social Media','Photos, reels and stories','https://www.instagram.com/'],['👥','Facebook','Social Media','Social networking and groups','https://www.facebook.com/'],['▶️','YouTube','Social Media','Videos and creator channels','https://www.youtube.com/'],['✈️','Telegram','Social Media','Messaging and public channels','https://telegram.org/'],['𝕏','X','Social Media','Public posts and updates','https://x.com/'],['👻','Snapchat','Social Media','Camera and messaging platform','https://www.snapchat.com/'],['💼','LinkedIn','Social Media','Professional networking','https://www.linkedin.com/'],['📌','Pinterest','Social Media','Ideas, images and collections','https://www.pinterest.com/'],['🧵','Threads','Social Media','Public conversations','https://www.threads.net/'],['🗨️','Reddit','Social Media','Communities and discussions','https://www.reddit.com/'],
+ // Search engines
+ ['🔎','Google Search','Search Engines','Web, images, maps and news search','https://www.google.com/'],['Ⓜ️','Bing','Search Engines','Microsoft web search','https://www.bing.com/'],['🦆','DuckDuckGo','Search Engines','Privacy-focused search','https://duckduckgo.com/'],['🦁','Brave Search','Search Engines','Independent search engine','https://search.brave.com/'],['🟣','Yahoo Search','Search Engines','Web search and news','https://search.yahoo.com/'],['🌱','Ecosia','Search Engines','Search with climate-focused projects','https://www.ecosia.org/'],['🔐','Startpage','Search Engines','Privacy-focused web search','https://www.startpage.com/'],['🌍','Qwant','Search Engines','European privacy-focused search','https://www.qwant.com/'],
+ // AI tools
+ ['✨','ChatGPT','AI Tools','AI assistant for learning and ideas','https://chatgpt.com/'],['♊','Google Gemini','AI Tools','Google AI assistant','https://gemini.google.com/'],['🧠','Microsoft Copilot','AI Tools','AI assistant and productivity help','https://copilot.microsoft.com/'],['🎨','Canva Magic Studio','AI Tools','Design and creative AI tools','https://www.canva.com/magic/'],['🔍','Perplexity','AI Tools','AI-powered answer and research engine','https://www.perplexity.ai/'],
+ // Operating systems
+ ['🤖','Android','Operating Systems','Google mobile operating system information','https://www.android.com/'],['🍎','Apple iOS','Operating Systems','iPhone operating system information','https://www.apple.com/ios/'],['🪟','Windows 11','Operating Systems','Microsoft desktop operating system','https://www.microsoft.com/windows/'],['🖥️','macOS','Operating Systems','Apple Mac operating system','https://www.apple.com/macos/'],['🐧','Ubuntu','Operating Systems','Linux operating system and downloads','https://ubuntu.com/'],['🌐','ChromeOS','Operating Systems','Google Chromebook operating system','https://www.google.com/chromebook/'],
+ // India government compliance and public filing portals
+ ['🧾','GST Portal','Govt Compliance India','GST registration, returns and taxpayer services','https://www.gst.gov.in/'],['📄','Income Tax e-Filing','Govt Compliance India','Income tax return and taxpayer services','https://www.incometax.gov.in/iec/foportal/'],['🏢','MCA21','Govt Compliance India','Company and LLP services and filings','https://www.mca.gov.in/'],['👷','EPFO','Govt Compliance India','Provident fund member and employer services','https://www.epfindia.gov.in/'],['🩺','ESIC','Govt Compliance India','Employees State Insurance services','https://www.esic.gov.in/'],['🏭','Udyam Registration','Govt Compliance India','Official MSME registration portal','https://udyamregistration.gov.in/'],['🚚','E-Way Bill','Govt Compliance India','GST e-way bill services','https://ewaybillgst.gov.in/'],['📑','TRACES','Govt Compliance India','TDS and tax credit services','https://www.tdscpc.gov.in/'],['🚢','ICEGATE','Govt Compliance India','Indian Customs electronic gateway','https://www.icegate.gov.in/'],['🛒','GeM','Govt Compliance India','Government e-Marketplace portal','https://gem.gov.in/'],['🇮🇳','India.gov.in','Govt Compliance India','National portal and citizen information','https://www.india.gov.in/'],
+ // Bank official pages only - no embedded login or payment
+ ['🏦','YONO SBI','Banking Apps','State Bank of India mobile banking information','https://sbi.bank.in/'],['🏦','HDFC Bank App','Banking Apps','HDFC official mobile banking information','https://www.hdfc.bank.in/ways-to-bank/digital-banking/hdfc-bank-mobilebanking-app'],['🏦','ICICI iMobile Pay','Banking Apps','ICICI official mobile banking information','https://www.icicibank.com/personal-banking/insta-banking/mobile-banking/imobile'],['🏦','Axis Mobile','Banking Apps','Axis Bank mobile banking information','https://www.axisbank.com/bank-smart/mobile-banking/axis-mobile'],['🏦','bob World','Banking Apps','Bank of Baroda official mobile banking page','https://bankofbaroda.bank.in/digital-products/instant-banking/bob-world'],['🏦','Canara ai1','Banking Apps','Canara Bank official mobile banking page','https://canarites.canarabank.bank.in/QR_CANARA/Home/CanaraAi1'],['🏦','PNB ONE','Banking Apps','Punjab National Bank official mobile banking page','https://www.pnb.bank.in/Mobile-Banking.html'],['🏦','Union Bank Vyom','Banking Apps','Union Bank digital banking information','https://www.unionbankofindia.co.in/'],
+ // Video AI tools (age-appropriate general creative tools)
+ ['🎬','Canva AI Video','Video AI Tools','AI video generation and editing features','https://www.canva.com/features/ai-video-generator/'],['🎞️','Microsoft Clipchamp','Video AI Tools','AI-assisted video editing and voiceovers','https://clipchamp.com/en/ai-video-editing-clipchamp/']
+];
+const APP_CATEGORY_INFO={
+ 'All':'सभी 7 categories की curated सेवाएँ दिखाई जा रही हैं।',
+ 'Social Media':'सोशल नेटवर्क, messaging और video community सेवाएँ।',
+ 'Search Engines':'वेब पर जानकारी खोजने के लिए search engines।',
+ 'AI Tools':'AI assistant, research और creative tools।',
+ 'Operating Systems':'मोबाइल और कंप्यूटर operating systems की official जानकारी।',
+ 'Govt Compliance India':'भारत सरकार के tax, company, labour और customs portals। आधिकारिक निर्देश जाँचें।',
+ 'Banking Apps':'केवल बैंकों के official information pages; login/payment यहाँ नहीं होता।',
+ 'Video AI Tools':'AI से video बनाने या edit करने के creative tools।'
+};
+let selectedAppCategory='All';
+function setAppCategory(category,button){
+ selectedAppCategory=category;
+ document.querySelectorAll('.app-cat').forEach(x=>x.classList.toggle('active',x===button));
+ renderAllApps();
 }
-
-// NEARBY HELP
-function setCategory(type){
- const q=type==='hospital'?'hospitals':type==='police'?'police stations':'pharmacies';
- const url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' near me');
- document.getElementById('mapFrame').src='https://www.google.com/maps?q='+encodeURIComponent(q+' near me')+'&output=embed';
- document.getElementById('goButton').href=url;
+function renderAllApps(){
+ const grid=document.getElementById('allAppsGrid');
+ const q=document.getElementById('appSearch').value.trim().toLowerCase();
+ grid.replaceChildren();
+ document.getElementById('appCategoryInfo').textContent=APP_CATEGORY_INFO[selectedAppCategory]||'';
+ const matches=ALL_APPS.filter(([emoji,name,category,description])=>
+  (selectedAppCategory==='All'||category===selectedAppCategory)&&
+  (!q||[name,category,description].join(' ').toLowerCase().includes(q)));
+ matches.forEach(([emoji,name,category,description,url])=>{
+  const a=document.createElement('a');a.className='app-tile';a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+  const icon=document.createElement('span');icon.className='app-emoji';icon.textContent=emoji;
+  const title=document.createElement('strong');title.textContent=name;
+  const desc=document.createElement('small');desc.textContent=description;
+  const open=document.createElement('span');open.className='app-open';open.textContent='Official website ↗';
+  a.append(icon,title,desc,open);grid.append(a);
+ });
+ if(!matches.length){const p=document.createElement('p');p.textContent='कोई सेवा नहीं मिली। दूसरा नाम खोजें।';grid.append(p);}
 }
-function findNearby(){
- const result=document.getElementById('nearbyResults');
- if(!navigator.geolocation){result.textContent='Location is not supported by this browser. Use the map search buttons instead.';return;}
- result.textContent='Requesting location permission…';
- navigator.geolocation.getCurrentPosition(pos=>{
-  const lat=pos.coords.latitude,lon=pos.coords.longitude,destination=lat+','+lon;
-  document.getElementById('mapFrame').src='https://www.google.com/maps?q='+encodeURIComponent(destination)+'&output=embed';
-  document.getElementById('goButton').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination);
-  result.textContent='Your location is ready. Tap GO to open directions in Google Maps. Choose Hospitals, Police or Medical to search for nearby services.';
- },()=>{
-  result.textContent='Location permission was not granted. You can still use the map category buttons.';
- },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
-}
-
-// SOS TRUSTED CONTACTS
-const CONTACT_STORAGE_KEY='lifeguard_trusted_contacts_v1';
-const MAX_CONTACTS=5;
-function renderContacts(){
- const container=document.getElementById('contactList');
- let contacts=[];
- try{contacts=JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY)||'[]');if(!Array.isArray(contacts))contacts=[];}catch(_){contacts=[];}
- container.innerHTML='';
- for(let i=0;i<MAX_CONTACTS;i++){
-  const contact=contacts[i]||{name:'',phone:''};
-  const row=document.createElement('div');row.className='contact-row';
-  const label=document.createElement('label');label.textContent='Trusted Contact '+(i+1);
-  const name=document.createElement('input');name.className='contact-input';name.type='text';name.maxLength=50;name.placeholder='Contact name';name.autocomplete='off';name.value=contact.name||'';name.dataset.field='name';
-  const phone=document.createElement('input');phone.className='contact-input';phone.type='tel';phone.maxLength=16;phone.placeholder='Mobile number with country code, e.g. +919876543210';phone.autocomplete='tel';phone.value=contact.phone||'';phone.dataset.field='phone';
-  row.appendChild(label);row.appendChild(name);row.appendChild(phone);container.appendChild(row);
- }
-}
-function saveContacts(){
- const rows=document.querySelectorAll('.contact-row'),contacts=[],status=document.getElementById('sosStatus');
- for(const row of rows){
-  const name=row.querySelector('[data-field="name"]').value.trim();
-  const phone=row.querySelector('[data-field="phone"]').value.trim();
-  if(!name&&!phone)continue;
-  const normalized=phone.replace(/[\s()-]/g,'');
-  if(!name||!/^\+?[0-9]{8,15}$/.test(normalized)){status.textContent='Please enter a name and a valid phone number for every contact.';return false;}
-  contacts.push({name,phone:normalized});
- }
- if(!contacts.length){status.textContent='Please add at least one Trusted Contact.';return false;}
- try{localStorage.setItem(CONTACT_STORAGE_KEY,JSON.stringify(contacts));status.textContent=contacts.length+' Trusted Contact(s) saved on this device.';return true;}
- catch(_){status.textContent='Could not save contacts in this browser.';return false;}
-}
-function getSavedContacts(){
- try{const contacts=JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY)||'[]');return Array.isArray(contacts)?contacts:[];}catch(_){return [];}
-}
-function prepareSOS(){
- const status=document.getElementById('sosStatus');
- if(!saveContacts())return;
- const contacts=getSavedContacts();
- if(!contacts.length){status.textContent='Add a Trusted Contact before using SOS.';return;}
- if(!confirm('Prepare an SOS SMS for your Trusted Contacts? Your phone will request your location.')){status.textContent='SOS cancelled.';return;}
- if(!navigator.geolocation){openSOSMessage(contacts,'Location unavailable. Please contact me urgently.');return;}
- status.textContent='Getting your current GPS location…';
- navigator.geolocation.getCurrentPosition(pos=>{
-  const lat=pos.coords.latitude,lon=pos.coords.longitude;
-  const mapsLink='https://www.google.com/maps?q='+lat+','+lon;
-  const message='SOS EMERGENCY ALERT! I may need help. My current location: '+mapsLink+' Please contact me urgently.';
-  openSOSMessage(contacts,message);
- },()=>{
-  const message='SOS EMERGENCY ALERT! I may need help. My GPS location could not be obtained. Please contact me urgently.';
-  status.textContent='GPS location unavailable. Preparing SOS SMS without location.';
-  openSOSMessage(contacts,message);
- },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
-}
-function openSOSMessage(contacts,message){
- const status=document.getElementById('sosStatus');
- const numbers=contacts.map(c=>c.phone).join(',');
- const smsUrl='sms:'+numbers+'?body='+encodeURIComponent(message);
- status.textContent='Your messaging app is opening. Check the recipients and message, then press Send.';
- window.location.href=smsUrl;
-}
-
-// LANGUAGE
-function toggleLanguage(){
- const current=document.documentElement.lang==='hi'?'en':'hi';
- document.documentElement.lang=current;
- document.getElementById('langLabel').textContent=current==='hi'?'English':'हिन्दी';
- document.querySelector('.tagline').textContent=current==='hi'?'एक दुनिया · एक मानवता':'One World · One Humanity';
-}
-
-// GEMINI AI CHAT
-let lastAIReply='';
-function addChatMessage(text,type){
- const messages=document.getElementById('chatMessages');
- const item=document.createElement('div');
- item.className='chat-message '+type;item.textContent=text;
- messages.appendChild(item);messages.scrollTop=messages.scrollHeight;return item;
-}
-async function sendChatMessage(event){
- if(event)event.preventDefault();
- const input=document.getElementById('chatInput'),send=document.getElementById('chatSend'),status=document.getElementById('chatStatus');
- const message=input.value.trim();if(!message)return;
- addChatMessage(message,'user');input.value='';input.disabled=true;send.disabled=true;send.textContent='Wait…';status.textContent='Connecting to LifeGuard AI…';
- const thinking=addChatMessage('Thinking…','ai');
- try{
-  const response=await fetch('https://humanity-everything.onrender.com/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
-  let data={};try{data=await response.json();}catch(_){}
-  if(!response.ok)throw new Error(data.error||'AI service is temporarily unavailable.');
-  if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('No reply was received. Please try again.');
-  lastAIReply=data.reply;thinking.textContent=data.reply;status.textContent='Answer received. Tap Listen to hear the answer.';
- }catch(error){
-  thinking.textContent=error.message||'Could not connect. Please try again.';
-  status.textContent='The free server may take a little time to wake up. Try again shortly.';
- }finally{input.disabled=false;send.disabled=false;send.textContent='Send ➤';input.focus();}
-}
-function askQuick(question){
- const input=document.getElementById('chatInput');input.value=question;
- document.getElementById('geminiChat').scrollIntoView({behavior:'smooth',block:'center'});
- sendChatMessage();
-}
-function clearChat(){
- if(!confirm('Clear the current conversation?'))return;
- const messages=document.getElementById('chatMessages');messages.innerHTML='';
- const welcome=document.createElement('div');welcome.className='chat-message ai';welcome.textContent='Namaste! I am LifeGuard AI. Ask me a safety-related question.';
- messages.appendChild(welcome);lastAIReply='';document.getElementById('chatStatus').textContent='Chat cleared.';stopSpeaking();
-}
-
-// VOICE INPUT
-let speechRecognition=null;
-function startVoiceInput(){
- const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- const status=document.getElementById('chatStatus'),button=document.getElementById('voiceInputBtn');
- if(!SpeechRecognition){status.textContent='Voice input is not supported in this browser. Try a supported Chrome browser.';return;}
- if(speechRecognition){try{speechRecognition.stop();}catch(_){}}
- speechRecognition=new SpeechRecognition();speechRecognition.lang='en-IN';speechRecognition.continuous=false;speechRecognition.interimResults=false;speechRecognition.maxAlternatives=1;
- button.disabled=true;status.textContent='Listening… Please speak your question.';
- speechRecognition.onresult=function(event){const transcript=event.results[0][0].transcript;document.getElementById('chatInput').value=transcript;status.textContent='Voice captured. Tap Send to ask LifeGuard AI.';};
- speechRecognition.onerror=function(event){status.textContent='Voice input error: '+event.error+'. You can type your question instead.';};
- speechRecognition.onend=function(){button.disabled=false;};
- try{speechRecognition.start();}catch(_){button.disabled=false;status.textContent='Could not start voice input. Please try again.';}
-}
-
-// VOICE OUTPUT
-function speakText(text){
- if(!('speechSynthesis' in window)){document.getElementById('chatStatus').textContent='Voice output is not supported by this browser.';return;}
- if(!text){document.getElementById('chatStatus').textContent='No AI answer is available to read yet.';return;}
- window.speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-IN';utterance.rate=1;utterance.pitch=1;
- utterance.onstart=()=>{document.getElementById('chatStatus').textContent='Speaking AI answer…';};
- utterance.onend=()=>{document.getElementById('chatStatus').textContent='Voice playback finished.';};
- utterance.onerror=()=>{document.getElementById('chatStatus').textContent='Voice playback could not be completed.';};
- window.speechSynthesis.speak(utterance);
-}
-function speakLastReply(){speakText(lastAIReply);}
-function stopSpeaking(){if('speechSynthesis' in window)window.speechSynthesis.cancel();}
-
-// INITIALIZATION
-document.getElementById('chatForm').addEventListener('submit',sendChatMessage);
-renderContacts();
+renderAllApps();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleHub(false)});
 </script>
 </body>
 </html>
