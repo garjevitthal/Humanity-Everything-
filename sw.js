@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "lifeguard-ai-v4-shell-v1";
+const CACHE_NAME = "lifeguard-ai-v5-shell-v1";
 
 const APP_FILES = [
   "./",
@@ -8,7 +8,6 @@ const APP_FILES = [
   "./lifeguard-notification-icon.svg"
 ];
 
-// Install: cache the app shell
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
@@ -23,20 +22,20 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// Activate: remove old app caches
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key.startsWith("lifeguard-ai-") && key !== CACHE_NAME)
+          .filter((key) =>
+            key.startsWith("lifeguard-ai-") && key !== CACHE_NAME
+          )
           .map((key) => caches.delete(key))
       )
     ).then(() => self.clients.claim())
   );
 });
 
-// Fetch: network first for pages, cache first for local app files
 self.addEventListener("fetch", (event) => {
   const request = event.request;
 
@@ -44,7 +43,6 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // Do not intercept external services or live map requests
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
@@ -54,15 +52,17 @@ self.addEventListener("fetch", (event) => {
           if (response && response.ok) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) =>
-              cache.put("./index.html", copy)
+              cache.put(request, copy)
             );
           }
           return response;
         })
         .catch(async () => {
           return (
-            await caches.match("./index.html")
-          ) || (await caches.match("./"));
+            (await caches.match(request)) ||
+            (await caches.match("./index.html")) ||
+            (await caches.match("./"))
+          );
         })
     );
     return;
