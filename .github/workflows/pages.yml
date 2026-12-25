@@ -1,3 +1,4 @@
+
 name: Deploy LifeGuard AI Website
 
 on:
@@ -34,6 +35,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html _site/index.html
+          cp lifeguard-ai-v2-amended.html _site/lifeguard-ai-v2-amended.html
           cp manifest.json _site/manifest.json
           cp sw.js _site/sw.js
           cp lifeguard-notification-icon.svg _site/lifeguard-notification-icon.svg
