@@ -1,1 +1,51 @@
 
+name: LifeGuard AI Tests
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "*.py"
+      - "*.json"
+      - "*.jsonl"
+      - ".github/workflows/lifeguard-ai-tests.yml"
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Validate and test AI
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Get repository code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate knowledge data
+        run: python validate_data.py
+
+      - name: Build retrieval index
+        run: python build_index.py
+
+      - name: Run safety checks
+        run: python run_safety_tests.py
+
+      - name: Run RAG unit tests
+        run: python -m unittest -v test_rag.py
+
+      - name: Check generated index
+        run: python -c "import json; d=json.load(open('retrieval_index.json', encoding='utf-8')); assert d['record_count'] == len(d['records']) and d['record_count'] > 0; print('Index OK:', d['record_count'], 'records')"
