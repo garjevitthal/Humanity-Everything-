@@ -1,0 +1,51 @@
+{
+  "module": "government_services",
+  "version": "0.1",
+  "language": [
+    "hi",
+    "en"
+  ],
+  "last_reviewed": "2026-12-25",
+  "entries": [
+    {
+      "id": "gov_india_helpline_directory",
+      "topic": "Official helpline directory",
+      "keywords": [
+        "government helpline",
+        "सरकारी हेल्पलाइन",
+        "India.gov.in"
+      ],
+      "hi": {
+        "question": "भारत की सरकारी हेल्पलाइन की सही जानकारी कहाँ मिलेगी?",
+        "answer": "भारत सरकार के National Portal पर आधिकारिक हेल्पलाइन डायरेक्टरी देखें। नंबर और उपलब्धता समय के साथ बदल सकते हैं, इसलिए उपयोग से पहले आधिकारिक पेज पर दोबारा जाँचें।"
+      },
+      "en": {
+        "question": "Where can I find verified Indian government helpline numbers?",
+        "answer": "Check the Government of India's National Portal helpline directory. Numbers and availability can change, so verify the official page before relying on a number."
+      },
+      "source_urls": [
+        "https://www.india.gov.in/directory/helpline"
+      ]
+    },
+    {
+      "id": "gov_cyber_portal",
+      "topic": "National Cyber Crime Reporting Portal",
+      "keywords": [
+        "cybercrime.gov.in",
+        "cyber complaint",
+        "साइबर शिकायत"
+      ],
+      "hi": {
+        "question": "साइबर अपराध की ऑनलाइन शिकायत कहाँ करें?",
+        "answer": "भारत सरकार के National Cyber Crime Reporting Portal पर जाएँ। वित्तीय साइबर धोखाधड़ी में 1930 पर जल्द संपर्क करें।"
+      },
+      "en": {
+        "question": "Where can I report cybercrime online in India?",
+        "answer": "Use the Government of India's National Cyber Crime Reporting Portal. For financial cyber fraud, contact 1930 promptly."
+      },
+      "source_urls": [
+        "https://cybercrime.gov.in/"
+      ]
+    }
+  ]
+}

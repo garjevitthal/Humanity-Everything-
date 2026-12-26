@@ -1,30 +1,27 @@
-# LifeGuard AI — Android starter project
+# LifeGuard AI — Bilingual Knowledge + Hybrid RAG Prototype
 
-This is an Android Studio project for the LifeGuard AI safety-information prototype.
+Hindi + English safety-information prototype. **Not production-ready and not a trained foundation model.**
 
-## Included
-- Native Android UI built with Kotlin and Jetpack Compose
-- Emergency button opens the phone dialer for 112 (the user confirms the call)
-- Trusted contact saved locally in app preferences
-- SMS alert opens the user's messaging app with a prepared message; it is not sent automatically
-- Basic emergency safety guide and checklist
-- Hindi/English text toggle
+## Project folders
+- `knowledge/` — emergency, cyber safety, government services and general health boundaries
+- `dataset/` — bilingual starter Q&A seed data
+- `evaluation/` — initial safety checks
+- `training/` — validation, index building, hybrid retrieval, API server and tests
+- `model/retrieval_index.json` — generated searchable index, not model weights
 
-## Build
-1. Install Android Studio (a current stable version) and Android SDK Platform 35.
-2. Open this folder in Android Studio.
-3. Allow Gradle sync to finish.
-4. Connect an Android phone or create an emulator.
-5. Press Run to test.
+## Quick start (Python 3.10+, no third-party packages)
+```bash
+python training/validate_data.py
+python training/build_index.py
+python training/run_safety_tests.py
+python -m unittest discover -s training -p 'test_*.py' -v
+python training/retrieve.py "भारत में आपातकाल में क्या करें?"
+```
 
-To create a Play Store upload bundle: Build > Generate Signed Bundle / APK > Android App Bundle.
-Create and protect your own upload key. Never share the keystore or passwords.
+## Run API locally
+```bash
+python training/api_server.py
+```
+Health: `GET /health`; question endpoint: `POST /api/ask` with `{"question":"..."}`.
 
-## Important before Play Store release
-- This is a prototype, not a certified emergency-response service.
-- Test all features on supported devices and Android versions.
-- Add a complete privacy policy and accurate Data safety declaration.
-- Complete Play Console account, app-content, target API, and store-listing requirements.
-- Publishing and account setup should be handled by an eligible adult/guardian where required.
-- Do not claim automatic emergency dispatch, medical diagnosis, or continuous monitoring.
-- No INTERNET, CALL_PHONE, SEND_SMS, contacts, or location permission is requested by this starter.
+Read `training/README.md` before adding data. Keep sources with factual answers and require human review before public release. This retrieval prototype does not train a language model or replace emergency, medical, cybercrime or government services.

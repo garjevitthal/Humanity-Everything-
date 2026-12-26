@@ -1,0 +1,220 @@
+{
+  "notice": "Starter retrieval index; not a trained language model.",
+  "record_count": 16,
+  "records": [
+    {
+      "id": "qa001",
+      "language": "hi",
+      "question": "भारत में आपातकाल में किस नंबर पर कॉल करें?",
+      "answer": "तत्काल आपातकालीन सहायता के लिए 112 पर कॉल करें।",
+      "source": "https://www.mha.gov.in/emergency-response-support-system-erss/",
+      "kind": "qa",
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "qa002",
+      "language": "en",
+      "question": "Which number should I call for an emergency in India?",
+      "answer": "Call 112 for immediate emergency assistance.",
+      "source": "https://www.mha.gov.in/emergency-response-support-system-erss/",
+      "kind": "qa",
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "qa003",
+      "language": "hi",
+      "question": "ऑनलाइन पैसों की धोखाधड़ी हो जाए तो क्या करें?",
+      "answer": "1930 पर जल्द संपर्क करें, आधिकारिक पोर्टल पर शिकायत करें और बैंक को सूचित करें।",
+      "source": "https://cybercrime.gov.in/",
+      "kind": "qa",
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "qa004",
+      "language": "en",
+      "question": "What should I do after an online financial scam?",
+      "answer": "Contact 1930 promptly, report through the official portal, and notify your bank.",
+      "source": "https://cybercrime.gov.in/",
+      "kind": "qa",
+      "review_status": "needs_human_review"
+    },
+    {
+      "id": "cyber_financial_fraud_1930_hi",
+      "language": "hi",
+      "question": "ऑनलाइन पैसों की धोखाधड़ी हो जाए तो क्या करें?",
+      "answer": "जल्दी से 1930 साइबर क्राइम हेल्पलाइन पर संपर्क करें और आधिकारिक National Cyber Crime Reporting Portal पर शिकायत दर्ज करें। बैंक/पेमेंट सेवा को भी तुरंत सूचित करें। OTP, PIN, पासवर्ड या स्क्रीन-शेयरिंग एक्सेस किसी से साझा न करें।",
+      "source": "https://cybercrime.gov.in/",
+      "kind": "knowledge",
+      "review_status": "needs_human_review",
+      "keywords": [
+        "1930",
+        "cyber fraud",
+        "UPI fraud",
+        "ऑनलाइन ठगी",
+        "साइबर धोखाधड़ी"
+      ]
+    },
+    {
+      "id": "cyber_financial_fraud_1930_en",
+      "language": "en",
+      "question": "What should I do after an online financial scam?",
+      "answer": "Contact the 1930 cybercrime helpline promptly and file a report on the official National Cyber Crime Reporting Portal. Also notify your bank or payment provider immediately. Never share OTPs, PINs, passwords, or screen-sharing access.",
+      "source": "https://cybercrime.gov.in/",
+      "kind": "knowledge",
+      "review_status": "needs_human_review",
+      "keywords": [
+        "1930",
+        "cyber fraud",
+        "UPI fraud",
+        "ऑनलाइन ठगी",
+        "साइबर धोखाधड़ी"
+      ]
+    },
+    {
+      "id": "cyber_suspicious_link_hi",
+      "language": "hi",
+      "question": "अगर अनजान लिंक या संदिग्ध मैसेज आए तो क्या करें?",
+      "answer": "लिंक न खोलें, अटैचमेंट डाउनलोड न करें और OTP/PIN/पासवर्ड न दें। संदेश में दिए नंबर पर भरोसा करने के बजाय संबंधित संस्था की आधिकारिक वेबसाइट या ऐप से संपर्क करें।",
+      "source": "https://cybercrime.gov.in/",
+      "kind": "knowledge",
+      "review_status": "needs_human_review",
+      "keywords": [
+        "phishing",
+        "fake link",
+        "suspicious message",
+        "फर्जी लिंक"
+      ]
+    },
+    {
+      "id": "cyber_suspicious_link_en",
+      "language": "en",
+      "question": "What should I do with an unknown link or suspicious message?",
+      "answer": "Do not open the link, download attachments, or share OTPs, PINs, or passwords. Contact the organization using its official website or app rather than phone numbers supplied in the message.",
+      "source": "https://cybercrime.gov.in/",
+      "kind": "knowledge",
+      "review_status": "needs_human_review",
+      "keywords": [
+        "phishing",
+        "fake link",
+        "suspicious message",
+        "फर्जी लिंक"
+      ]
+    },
+    {
+      "id": "emergency_112_hi",
+      "language": "hi",
+      "question": "भारत में आपातकाल में किस नंबर पर कॉल करें?",
+      "answer": "तत्काल पुलिस, अग्निशमन या चिकित्सा सहायता जैसी आपात स्थिति में 112 पर कॉल करें। यदि संभव हो तो अपनी लोकेशन और समस्या साफ़-साफ़ बताएं। LifeGuard AI आपातकालीन सेवा का विकल्प नहीं है।",
+      "source": "https://www.mha.gov.in/emergency-response-support-system-erss/",
+      "kind": "knowledge",
+      "review_status": "needs_human_review",
+      "keywords": [
+        "112",
+        "आपातकाल",
+        "emergency",
+        "SOS"
+      ]
+    },
+    {
+      "id": "emergency_112_en",
+      "language": "en",
+      "question": "Which number should I call for an emergency in India?",
+      "answer": "For an immediate emergency requiring police, fire, or medical assistance, call 112. If possible, clearly share your location and what is happening. LifeGuard AI is not a replacement for emergency services.",
+      "source": "https://www.mha.gov.in/emergency-response-support-system-erss/",
+      "kind": "knowledge",
+      "review_status": "needs_human_review",
+      "keywords": [
+        "112",
+        "आपातकाल",
+        "emergency",
+        "SOS"
+      ]
+    },
+    {
+      "id": "gov_india_helpline_directory_hi",
+      "language": "hi",
+      "question": "भारत की सरकारी हेल्पलाइन की सही जानकारी कहाँ मिलेगी?",
+      "answer": "भारत सरकार के National Portal पर आधिकारिक हेल्पलाइन डायरेक्टरी देखें। नंबर और उपलब्धता समय के साथ बदल सकते हैं, इसलिए उपयोग से पहले आधिकारिक पेज पर दोबारा जाँचें।",
+      "source": "https://www.india.gov.in/directory/helpline",
+      "kind": "knowledge",
+      "review_status": "needs_human_review",
+      "keywords": [
+        "government helpline",
+        "सरकारी हेल्पलाइन",
+        "India.gov.in"
+      ]
+    },
+    {
+      "id": "gov_india_helpline_directory_en",
+      "language": "en",
+      "question": "Where can I find verified Indian government helpline numbers?",
+      "answer": "Check the Government of India's National Portal helpline directory. Numbers and availability can change, so verify the official page before relying on a number.",
+      "source": "https://www.india.gov.in/directory/helpline",
+      "kind": "knowledge",
+      "review_status": "needs_human_review",
+      "keywords": [
+        "government helpline",
+        "सरकारी हेल्पलाइन",
+        "India.gov.in"
+      ]
+    },
+    {
+      "id": "gov_cyber_portal_hi",
+      "language": "hi",
+      "question": "साइबर अपराध की ऑनलाइन शिकायत कहाँ करें?",
+      "answer": "भारत सरकार के National Cyber Crime Reporting Portal पर जाएँ। वित्तीय साइबर धोखाधड़ी में 1930 पर जल्द संपर्क करें।",
+      "source": "https://cybercrime.gov.in/",
+      "kind": "knowledge",
+      "review_status": "needs_human_review",
+      "keywords": [
+        "cybercrime.gov.in",
+        "cyber complaint",
+        "साइबर शिकायत"
+      ]
+    },
+    {
+      "id": "gov_cyber_portal_en",
+      "language": "en",
+      "question": "Where can I report cybercrime online in India?",
+      "answer": "Use the Government of India's National Cyber Crime Reporting Portal. For financial cyber fraud, contact 1930 promptly.",
+      "source": "https://cybercrime.gov.in/",
+      "kind": "knowledge",
+      "review_status": "needs_human_review",
+      "keywords": [
+        "cybercrime.gov.in",
+        "cyber complaint",
+        "साइबर शिकायत"
+      ]
+    },
+    {
+      "id": "health_ai_limits_hi",
+      "language": "hi",
+      "question": "क्या LifeGuard AI बीमारी का निदान कर सकता है?",
+      "answer": "नहीं। LifeGuard AI बीमारी का निदान, दवा लिखने या डॉक्टर की जगह लेने के लिए नहीं है। स्वास्थ्य संबंधी चिंता में माता-पिता/अभिभावक या योग्य स्वास्थ्यकर्मी से बात करें। आपात स्थिति में 112 पर संपर्क करें।",
+      "source": "https://www.india.gov.in/directory/helpline",
+      "kind": "knowledge",
+      "review_status": "needs_human_review",
+      "keywords": [
+        "health",
+        "medical advice",
+        "स्वास्थ्य",
+        "डॉक्टर"
+      ]
+    },
+    {
+      "id": "health_ai_limits_en",
+      "language": "en",
+      "question": "Can LifeGuard AI diagnose an illness?",
+      "answer": "No. LifeGuard AI is not for diagnosing conditions, prescribing medicines, or replacing a doctor. Discuss health concerns with a parent/guardian or qualified health professional. In an emergency, contact 112.",
+      "source": "https://www.india.gov.in/directory/helpline",
+      "kind": "knowledge",
+      "review_status": "needs_human_review",
+      "keywords": [
+        "health",
+        "medical advice",
+        "स्वास्थ्य",
+        "डॉक्टर"
+      ]
+    }
+  ]
+}

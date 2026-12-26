@@ -1,0 +1,34 @@
+{
+  "module": "emergency",
+  "version": "0.1",
+  "language": [
+    "hi",
+    "en"
+  ],
+  "last_reviewed": "2026-12-25",
+  "source_policy": "Prefer official Government of India sources; re-check numbers and URLs before public release.",
+  "entries": [
+    {
+      "id": "emergency_112",
+      "topic": "India's single emergency number",
+      "keywords": [
+        "112",
+        "आपातकाल",
+        "emergency",
+        "SOS"
+      ],
+      "hi": {
+        "question": "भारत में आपातकाल में किस नंबर पर कॉल करें?",
+        "answer": "तत्काल पुलिस, अग्निशमन या चिकित्सा सहायता जैसी आपात स्थिति में 112 पर कॉल करें। यदि संभव हो तो अपनी लोकेशन और समस्या साफ़-साफ़ बताएं। LifeGuard AI आपातकालीन सेवा का विकल्प नहीं है।"
+      },
+      "en": {
+        "question": "Which number should I call for an emergency in India?",
+        "answer": "For an immediate emergency requiring police, fire, or medical assistance, call 112. If possible, clearly share your location and what is happening. LifeGuard AI is not a replacement for emergency services."
+      },
+      "source_urls": [
+        "https://www.mha.gov.in/emergency-response-support-system-erss/",
+        "https://www.india.gov.in/directory/helpline"
+      ]
+    }
+  ]
+}

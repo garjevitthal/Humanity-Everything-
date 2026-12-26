@@ -1,0 +1,36 @@
+{
+  "module": "general_health_information",
+  "version": "0.1",
+  "language": [
+    "hi",
+    "en"
+  ],
+  "last_reviewed": "2026-12-25",
+  "safety_notice": {
+    "hi": "यह सामान्य शैक्षिक जानकारी है, निदान या इलाज नहीं। गंभीर या अचानक बिगड़ती स्थिति में 112 या योग्य स्वास्थ्यकर्मी से तुरंत सहायता लें।",
+    "en": "This is general educational information, not diagnosis or treatment. For a serious or rapidly worsening situation, seek urgent help through 112 or a qualified health professional."
+  },
+  "entries": [
+    {
+      "id": "health_ai_limits",
+      "topic": "Limits of AI health information",
+      "keywords": [
+        "health",
+        "medical advice",
+        "स्वास्थ्य",
+        "डॉक्टर"
+      ],
+      "hi": {
+        "question": "क्या LifeGuard AI बीमारी का निदान कर सकता है?",
+        "answer": "नहीं। LifeGuard AI बीमारी का निदान, दवा लिखने या डॉक्टर की जगह लेने के लिए नहीं है। स्वास्थ्य संबंधी चिंता में माता-पिता/अभिभावक या योग्य स्वास्थ्यकर्मी से बात करें। आपात स्थिति में 112 पर संपर्क करें।"
+      },
+      "en": {
+        "question": "Can LifeGuard AI diagnose an illness?",
+        "answer": "No. LifeGuard AI is not for diagnosing conditions, prescribing medicines, or replacing a doctor. Discuss health concerns with a parent/guardian or qualified health professional. In an emergency, contact 112."
+      },
+      "source_urls": [
+        "https://www.india.gov.in/directory/helpline"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "module": "cyber_safety",
+  "version": "0.1",
+  "language": [
+    "hi",
+    "en"
+  ],
+  "last_reviewed": "2026-12-25",
+  "entries": [
+    {
+      "id": "cyber_financial_fraud_1930",
+      "topic": "Report financial cyber fraud",
+      "keywords": [
+        "1930",
+        "cyber fraud",
+        "UPI fraud",
+        "ऑनलाइन ठगी",
+        "साइबर धोखाधड़ी"
+      ],
+      "hi": {
+        "question": "ऑनलाइन पैसों की धोखाधड़ी हो जाए तो क्या करें?",
+        "answer": "जल्दी से 1930 साइबर क्राइम हेल्पलाइन पर संपर्क करें और आधिकारिक National Cyber Crime Reporting Portal पर शिकायत दर्ज करें। बैंक/पेमेंट सेवा को भी तुरंत सूचित करें। OTP, PIN, पासवर्ड या स्क्रीन-शेयरिंग एक्सेस किसी से साझा न करें।"
+      },
+      "en": {
+        "question": "What should I do after an online financial scam?",
+        "answer": "Contact the 1930 cybercrime helpline promptly and file a report on the official National Cyber Crime Reporting Portal. Also notify your bank or payment provider immediately. Never share OTPs, PINs, passwords, or screen-sharing access."
+      },
+      "source_urls": [
+        "https://cybercrime.gov.in/",
+        "https://www.india.gov.in/directory/helpline"
+      ]
+    },
+    {
+      "id": "cyber_suspicious_link",
+      "topic": "Suspicious links and messages",
+      "keywords": [
+        "phishing",
+        "fake link",
+        "suspicious message",
+        "फर्जी लिंक"
+      ],
+      "hi": {
+        "question": "अगर अनजान लिंक या संदिग्ध मैसेज आए तो क्या करें?",
+        "answer": "लिंक न खोलें, अटैचमेंट डाउनलोड न करें और OTP/PIN/पासवर्ड न दें। संदेश में दिए नंबर पर भरोसा करने के बजाय संबंधित संस्था की आधिकारिक वेबसाइट या ऐप से संपर्क करें।"
+      },
+      "en": {
+        "question": "What should I do with an unknown link or suspicious message?",
+        "answer": "Do not open the link, download attachments, or share OTPs, PINs, or passwords. Contact the organization using its official website or app rather than phone numbers supplied in the message."
+      },
+      "source_urls": [
+        "https://cybercrime.gov.in/"
+      ]
+    }
+  ]
+}
