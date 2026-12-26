@@ -46,6 +46,10 @@ try{
  if(!response.ok) throw new Error('Original website could not be loaded.');
  const source=await response.text();
  const parsed=new DOMParser().parseFromString(source,'text/html');
+ // Copy the All Apps Hub styles into the fetched website document.
+ const hubStyles=parsed.createElement('style');
+ hubStyles.textContent=document.querySelector('style').textContent;
+ parsed.head.appendChild(hubStyles);
  if(!parsed.querySelector('.wrap header')) throw new Error('Original LifeGuard AI page structure was not found.');
  const menu=parsed.createElement('button');
  menu.id='allAppsMenuButton';menu.type='button';menu.setAttribute('aria-label','Open All Apps Hub');menu.setAttribute('aria-expanded','false');menu.title='All Apps Hub';menu.textContent='⋮';
