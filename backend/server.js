@@ -14,7 +14,6 @@ const MAX_MESSAGE_LENGTH = 2000;
 const CHAT_LIMIT = 10;
 const CHAT_WINDOW_MS = 60 * 1000;
 
-// Conservative shared Gemini budget for this server instance.
 const GEMINI_MAX_PER_MINUTE = 4;
 const GEMINI_MAX_PER_DAY = 18;
 
@@ -427,8 +426,6 @@ async function handleChat(req, res, corsOrigin) {
       }
     });
 
-    // Do not retry 429: it can consume more quota.
-    // Retry only temporary server errors, once.
     const retryableStatuses = new Set([500, 502, 503, 504]);
     let response;
 
@@ -560,6 +557,20 @@ const server = http.createServer(async (req, res) => {
       "Access-Control-Allow-Headers": "Content-Type",
       "Access-Control-Max-Age": "86400",
       "Vary": "Origin"
+    });
+
+    return res.end();
+  }
+
+  // ------------------------------
+  // MAIN WEBSITE REDIRECT
+  // ------------------------------
+
+  if (req.method === "GET" && url.pathname === "/") {
+    res.writeHead(302, {
+      "Location": "https://garjevitthal.github.io/Humanity-Everything-/lifeguard-ai-v2-amended.html",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
     });
 
     return res.end();
