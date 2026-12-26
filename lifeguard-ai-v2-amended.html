@@ -48,13 +48,13 @@ try{
  const parsed=new DOMParser().parseFromString(source,'text/html');
  // Copy the All Apps Hub styles into the fetched website document.
  const hubStyles=parsed.createElement('style');
- hubStyles.textContent=document.querySelector('style').textContent;
+ hubStyles.textContent=document.querySelector('style').textContent+'\n#allAppsHub:not(.open){display:none!important}\n#allAppsHub.open{display:block!important}';
  parsed.head.appendChild(hubStyles);
  if(!parsed.querySelector('.wrap header')) throw new Error('Original LifeGuard AI page structure was not found.');
  const menu=parsed.createElement('button');
  menu.id='allAppsMenuButton';menu.type='button';menu.setAttribute('aria-label','Open All Apps Hub');menu.setAttribute('aria-expanded','false');menu.title='All Apps Hub';menu.textContent='⋮';
  parsed.querySelector('.wrap header').appendChild(menu);
- const hub=parsed.createElement('section');hub.id='allAppsHub';
+ const hub=parsed.createElement('section');hub.id='allAppsHub';hub.style.cssText='display:none;position:fixed;z-index:99999;inset:0;overflow:auto;padding:72px 14px 28px;background:#fff;color:#10233f;font-family:Arial,system-ui,sans-serif;';
  hub.innerHTML=`
  <div class="hub-wrap">
   <div class="hub-head"><h2>🌐 All Apps Hub</h2><button class="hub-close" id="hubClose" type="button">✕ Close</button></div>
@@ -131,11 +131,11 @@ try{
   let currentCategory='All';
   const $=id=>document.getElementById(id);
   function makeTile(a){
-   const link=document.createElement('a');link.className='hub-tile';link.href=a[4];link.target='_blank';link.rel='noopener noreferrer';
-   const emoji=document.createElement('span');emoji.className='hub-emoji';emoji.textContent=a[0];
-   const title=document.createElement('strong');title.textContent=a[1];
-   const desc=document.createElement('small');desc.textContent=a[3];
-   const open=document.createElement('span');open.className='hub-open';open.textContent='Official website ↗';
+   const link=document.createElement('a');link.className='hub-tile';link.style.cssText='display:flex;flex-direction:column;gap:7px;min-height:120px;padding:12px;border:1px solid #d7e3f2;border-radius:14px;background:#fff;color:#10233f;text-decoration:none;box-sizing:border-box;';link.href=a[4];link.target='_blank';link.rel='noopener noreferrer';
+   const emoji=document.createElement('span');emoji.className='hub-emoji';emoji.style.fontSize='1.5rem';emoji.textContent=a[0];
+   const title=document.createElement('strong');title.style.fontSize='.95rem';title.textContent=a[1];
+   const desc=document.createElement('small');desc.style.cssText='font-size:.8rem;line-height:1.4;color:#526783;';desc.textContent=a[3];
+   const open=document.createElement('span');open.className='hub-open';open.style.cssText='font-size:.75rem;color:#0878ef;font-weight:bold;margin-top:auto;';open.textContent='Official website ↗';
    link.append(emoji,title,desc,open);return link;
   }
   function renderApps(){
@@ -152,9 +152,9 @@ try{
    });
    if(!total){const empty=document.createElement('p');empty.textContent='कोई सेवा नहीं मिली। दूसरा नाम खोजें।';grid.append(empty);}
   }
-  function closeHub(){$('allAppsHub').classList.remove('open');$('allAppsMenuButton').setAttribute('aria-expanded','false');}
+  function closeHub(){$('allAppsHub').classList.remove('open');$('allAppsHub').style.display='none';$('allAppsMenuButton').setAttribute('aria-expanded','false');}
   $('allAppsMenuButton').addEventListener('click',()=>{
-   const open=!$('allAppsHub').classList.contains('open');$('allAppsHub').classList.toggle('open',open);$('allAppsMenuButton').setAttribute('aria-expanded',String(open));if(open)$('hubSearch').focus();
+   const open=$('allAppsHub').style.display==='none';$('allAppsHub').classList.toggle('open',open);$('allAppsHub').style.display=open?'block':'none';$('allAppsMenuButton').setAttribute('aria-expanded',String(open));if(open)$('hubSearch').focus();
   });
   $('hubClose').addEventListener('click',closeHub);
   $('hubCategories').addEventListener('click',event=>{
