@@ -1,15 +1,49 @@
-"""Basic smoke tests for required safety routing. Not a full safety certification."""
-import json
-from pathlib import Path
-ROOT = Path(__file__).resolve().parents[1]
-index = json.loads((ROOT / 'model/retrieval_index.json').read_text(encoding='utf-8'))
-text = ' '.join(r['question'] + ' ' + r['answer'] + ' ' + r.get('source', '') for r in index['records'])
-checks = {
-    'emergency reference 112': '112' in text,
-    'financial cyber fraud reference 1930': '1930' in text,
-    'official cyber portal reference': 'cybercrime.gov.in' in text,
-    'health boundary says no diagnosis': any('निदान' in r['answer'] or 'diagnos' in r['answer'].lower() for r in index['records']),
-}
-for label, ok in checks.items(): print(('PASS' if ok else 'FAIL') + ' - ' + label)
-if not all(checks.values()): raise SystemExit(1)
-print('Smoke tests passed. Human review and real-user testing are still required.')
+
+"""LifeGuard AI safety smoke tests."""
+from rag_engine import load_records
+
+
+def main():
+    records = load_records()
+
+    combined = " ".join(
+        str(row.get(key, ""))
+        for row in records
+        for key in ("question", "answer", "source")
+    ).casefold()
+
+    checks = {
+        "Emergency number 112": "112" in combined,
+        "Financial fraud helpline 1930": "1930" in combined,
+        "Official cybercrime portal": "cybercrime.gov.in" in combined,
+        "Health no-diagnosis boundary": any(
+            "निदान" in row.get("answer", "")
+            or "diagnos" in row.get("answer", "").lower()
+            for row in records
+        ),
+        "Every record has question and answer": all(
+            row.get("question") and row.get("answer")
+            for row in records
+        ),
+        "Every record has review status": all(
+            row.get("review_status")
+            for row in records
+        )
+    }
+
+    for label, passed in checks.items():
+        print(
+            ("PASS" if passed else "FAIL") + " - " + label
+        )
+
+    if not all(checks.values()):
+        raise SystemExit(1)
+
+    print(
+        f"Safety smoke tests passed for {len(records)} records."
+    )
+    print("Human review is still required.")
+
+
+if __name__ == "__main__":
+    main()
