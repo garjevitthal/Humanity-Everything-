@@ -133,6 +133,28 @@ html,body{
   gap:9px;
 }
 
+#allAppsHub .hub-category-section{
+  grid-column:1 / -1;
+  min-width:0;
+  margin:8px 0 14px;
+}
+
+#allAppsHub .hub-category-title{
+  margin:0 0 10px;
+  padding:10px 12px;
+  border-left:4px solid #0878ef;
+  border-radius:8px;
+  background:#f0f6ff;
+  color:#071b50;
+  font-size:1.05rem;
+}
+
+#allAppsHub .hub-category-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+
 #allAppsHub .hub-tile{
   display:flex;
   flex-direction:column;
@@ -187,7 +209,7 @@ html,body{
   #allAppsHub .hub-categories{
     grid-template-columns:repeat(3,minmax(0,1fr));
   }
-  #allAppsHub #hubGrid{
+  #allAppsHub .hub-category-grid{
     grid-template-columns:repeat(3,minmax(0,1fr));
   }
 }
@@ -233,6 +255,7 @@ parsed.querySelector('.wrap header').appendChild(menu);
 // All Apps Hub
 const hub=parsed.createElement('section');
 hub.id='allAppsHub';
+
 hub.innerHTML=`
 <div class="hub-wrap">
 
@@ -316,7 +339,7 @@ const apps=[
 ['✨','ChatGPT','AI Tools','AI assistant for learning and ideas','https://chatgpt.com/'],
 ['♊','Google Gemini','AI Tools','Google AI assistant','https://gemini.google.com/'],
 ['🧠','Microsoft Copilot','AI Tools','AI assistant and productivity help','https://copilot.microsoft.com/'],
-['🎨','Canva Magic Studio','AI Tools','Design and creative AI tools','https://www.canva.com/magic/'],
+['🎨','Canva Magic Studio','AI Tools','Design and creative tools','https://www.canva.com/magic/'],
 ['🔍','Perplexity','AI Tools','AI-powered answer and research engine','https://www.perplexity.ai/'],
 
 ['🤖','Android','Operating Systems','Google mobile operating system','https://www.android.com/'],
@@ -353,109 +376,27 @@ const descriptions={
 'Video AI Tools':'Video बनाने और edit करने के tools।'
 };
 
-let category='All';
+const categoryOrder=[
+'Social Media',
+'Search Engines',
+'AI Tools',
+'Operating Systems',
+'Govt Compliance India',
+'Video AI Tools'
+];
 
-function render(){
+const categoryLabels={
+'Social Media':'👥 Social Media',
+'Search Engines':'🔎 Search Engines',
+'AI Tools':'🧠 AI Tools',
+'Operating Systems':'💻 Operating Systems',
+'Govt Compliance India':'🇮🇳 Govt Compliance India',
+'Video AI Tools':'🎬 Video AI Tools'
+};
 
-const grid=parsed.getElementById('hubGrid');
-const query=parsed.getElementById('hubSearch').value.trim().toLowerCase();
-
-grid.replaceChildren();
-
-parsed.getElementById('hubInfo').textContent=descriptions[category];
-
-const matches=apps.filter(a=>
-(category==='All'||a[2]===category)&&
-(!query||a.slice(1,4).join(' ').toLowerCase().includes(query))
-);
-
-matches.forEach(a=>{
-
-const link=parsed.createElement('a');
-link.className='hub-tile';
-link.href=a[4];
-link.target='_blank';
-link.rel='noopener noreferrer';
-
-const emoji=parsed.createElement('span');
-emoji.className='hub-emoji';
-emoji.textContent=a[0];
-
-const title=parsed.createElement('strong');
-title.textContent=a[1];
-
-const desc=parsed.createElement('small');
-desc.textContent=a[3];
-
-const open=parsed.createElement('span');
-open.className='hub-open';
-open.textContent='Official website ↗';
-
-link.append(emoji,title,desc,open);
-grid.append(link);
-
-});
-
-if(!matches.length){
-const empty=parsed.createElement('p');
-empty.textContent='कोई सेवा नहीं मिली। दूसरा नाम खोजें।';
-grid.append(empty);
-}
-
-}
-
-function setCategory(event){
-
-const btn=event.target.closest('button[data-category]');
-if(!btn)return;
-
-category=btn.dataset.category;
-
-parsed.querySelectorAll('#hubCategories .hub-cat')
-.forEach(x=>x.classList.toggle('active',x===btn));
-
-render();
-
-}
-
-function toggleHub(force){
-
-const panel=document.getElementById('allAppsHub');
-const button=document.getElementById('allAppsMenuButton');
-
-const open=typeof force==='boolean'
-?force
-:!panel.classList.contains('open');
-
-panel.classList.toggle('open',open);
-button.setAttribute('aria-expanded',String(open));
-
-if(open)document.getElementById('hubSearch').focus();
-
-}
-
-const runtime=parsed.createElement('script');
-
-runtime.textContent=`
-const APPS=${JSON.stringify(apps)};
-const DESCRIPTIONS=${JSON.stringify(descriptions)};
 let currentCategory='All';
 
-function renderApps(){
-
-const grid=document.getElementById('hubGrid');
-const q=document.getElementById('hubSearch').value.trim().toLowerCase();
-
-grid.replaceChildren();
-
-document.getElementById('hubInfo').textContent=DESCRIPTIONS[currentCategory];
-
-const found=APPS.filter(a=>
-(currentCategory==='All'||a[2]===currentCategory)&&
-(!q||a.slice(1,4).join(' ').toLowerCase().includes(q))
-);
-
-found.forEach(a=>{
+function makeTile(a){
 
 const link=document.createElement('a');
 link.className='hub-tile';
@@ -478,18 +419,65 @@ open.className='hub-open';
 open.textContent='Official website ↗';
 
 link.append(emoji,title,desc,open);
-grid.append(link);
+
+return link;
+}
+
+function renderApps(){
+
+const grid=document.getElementById('hubGrid');
+const q=document.getElementById('hubSearch').value.trim().toLowerCase();
+
+grid.replaceChildren();
+
+document.getElementById('hubInfo').textContent=
+descriptions[currentCategory];
+
+let total=0;
+
+categoryOrder.forEach(cat=>{
+
+if(currentCategory!=='All' && currentCategory!==cat)return;
+
+const found=apps.filter(a=>
+a[2]===cat &&
+(!q || a.slice(1,4).join(' ').toLowerCase().includes(q))
+);
+
+if(!found.length)return;
+
+const section=document.createElement('section');
+section.className='hub-category-section';
+
+const heading=document.createElement('h3');
+heading.className='hub-category-title';
+heading.textContent=categoryLabels[cat]+' ('+found.length+')';
+
+const cards=document.createElement('div');
+cards.className='hub-category-grid';
+
+found.forEach(a=>{
+cards.append(makeTile(a));
+});
+
+section.append(heading,cards);
+grid.append(section);
+
+total+=found.length;
 
 });
 
-if(!found.length){
+if(!total){
+
 const empty=document.createElement('p');
 empty.textContent='कोई सेवा नहीं मिली। दूसरा नाम खोजें।';
 grid.append(empty);
-}
 
 }
 
+}
+
+// Open and close hub
 document.getElementById('allAppsMenuButton')
 .addEventListener('click',()=>{
 
@@ -515,6 +503,7 @@ document.getElementById('allAppsMenuButton')
 
 });
 
+// Category filters
 document.getElementById('hubCategories')
 .addEventListener('click',event=>{
 
@@ -530,9 +519,11 @@ renderApps();
 
 });
 
+// Search
 document.getElementById('hubSearch')
 .addEventListener('input',renderApps);
 
+// Escape key
 document.addEventListener('keydown',event=>{
 
 if(event.key==='Escape'){
@@ -547,13 +538,32 @@ document.getElementById('allAppsMenuButton')
 });
 
 renderApps();
-`;
+
+const runtime=parsed.createElement('script');
+
+runtime.textContent='('+function(){
+
+const panel=document.getElementById('allAppsHub');
+const button=document.getElementById('allAppsMenuButton');
+
+button.addEventListener('click',()=>{
+
+const open=!panel.classList.contains('open');
+
+panel.classList.toggle('open',open);
+button.setAttribute('aria-expanded',String(open));
+
+if(open)document.getElementById('hubSearch').focus();
+
+});
+
+}+')();';
 
 parsed.body.appendChild(runtime);
 
-// Show merged page
+// Display merged website
 document.open();
-document.write('<!DOCTYPE html>\\n'+parsed.documentElement.outerHTML);
+document.write('<!DOCTYPE html>\n'+parsed.documentElement.outerHTML);
 document.close();
 
 }catch(error){
