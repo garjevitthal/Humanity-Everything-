@@ -5,578 +5,173 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>LifeGuard AI — All Apps Hub</title>
-
 <style>
-html,body{
-  margin:0;
-  min-height:100%;
-  font-family:Arial,system-ui,sans-serif;
-  background:#fff;
-  color:#10233f;
-}
-
-#mergeLoading{
-  max-width:620px;
-  margin:12vh auto;
-  padding:24px;
-  text-align:center;
-  line-height:1.6;
-}
-
-#allAppsMenuButton{
-  width:44px;
-  height:44px;
-  flex:none;
-  border:1px solid #9dc8f5;
-  border-radius:14px;
-  background:#0878ef;
-  color:#fff;
-  font-size:27px;
-  font-weight:bold;
-  cursor:pointer;
-}
-
-#allAppsHub{
-  display:none;
-  position:fixed;
-  z-index:9999;
-  inset:0;
-  overflow:auto;
-  padding:72px 14px 28px;
-  background:#fff;
-  color:#10233f;
-}
-
-#allAppsHub.open{
-  display:block;
-}
-
-#allAppsHub .hub-wrap{
-  max-width:920px;
-  margin:auto;
-}
-
-#allAppsHub .hub-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  margin-bottom:12px;
-}
-
-#allAppsHub h2{
-  font-size:1.45rem;
-  margin:0;
-  color:#071b50;
-}
-
-#allAppsHub .hub-intro{
-  color:#526783;
-  font-size:.9rem;
-  line-height:1.5;
-}
-
-#allAppsHub .hub-close{
-  border:1px solid #0878ef;
-  border-radius:12px;
-  padding:9px 13px;
-  background:#0878ef;
-  color:white;
-  font-weight:bold;
-}
-
-#allAppsHub .hub-categories{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;
-  margin:15px 0;
-}
-
-#allAppsHub .hub-cat{
-  padding:11px 8px;
-  border:1px solid #c8dcf3;
-  border-radius:12px;
-  background:#fff;
-  color:#10233f;
-  font-weight:bold;
-  min-height:45px;
-}
-
-#allAppsHub .hub-cat.active{
-  background:#eaf3ff;
-  color:#0756bd;
-  border:1px solid #0878ef;
-}
-
-#allAppsHub #hubSearch{
-  width:100%;
-  padding:13px;
-  border:1px solid #b8d0ec;
-  border-radius:12px;
-  font-size:1rem;
-  margin:5px 0 10px;
-  box-sizing:border-box;
-  background:#fff;
-  color:#10233f;
-}
-
-#allAppsHub #hubInfo{
-  color:#526783;
-  font-size:.83rem;
-  line-height:1.5;
-  margin:4px 0 12px;
-}
-
-#allAppsHub #hubGrid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:9px;
-}
-
-#allAppsHub .hub-category-section{
-  grid-column:1 / -1;
-  min-width:0;
-  margin:8px 0 14px;
-}
-
-#allAppsHub .hub-category-title{
-  margin:0 0 10px;
-  padding:10px 12px;
-  border-left:4px solid #0878ef;
-  border-radius:8px;
-  background:#f0f6ff;
-  color:#071b50;
-  font-size:1.05rem;
-}
-
-#allAppsHub .hub-category-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:9px;
-}
-
-#allAppsHub .hub-tile{
-  display:flex;
-  flex-direction:column;
-  gap:6px;
-  min-height:120px;
-  padding:12px;
-  border:1px solid #d7e3f2;
-  border-radius:14px;
-  background:#fff;
-  color:#10233f;
-  text-decoration:none;
-  box-shadow:0 2px 8px #10233f0a;
-}
-
-#allAppsHub .hub-tile:active{
-  background:#f0f6ff;
-}
-
-#allAppsHub .hub-emoji{
-  font-size:1.5rem;
-}
-
-#allAppsHub .hub-tile strong{
-  font-size:.92rem;
-}
-
-#allAppsHub .hub-tile small{
-  font-size:.78rem;
-  color:#526783;
-  line-height:1.35;
-}
-
-#allAppsHub .hub-open{
-  font-size:.74rem;
-  color:#0878ef;
-  font-weight:bold;
-  margin-top:auto;
-}
-
-#allAppsHub .hub-warning{
-  margin:16px 0 0;
-  padding:13px;
-  border:1px solid #c7dcf5;
-  border-radius:13px;
-  background:#f5f9ff;
-  color:#304968;
-  font-size:.8rem;
-  line-height:1.5;
-}
-
-@media(min-width:650px){
-  #allAppsHub .hub-categories{
-    grid-template-columns:repeat(3,minmax(0,1fr));
-  }
-  #allAppsHub .hub-category-grid{
-    grid-template-columns:repeat(3,minmax(0,1fr));
-  }
-}
+html,body{margin:0;min-height:100%;font-family:Arial,system-ui,sans-serif;background:#fff;color:#10233f}
+#mergeLoading{max-width:620px;margin:12vh auto;padding:24px;text-align:center;line-height:1.6}
+#allAppsMenuButton{width:44px;height:44px;flex:none;border:1px solid #9dc8f5;border-radius:14px;background:#0878ef;color:#fff;font-size:27px;font-weight:bold;cursor:pointer}
+#allAppsHub{display:none;position:fixed;z-index:9999;inset:0;overflow:auto;padding:72px 14px 28px;background:#fff;color:#10233f}
+#allAppsHub.open{display:block}
+#allAppsHub .hub-wrap{max-width:920px;margin:auto}
+#allAppsHub .hub-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#allAppsHub h2{font-size:1.45rem;margin:0;color:#071b50}
+#allAppsHub .hub-intro{color:#526783;font-size:.9rem;line-height:1.5}
+#allAppsHub .hub-close{border:1px solid #0878ef;border-radius:12px;padding:9px 13px;background:#0878ef;color:white;font-weight:bold}
+#allAppsHub .hub-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0}
+#allAppsHub .hub-cat{padding:11px 8px;border:1px solid #c8dcf3;border-radius:12px;background:#fff;color:#10233f;font-weight:bold;min-height:45px}
+#allAppsHub .hub-cat.active{background:#eaf3ff;color:#0756bd;border:1px solid #0878ef}
+#allAppsHub #hubSearch{width:100%;padding:13px;border:1px solid #b8d0ec;border-radius:12px;font-size:1rem;margin:5px 0 10px;box-sizing:border-box;background:#fff;color:#10233f}
+#allAppsHub #hubInfo{color:#526783;font-size:.83rem;line-height:1.5;margin:4px 0 12px}
+#allAppsHub #hubGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#allAppsHub .hub-category-section{grid-column:1/-1;min-width:0;margin:8px 0 14px}
+#allAppsHub .hub-category-title{margin:0 0 10px;padding:10px 12px;border-left:4px solid #0878ef;border-radius:8px;background:#f0f6ff;color:#071b50;font-size:1.05rem}
+#allAppsHub .hub-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#allAppsHub .hub-tile{display:flex;flex-direction:column;gap:6px;min-height:120px;padding:12px;border:1px solid #d7e3f2;border-radius:14px;background:#fff;color:#10233f;text-decoration:none;box-shadow:0 2px 8px #10233f0a}
+#allAppsHub .hub-tile:active{background:#f0f6ff}
+#allAppsHub .hub-emoji{font-size:1.5rem}
+#allAppsHub .hub-tile strong{font-size:.92rem}
+#allAppsHub .hub-tile small{font-size:.78rem;color:#526783;line-height:1.35}
+#allAppsHub .hub-open{font-size:.74rem;color:#0878ef;font-weight:bold;margin-top:auto}
+#allAppsHub .hub-warning{margin:16px 0 0;padding:13px;border:1px solid #c7dcf5;border-radius:13px;background:#f5f9ff;color:#304968;font-size:.8rem;line-height:1.5}
+@media(min-width:650px){#allAppsHub .hub-categories{grid-template-columns:repeat(3,minmax(0,1fr))}#allAppsHub .hub-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
-
 <body>
-
-<div id="mergeLoading">
-<strong>🛡️ LifeGuard AI</strong>
-<p>All Apps Hub लोड हो रहा है…</p>
-</div>
-
+<div id="mergeLoading"><strong>🛡️ LifeGuard AI</strong><p>All Apps Hub लोड हो रहा है…</p></div>
 <script>
 (async function(){
 'use strict';
-
-const ORIGINAL_URL = new URL('./index.html',window.location.href).href;
-
+const ORIGINAL_URL='https://raw.githubusercontent.com/garjevitthal/Humanity-Everything-/89818918f9867fe8897875850145ef0d3d218891/index.html';
 try{
-
-const response=await fetch(ORIGINAL_URL,{cache:'no-store'});
-
-if(!response.ok) throw new Error('Original website could not be loaded.');
-
-const source=await response.text();
-const parsed=new DOMParser().parseFromString(source,'text/html');
-
-if(!parsed.querySelector('.wrap header'))
-throw new Error('Original LifeGuard AI page structure was not found.');
-
-// Add menu button
-const menu=parsed.createElement('button');
-menu.id='allAppsMenuButton';
-menu.type='button';
-menu.setAttribute('aria-label','Open All Apps Hub');
-menu.setAttribute('aria-expanded','false');
-menu.title='All Apps Hub';
-menu.textContent='⋮';
-
-parsed.querySelector('.wrap header').appendChild(menu);
-
-// All Apps Hub
-const hub=parsed.createElement('section');
-hub.id='allAppsHub';
-
-hub.innerHTML=`
-<div class="hub-wrap">
-
-<div class="hub-head">
-<h2>🌐 All Apps Hub</h2>
-<button class="hub-close" id="hubClose">✕ Close</button>
-</div>
-
-<p class="hub-intro">
-अपनी जरूरत की category चुनें। हर card में official website का link है।
-</p>
-
-<div class="hub-categories" id="hubCategories">
-
-<button class="hub-cat active" data-category="All">🌐 सभी श्रेणियाँ</button>
-
-<button class="hub-cat" data-category="Social Media">👥 Social Media</button>
-
-<button class="hub-cat" data-category="Search Engines">🔎 Search Engines</button>
-
-<button class="hub-cat" data-category="AI Tools">🧠 AI Tools</button>
-
-<button class="hub-cat" data-category="Operating Systems">💻 Operating Systems</button>
-
-<button class="hub-cat" data-category="Govt Compliance India">🇮🇳 Govt Compliance India</button>
-
-<button class="hub-cat" data-category="Video AI Tools">🎬 Video AI Tools</button>
-
-</div>
-
-<input id="hubSearch" type="search"
-placeholder="ऐप या सेवा खोजें…"
-aria-label="Search apps">
-
-<p id="hubInfo" aria-live="polite"></p>
-
-<div id="hubGrid" aria-live="polite"></div>
-
-<div class="hub-warning">
-<strong>सुरक्षा सूचना:</strong>
-ये बाहरी official websites के links हैं।
-LifeGuard AI इन सेवाओं का मालिक नहीं है।
-किसी भी वेबसाइट पर password, OTP या निजी जानकारी साझा करने से पहले उसकी प्रामाणिकता जाँचें।
-सरकारी सेवाओं के लिए official portal ही इस्तेमाल करें।
-नाबालिग उपयोगकर्ता जरूरी वित्तीय या सरकारी कार्यों में अभिभावक की मदद लें।
-</div>
-
-<p class="hub-intro">
-कुछ सेवाओं के लिए अलग account, eligibility या शुल्क हो सकता है।
-इस directory में login या payment नहीं होता।
-</p>
-
-</div>`;
-
-parsed.body.insertBefore(hub,parsed.body.firstChild);
-
-// Apps directory — Banking removed
-const apps=[
-
-['💬','WhatsApp','Social Media','Messages and calls','https://www.whatsapp.com/'],
-['📸','Instagram','Social Media','Photos, reels and stories','https://www.instagram.com/'],
-['👥','Facebook','Social Media','Social networking and groups','https://www.facebook.com/'],
-['▶️','YouTube','Social Media','Videos and creator channels','https://www.youtube.com/'],
-['✈️','Telegram','Social Media','Messaging and public channels','https://telegram.org/'],
-['𝕏','X','Social Media','Public posts and updates','https://x.com/'],
-['👻','Snapchat','Social Media','Camera and messaging platform','https://www.snapchat.com/'],
-['💼','LinkedIn','Social Media','Professional networking','https://www.linkedin.com/'],
-['📌','Pinterest','Social Media','Ideas, images and collections','https://www.pinterest.com/'],
-['🧵','Threads','Social Media','Public conversations','https://www.threads.net/'],
-['🗨️','Reddit','Social Media','Communities and discussions','https://www.reddit.com/'],
-
-['🔎','Google Search','Search Engines','Web, images, maps and news search','https://www.google.com/'],
-['Ⓜ️','Bing','Search Engines','Microsoft web search','https://www.bing.com/'],
-['🦆','DuckDuckGo','Search Engines','Privacy-focused search','https://duckduckgo.com/'],
-['🦁','Brave Search','Search Engines','Independent search engine','https://search.brave.com/'],
-['🟣','Yahoo Search','Search Engines','Web search and news','https://search.yahoo.com/'],
-['🌱','Ecosia','Search Engines','Climate-focused search projects','https://www.ecosia.org/'],
-['🔐','Startpage','Search Engines','Privacy-focused web search','https://www.startpage.com/'],
-['🌍','Qwant','Search Engines','European privacy-focused search','https://www.qwant.com/'],
-
-['✨','ChatGPT','AI Tools','AI assistant for learning and ideas','https://chatgpt.com/'],
-['♊','Google Gemini','AI Tools','Google AI assistant','https://gemini.google.com/'],
-['🧠','Microsoft Copilot','AI Tools','AI assistant and productivity help','https://copilot.microsoft.com/'],
-['🎨','Canva Magic Studio','AI Tools','Design and creative tools','https://www.canva.com/magic/'],
-['🔍','Perplexity','AI Tools','AI-powered answer and research engine','https://www.perplexity.ai/'],
-
-['🤖','Android','Operating Systems','Google mobile operating system','https://www.android.com/'],
-['🍎','Apple iOS','Operating Systems','iPhone operating system','https://www.apple.com/ios/'],
-['🪟','Windows 11','Operating Systems','Microsoft desktop operating system','https://www.microsoft.com/windows/'],
-['🖥️','macOS','Operating Systems','Apple Mac operating system','https://www.apple.com/macos/'],
-['🐧','Ubuntu','Operating Systems','Linux operating system','https://ubuntu.com/'],
-['🌐','ChromeOS','Operating Systems','Google Chromebook operating system','https://www.google.com/chromebook/'],
-
-['🧾','GST Portal','Govt Compliance India','GST registration and returns','https://www.gst.gov.in/'],
-['📄','Income Tax e-Filing','Govt Compliance India','Income tax return services','https://www.incometax.gov.in/iec/foportal/'],
-['🏢','MCA21','Govt Compliance India','Company and LLP services','https://www.mca.gov.in/'],
-['👷','EPFO','Govt Compliance India','Provident fund services','https://www.epfindia.gov.in/'],
-['🩺','ESIC','Govt Compliance India','Employees State Insurance services','https://www.esic.gov.in/'],
-['🏭','Udyam Registration','Govt Compliance India','Official MSME registration','https://udyamregistration.gov.in/'],
-['🚚','E-Way Bill','Govt Compliance India','GST e-way bill services','https://ewaybillgst.gov.in/'],
-['📑','TRACES','Govt Compliance India','TDS and tax credit services','https://www.tdscpc.gov.in/'],
-['🚢','ICEGATE','Govt Compliance India','Indian Customs electronic gateway','https://www.icegate.gov.in/'],
-['🛒','GeM','Govt Compliance India','Government e-Marketplace','https://gem.gov.in/'],
-['🇮🇳','India.gov.in','Govt Compliance India','National portal and citizen information','https://www.india.gov.in/'],
-
-['🎬','Canva AI Video','Video AI Tools','AI video creation and editing','https://www.canva.com/features/ai-video-generator/'],
-['🎞️','Microsoft Clipchamp','Video AI Tools','Video editing and voiceovers','https://clipchamp.com/en/ai-video-editing-clipchamp/']
-
-];
-
-const descriptions={
-'All':'सभी 6 categories की सेवाएँ दिखाई जा रही हैं।',
-'Social Media':'Social networking और messaging सेवाएँ।',
-'Search Engines':'वेब पर जानकारी खोजने के लिए search engines।',
-'AI Tools':'AI assistant और creative tools।',
-'Operating Systems':'मोबाइल और कंप्यूटर operating systems।',
-'Govt Compliance India':'भारत सरकार के official tax, company और labour portals।',
-'Video AI Tools':'Video बनाने और edit करने के tools।'
-};
-
-const categoryOrder=[
-'Social Media',
-'Search Engines',
-'AI Tools',
-'Operating Systems',
-'Govt Compliance India',
-'Video AI Tools'
-];
-
-const categoryLabels={
-'Social Media':'👥 Social Media',
-'Search Engines':'🔎 Search Engines',
-'AI Tools':'🧠 AI Tools',
-'Operating Systems':'💻 Operating Systems',
-'Govt Compliance India':'🇮🇳 Govt Compliance India',
-'Video AI Tools':'🎬 Video AI Tools'
-};
-
-let currentCategory='All';
-
-function makeTile(a){
-
-const link=document.createElement('a');
-link.className='hub-tile';
-link.href=a[4];
-link.target='_blank';
-link.rel='noopener noreferrer';
-
-const emoji=document.createElement('span');
-emoji.className='hub-emoji';
-emoji.textContent=a[0];
-
-const title=document.createElement('strong');
-title.textContent=a[1];
-
-const desc=document.createElement('small');
-desc.textContent=a[3];
-
-const open=document.createElement('span');
-open.className='hub-open';
-open.textContent='Official website ↗';
-
-link.append(emoji,title,desc,open);
-
-return link;
-}
-
-function renderApps(){
-
-const grid=document.getElementById('hubGrid');
-const q=document.getElementById('hubSearch').value.trim().toLowerCase();
-
-grid.replaceChildren();
-
-document.getElementById('hubInfo').textContent=
-descriptions[currentCategory];
-
-let total=0;
-
-categoryOrder.forEach(cat=>{
-
-if(currentCategory!=='All' && currentCategory!==cat)return;
-
-const found=apps.filter(a=>
-a[2]===cat &&
-(!q || a.slice(1,4).join(' ').toLowerCase().includes(q))
-);
-
-if(!found.length)return;
-
-const section=document.createElement('section');
-section.className='hub-category-section';
-
-const heading=document.createElement('h3');
-heading.className='hub-category-title';
-heading.textContent=categoryLabels[cat]+' ('+found.length+')';
-
-const cards=document.createElement('div');
-cards.className='hub-category-grid';
-
-found.forEach(a=>{
-cards.append(makeTile(a));
-});
-
-section.append(heading,cards);
-grid.append(section);
-
-total+=found.length;
-
-});
-
-if(!total){
-
-const empty=document.createElement('p');
-empty.textContent='कोई सेवा नहीं मिली। दूसरा नाम खोजें।';
-grid.append(empty);
-
-}
-
-}
-
-// Open and close hub
-document.getElementById('allAppsMenuButton')
-.addEventListener('click',()=>{
-
-const panel=document.getElementById('allAppsHub');
-const open=!panel.classList.contains('open');
-
-panel.classList.toggle('open',open);
-
-document.getElementById('allAppsMenuButton')
-.setAttribute('aria-expanded',String(open));
-
-if(open)document.getElementById('hubSearch').focus();
-
-});
-
-document.getElementById('hubClose')
-.addEventListener('click',()=>{
-
-document.getElementById('allAppsHub').classList.remove('open');
-
-document.getElementById('allAppsMenuButton')
-.setAttribute('aria-expanded','false');
-
-});
-
-// Category filters
-document.getElementById('hubCategories')
-.addEventListener('click',event=>{
-
-const btn=event.target.closest('button[data-category]');
-if(!btn)return;
-
-currentCategory=btn.dataset.category;
-
-document.querySelectorAll('#hubCategories .hub-cat')
-.forEach(x=>x.classList.toggle('active',x===btn));
-
-renderApps();
-
-});
-
-// Search
-document.getElementById('hubSearch')
-.addEventListener('input',renderApps);
-
-// Escape key
-document.addEventListener('keydown',event=>{
-
-if(event.key==='Escape'){
-
-document.getElementById('allAppsHub').classList.remove('open');
-
-document.getElementById('allAppsMenuButton')
-.setAttribute('aria-expanded','false');
-
-}
-
-});
-
-renderApps();
-
-const runtime=parsed.createElement('script');
-
-runtime.textContent='('+function(){
-
-const panel=document.getElementById('allAppsHub');
-const button=document.getElementById('allAppsMenuButton');
-
-button.addEventListener('click',()=>{
-
-const open=!panel.classList.contains('open');
-
-panel.classList.toggle('open',open);
-button.setAttribute('aria-expanded',String(open));
-
-if(open)document.getElementById('hubSearch').focus();
-
-});
-
-}+')();';
-
-parsed.body.appendChild(runtime);
-
-// Display merged website
-document.open();
-document.write('<!DOCTYPE html>\n'+parsed.documentElement.outerHTML);
-document.close();
-
+ const response=await fetch(ORIGINAL_URL,{cache:'no-store'});
+ if(!response.ok) throw new Error('Original website could not be loaded.');
+ const source=await response.text();
+ const parsed=new DOMParser().parseFromString(source,'text/html');
+ if(!parsed.querySelector('.wrap header')) throw new Error('Original LifeGuard AI page structure was not found.');
+ const menu=parsed.createElement('button');
+ menu.id='allAppsMenuButton';menu.type='button';menu.setAttribute('aria-label','Open All Apps Hub');menu.setAttribute('aria-expanded','false');menu.title='All Apps Hub';menu.textContent='⋮';
+ parsed.querySelector('.wrap header').appendChild(menu);
+ const hub=parsed.createElement('section');hub.id='allAppsHub';
+ hub.innerHTML=`
+ <div class="hub-wrap">
+  <div class="hub-head"><h2>🌐 All Apps Hub</h2><button class="hub-close" id="hubClose" type="button">✕ Close</button></div>
+  <p class="hub-intro">अपनी जरूरत की category चुनें। हर card में official website का link है।</p>
+  <div class="hub-categories" id="hubCategories">
+   <button class="hub-cat active" data-category="All">🌐 सभी श्रेणियाँ</button>
+   <button class="hub-cat" data-category="Social Media">👥 Social Media</button>
+   <button class="hub-cat" data-category="Search Engines">🔎 Search Engines</button>
+   <button class="hub-cat" data-category="AI Tools">🧠 AI Tools</button>
+   <button class="hub-cat" data-category="Operating Systems">💻 Operating Systems</button>
+   <button class="hub-cat" data-category="Govt Compliance India">🇮🇳 Govt Compliance India</button>
+   <button class="hub-cat" data-category="Video AI Tools">🎬 Video AI Tools</button>
+  </div>
+  <input id="hubSearch" type="search" placeholder="ऐप या सेवा खोजें…" aria-label="Search apps">
+  <p id="hubInfo" aria-live="polite"></p><div id="hubGrid" aria-live="polite"></div>
+  <div class="hub-warning"><strong>सुरक्षा सूचना:</strong> ये बाहरी official websites के links हैं। LifeGuard AI इन सेवाओं का मालिक नहीं है। किसी भी वेबसाइट पर password, OTP या निजी जानकारी साझा करने से पहले उसकी प्रामाणिकता जाँचें। सरकारी सेवाओं के लिए official portal ही इस्तेमाल करें। नाबालिग उपयोगकर्ता जरूरी वित्तीय या सरकारी कार्यों में अभिभावक की मदद लें।</div>
+  <p class="hub-intro">कुछ सेवाओं के लिए अलग account, eligibility या शुल्क हो सकता है। इस directory में login या payment नहीं होता।</p>
+ </div>`;
+ parsed.body.insertBefore(hub,parsed.body.firstChild);
+ const apps=[
+ ['💬','WhatsApp','Social Media','Messages and calls','https://www.whatsapp.com/'],
+ ['📸','Instagram','Social Media','Photos, reels and stories','https://www.instagram.com/'],
+ ['👥','Facebook','Social Media','Social networking and groups','https://www.facebook.com/'],
+ ['▶️','YouTube','Social Media','Videos and creator channels','https://www.youtube.com/'],
+ ['✈️','Telegram','Social Media','Messaging and public channels','https://telegram.org/'],
+ ['𝕏','X','Social Media','Public posts and updates','https://x.com/'],
+ ['👻','Snapchat','Social Media','Camera and messaging platform','https://www.snapchat.com/'],
+ ['💼','LinkedIn','Social Media','Professional networking','https://www.linkedin.com/'],
+ ['📌','Pinterest','Social Media','Ideas, images and collections','https://www.pinterest.com/'],
+ ['🧵','Threads','Social Media','Public conversations','https://www.threads.net/'],
+ ['🗨️','Reddit','Social Media','Communities and discussions','https://www.reddit.com/'],
+ ['🔎','Google Search','Search Engines','Web, images, maps and news search','https://www.google.com/'],
+ ['Ⓜ️','Bing','Search Engines','Microsoft web search','https://www.bing.com/'],
+ ['🦆','DuckDuckGo','Search Engines','Privacy-focused search','https://duckduckgo.com/'],
+ ['🦁','Brave Search','Search Engines','Independent search engine','https://search.brave.com/'],
+ ['🟣','Yahoo Search','Search Engines','Web search and news','https://search.yahoo.com/'],
+ ['🌱','Ecosia','Search Engines','Climate-focused search projects','https://www.ecosia.org/'],
+ ['🔐','Startpage','Search Engines','Privacy-focused web search','https://www.startpage.com/'],
+ ['🌍','Qwant','Search Engines','European privacy-focused search','https://www.qwant.com/'],
+ ['✨','ChatGPT','AI Tools','AI assistant for learning and ideas','https://chatgpt.com/'],
+ ['♊','Google Gemini','AI Tools','Google AI assistant','https://gemini.google.com/'],
+ ['🧠','Microsoft Copilot','AI Tools','AI assistant and productivity help','https://copilot.microsoft.com/'],
+ ['🎨','Canva Magic Studio','AI Tools','Design and creative tools','https://www.canva.com/magic/'],
+ ['🔍','Perplexity','AI Tools','AI-powered answer and research engine','https://www.perplexity.ai/'],
+ ['🤖','Android','Operating Systems','Google mobile operating system','https://www.android.com/'],
+ ['🍎','Apple iOS','Operating Systems','iPhone operating system','https://www.apple.com/ios/'],
+ ['🪟','Windows 11','Operating Systems','Microsoft desktop operating system','https://www.microsoft.com/windows/'],
+ ['🖥️','macOS','Operating Systems','Apple Mac operating system','https://www.apple.com/macos/'],
+ ['🐧','Ubuntu','Operating Systems','Linux operating system','https://ubuntu.com/'],
+ ['🌐','ChromeOS','Operating Systems','Google Chromebook operating system','https://www.google.com/chromebook/'],
+ ['🧾','GST Portal','Govt Compliance India','GST registration and returns','https://www.gst.gov.in/'],
+ ['📄','Income Tax e-Filing','Govt Compliance India','Income tax return services','https://www.incometax.gov.in/iec/foportal/'],
+ ['🏢','MCA21','Govt Compliance India','Company and LLP services','https://www.mca.gov.in/'],
+ ['👷','EPFO','Govt Compliance India','Provident fund services','https://www.epfindia.gov.in/'],
+ ['🩺','ESIC','Govt Compliance India','Employees State Insurance services','https://www.esic.gov.in/'],
+ ['🏭','Udyam Registration','Govt Compliance India','Official MSME registration','https://udyamregistration.gov.in/'],
+ ['🚚','E-Way Bill','Govt Compliance India','GST e-way bill services','https://ewaybillgst.gov.in/'],
+ ['📑','TRACES','Govt Compliance India','TDS and tax credit services','https://www.tdscpc.gov.in/'],
+ ['🚢','ICEGATE','Govt Compliance India','Indian Customs electronic gateway','https://www.icegate.gov.in/'],
+ ['🛒','GeM','Govt Compliance India','Government e-Marketplace','https://gem.gov.in/'],
+ ['🇮🇳','India.gov.in','Govt Compliance India','National portal and citizen information','https://www.india.gov.in/'],
+ ['🎬','Canva AI Video','Video AI Tools','AI video creation and editing','https://www.canva.com/features/ai-video-generator/'],
+ ['🎞️','Microsoft Clipchamp','Video AI Tools','Video editing and voiceovers','https://clipchamp.com/en/ai-video-editing-clipchamp/']
+ ];
+ const order=['Social Media','Search Engines','AI Tools','Operating Systems','Govt Compliance India','Video AI Tools'];
+ const labels={'Social Media':'👥 Social Media','Search Engines':'🔎 Search Engines','AI Tools':'🧠 AI Tools','Operating Systems':'💻 Operating Systems','Govt Compliance India':'🇮🇳 Govt Compliance India','Video AI Tools':'🎬 Video AI Tools'};
+ const descriptions={'All':'सभी 6 categories की सेवाएँ दिखाई जा रही हैं।','Social Media':'Social networking और messaging सेवाएँ।','Search Engines':'वेब पर जानकारी खोजने के लिए search engines।','AI Tools':'AI assistant और creative tools।','Operating Systems':'मोबाइल और कंप्यूटर operating systems।','Govt Compliance India':'भारत सरकार के official tax, company और labour portals।','Video AI Tools':'Video बनाने और edit करने के tools।'};
+ const runtime=parsed.createElement('script');
+ runtime.textContent='('+function(){
+  const apps=window.__lgApps;
+  const order=window.__lgOrder;
+  const labels=window.__lgLabels;
+  const descriptions=window.__lgDescriptions;
+  let currentCategory='All';
+  const $=id=>document.getElementById(id);
+  function makeTile(a){
+   const link=document.createElement('a');link.className='hub-tile';link.href=a[4];link.target='_blank';link.rel='noopener noreferrer';
+   const emoji=document.createElement('span');emoji.className='hub-emoji';emoji.textContent=a[0];
+   const title=document.createElement('strong');title.textContent=a[1];
+   const desc=document.createElement('small');desc.textContent=a[3];
+   const open=document.createElement('span');open.className='hub-open';open.textContent='Official website ↗';
+   link.append(emoji,title,desc,open);return link;
+  }
+  function renderApps(){
+   const grid=$('hubGrid'),q=$('hubSearch').value.trim().toLowerCase();grid.replaceChildren();
+   $('hubInfo').textContent=descriptions[currentCategory];let total=0;
+   order.forEach(cat=>{
+    if(currentCategory!=='All'&&currentCategory!==cat)return;
+    const found=apps.filter(a=>a[2]===cat&&(!q||a.slice(1,4).join(' ').toLowerCase().includes(q)));
+    if(!found.length)return;
+    const section=document.createElement('section');section.className='hub-category-section';
+    const heading=document.createElement('h3');heading.className='hub-category-title';heading.textContent=labels[cat]+' ('+found.length+')';
+    const cards=document.createElement('div');cards.className='hub-category-grid';
+    found.forEach(a=>cards.append(makeTile(a)));section.append(heading,cards);grid.append(section);total+=found.length;
+   });
+   if(!total){const empty=document.createElement('p');empty.textContent='कोई सेवा नहीं मिली। दूसरा नाम खोजें।';grid.append(empty);}
+  }
+  function closeHub(){$('allAppsHub').classList.remove('open');$('allAppsMenuButton').setAttribute('aria-expanded','false');}
+  $('allAppsMenuButton').addEventListener('click',()=>{
+   const open=!$('allAppsHub').classList.contains('open');$('allAppsHub').classList.toggle('open',open);$('allAppsMenuButton').setAttribute('aria-expanded',String(open));if(open)$('hubSearch').focus();
+  });
+  $('hubClose').addEventListener('click',closeHub);
+  $('hubCategories').addEventListener('click',event=>{
+   const btn=event.target.closest('button[data-category]');if(!btn)return;
+   currentCategory=btn.dataset.category;
+   document.querySelectorAll('#hubCategories .hub-cat').forEach(x=>x.classList.toggle('active',x===btn));renderApps();
+  });
+  $('hubSearch').addEventListener('input',renderApps);
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeHub();});
+  renderApps();
+ }+')();';
+ // Store directory data before the runtime script executes.
+ const data=parsed.createElement('script');
+ data.textContent='window.__lgApps='+JSON.stringify(apps)+';window.__lgOrder='+JSON.stringify(order)+';window.__lgLabels='+JSON.stringify(labels)+';window.__lgDescriptions='+JSON.stringify(descriptions)+';';
+ parsed.body.appendChild(data);parsed.body.appendChild(runtime);
+ document.open();document.write('<!DOCTYPE html>\n'+parsed.documentElement.outerHTML);document.close();
 }catch(error){
-
-document.getElementById('mergeLoading').innerHTML=
-'<strong>LifeGuard AI लोड नहीं हो पाया</strong><p>'+
-String(error.message||error)+
-'</p><p>Internet connection जाँचकर reload करें।</p>';
-
+ const box=document.getElementById('mergeLoading');
+ if(box)box.innerHTML='<strong>LifeGuard AI लोड नहीं हो पाया</strong><p>'+String(error.message||error)+'</p><p>Internet connection जाँचकर reload करें।</p>';
 }
-
 })();
 </script>
-
 </body>
 </html>
