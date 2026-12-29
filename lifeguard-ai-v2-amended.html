@@ -23,8 +23,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .panel{margin:13px 0;padding:16px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 4px 16px #10233f0b}
 .section-title{font-size:1.25rem;margin:0 0 12px}
 .hidden{display:none!important}
-
-/* Single-line search bar */
 #homeSearch{padding:35px 0 18px}
 .searchbar{width:100%;display:flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid #dfe5ed;border-radius:30px;box-shadow:0 2px 8px #00000012;background:#fff}
 .searchbar input{min-width:0;flex:1;width:100%;border:0;outline:0;font-size:1rem;background:transparent;color:var(--navy)}
@@ -63,7 +61,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .alert-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
 .alert-grid .btn{min-height:60px}
 .download{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.bottom{position:fixed;z-index:50;left:0;right:0;bottom:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px #10233f12}
+.bottom{position:fixed;z-index:50;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px #10233f12}
 .bottom button{border:0;background:transparent;color:#526783;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px}
 .bottom button.active{color:var(--blue)}
 .bottom .nav-icon{font-size:1.35rem}.bottom small{font-size:.68rem}
@@ -91,14 +89,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
  <button class="btn" onclick="toggleMenu()" aria-label="Menu">⋮</button>
 </header>
 
-<!-- Search only: no Google name or logo -->
 <section id="homeSearch">
  <form class="searchbar" onsubmit="googleSearch(event)">
   <span class="search-icon">⌕</span>
   <input id="googleQuery" type="search" placeholder="Search anything..." aria-label="Search the web">
-  <button type="button" onclick="startGoogleVoice()" aria-label="Voice Search" title="Voice Search">🎙️</button>
-  <button type="button" onclick="openGoogleLens()" aria-label="Google Lens" title="Image Search">📷</button>
-  <button type="submit" aria-label="Search" title="Search">➜</button>
+  <button type="button" onclick="startGoogleVoice()" aria-label="Voice Search">🎙️</button>
+  <button type="button" onclick="openGoogleLens()" aria-label="Google Lens">📷</button>
+  <button type="submit" aria-label="Search">➜</button>
  </form>
  <input type="file" id="lensFile" accept="image/*" hidden onchange="searchWithLens(this)">
 </section>
@@ -230,24 +227,63 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
  <button onclick="navTo('search')"><span class="nav-icon">⌕</span><small>Search</small></button>
  <button onclick="navTo('call')"><span class="nav-icon">☎</span><small>Call</small></button>
  <button onclick="navTo('ai')"><span class="nav-icon">✦</span><small>AI</small></button>
+ <button onclick="navTo('sos')" aria-label="Panic and SOS"><span class="nav-icon">🚨</span><small>SOS</small></button>
 </nav>
 
 <script>
 function $(id){return document.getElementById(id)}
 function showSection(id){$(id).scrollIntoView({behavior:'smooth',block:'start'})}
+
 function navTo(which){
- document.querySelectorAll('.bottom button').forEach((b,i)=>b.classList.toggle('active',['home','search','call','ai'][i]===which));
- if(which==='home'){window.scrollTo({top:0,behavior:'smooth'});return}
- if(which==='search'){$('googleQuery').focus();window.scrollTo({top:0,behavior:'smooth'});return}
- if(which==='call'){hideMainPanels();$('phonePanel').classList.remove('hidden');showSection('phonePanel');return}
- if(which==='ai'){hideMainPanels();$('aiAssistant').classList.remove('hidden');showSection('aiAssistant')}
+ document.querySelectorAll('.bottom button').forEach((b,i)=>
+  b.classList.toggle('active',['home','search','call','ai','sos'][i]===which)
+ );
+
+ if(which==='home'){
+  hideMainPanels();
+  window.scrollTo({top:0,behavior:'smooth'});
+  return;
+ }
+
+ if(which==='search'){
+  $('googleQuery').focus();
+  window.scrollTo({top:0,behavior:'smooth'});
+  return;
+ }
+
+ if(which==='call'){
+  hideMainPanels();
+  $('phonePanel').classList.remove('hidden');
+  showSection('phonePanel');
+  return;
+ }
+
+ if(which==='ai'){
+  hideMainPanels();
+  $('aiAssistant').classList.remove('hidden');
+  showSection('aiAssistant');
+  return;
+ }
+
+ if(which==='sos'){
+  hideMainPanels();
+  $('sos').classList.remove('hidden');
+  showSection('sos');
+ }
 }
-function hideMainPanels(){$('phonePanel').classList.add('hidden');$('aiAssistant').classList.add('hidden')}
+
+function hideMainPanels(){
+ $('phonePanel').classList.add('hidden');
+ $('aiAssistant').classList.add('hidden');
+ $('sos').classList.add('hidden');
+}
+
 function googleSearch(e){
  e.preventDefault();
  const q=$('googleQuery').value.trim();
  if(q)window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener');
 }
+
 function startGoogleVoice(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){alert('Voice search is not supported in this browser.');return}
@@ -262,95 +298,180 @@ function startGoogleVoice(){
  recognition.onerror=()=>alert('Voice search could not start. Please try again.');
  recognition.start();
 }
-function openGoogleLens(){
- $('lensFile').click();
-}
+
+function openGoogleLens(){$('lensFile').click()}
+
 function searchWithLens(input){
  if(!input.files||!input.files.length)return;
  window.open('https://lens.google.com/','_blank','noopener');
  alert('Google Lens opened. Select the image in Google Lens to search.');
  input.value='';
 }
+
 function toggleMenu(){$('menuOverlay').classList.toggle('open')}
+
 function openMenuItem(type){
- toggleMenu();let title='',body='';
- if(type==='about'){title='About LifeGuard AI';body='LifeGuard AI is a safety-information tool for emergency numbers, safety guidance and public support resources. It does not automatically contact emergency services or continuously track location.'}
- if(type==='privacy'){title='Privacy Policy';body='Trusted contact numbers are saved locally in this browser. Location is requested only when you activate SOS or Nearby Help. Third-party map and information websites have their own privacy policies.'}
- if(type==='settings'){title='App Settings';body='<p>LifeGuard AI settings are stored in this browser. Location is requested only when you use Nearby Help or SOS.</p><button class="btn" onclick="toggleLanguage()">🌐 Change Language</button>'}
- if(type==='help'){title='Help & Feedback';body='<p>For emergencies call 112. For cyber financial fraud call 1930. For feedback, contact the app publisher through the project website.</p><a href="https://github.com/garjevitthal/Humanity-Everything-/" target="_blank" rel="noopener">Open project page ↗</a>'}
- if(type==='spam'){title='Spam Report';body='<p>For suspicious calls, messages or online fraud, use the official Government of India cybercrime portal.</p><a href="https://cybercrime.gov.in/" target="_blank" rel="noopener">Open Cyber Crime Portal ↗</a> or call 1930 for cyber financial fraud.'}
- $('dialogTitle').textContent=title;$('dialogBody').innerHTML=body;$('infoDialog').classList.add('open')
+ toggleMenu();
+ let title='',body='';
+ if(type==='about'){
+  title='About LifeGuard AI';
+  body='LifeGuard AI is a safety-information tool for emergency numbers, safety guidance and public support resources. It does not automatically contact emergency services or continuously track location.';
+ }
+ if(type==='privacy'){
+  title='Privacy Policy';
+  body='Trusted contact numbers are saved locally in this browser. Location is requested only when you activate SOS or Nearby Help. Third-party map and information websites have their own privacy policies.';
+ }
+ if(type==='settings'){
+  title='App Settings';
+  body='<p>LifeGuard AI settings are stored in this browser. Location is requested only when you use Nearby Help or SOS.</p><button class="btn" onclick="toggleLanguage()">🌐 Change Language</button>';
+ }
+ if(type==='help'){
+  title='Help & Feedback';
+  body='<p>For emergencies call 112. For cyber financial fraud call 1930. For feedback, contact the app publisher through the project website.</p><a href="https://github.com/garjevitthal/Humanity-Everything-/" target="_blank" rel="noopener">Open project page ↗</a>';
+ }
+ if(type==='spam'){
+  title='Spam Report';
+  body='<p>For suspicious calls, messages or online fraud, use the official Government of India cybercrime portal.</p><a href="https://cybercrime.gov.in/" target="_blank" rel="noopener">Open Cyber Crime Portal ↗</a> or call 1930 for cyber financial fraud.';
+ }
+ $('dialogTitle').textContent=title;
+ $('dialogBody').innerHTML=body;
+ $('infoDialog').classList.add('open');
 }
+
 function closeDialog(){$('infoDialog').classList.remove('open')}
+
 function togglePanicSOS(){
- const panel=$('sos');panel.classList.toggle('hidden');
- if(!panel.classList.contains('hidden'))showSection('sos')
+ const panel=$('sos');
+ panel.classList.toggle('hidden');
+ if(!panel.classList.contains('hidden'))showSection('sos');
 }
+
 function toggleServices(){
  const list=$('serviceList'),open=list.classList.toggle('open');
  document.querySelector('.services-toggle').setAttribute('aria-expanded',String(open));
- document.querySelector('.services-toggle span').textContent=open?'−':'＋'
+ document.querySelector('.services-toggle span').textContent=open?'−':'＋';
 }
+
 function setCategory(type){
  const q=type==='hospital'?'hospitals':type==='police'?'police stations':'pharmacies';
  $('mapFrame').src='https://www.google.com/maps?q='+encodeURIComponent(q+' near me')+'&output=embed';
  $('goButton').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' near me');
- $('nearbyResults').textContent='Map updated for '+q+'. Tap Open Map to see results.'
+ $('nearbyResults').textContent='Map updated for '+q+'. Tap Open Map to see results.';
 }
+
 function findNearby(){
  const result=$('nearbyResults');
- if(!navigator.geolocation){result.textContent='Location is not supported by this browser. Use map category buttons.';return}
+ if(!navigator.geolocation){
+  result.textContent='Location is not supported by this browser. Use map category buttons.';
+  return;
+ }
  result.textContent='Requesting location permission…';
  navigator.geolocation.getCurrentPosition(pos=>{
   const dest=pos.coords.latitude+','+pos.coords.longitude;
   $('mapFrame').src='https://www.google.com/maps?q='+encodeURIComponent(dest)+'&output=embed';
   $('goButton').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest);
-  result.textContent='Location ready. Tap Open Map for directions. Choose Hospitals, Police or Medical to search for nearby services.'
- },()=>{result.textContent='Location permission was not granted. You can still use map category buttons.'},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})
+  result.textContent='Location ready. Tap Open Map for directions. Choose Hospitals, Police or Medical to search for nearby services.';
+ },()=>{
+  result.textContent='Location permission was not granted. You can still use map category buttons.';
+ },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 }
+
 const CONTACT_STORAGE_KEY='lifeguard_trusted_contacts_v1',MAX_CONTACTS=5;
+
 function renderContacts(){
- const container=$('contactList');let contacts=[];
- try{contacts=JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY)||'[]');if(!Array.isArray(contacts))contacts=[]}catch(e){}
+ const container=$('contactList');
+ let contacts=[];
+ try{
+  contacts=JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY)||'[]');
+  if(!Array.isArray(contacts))contacts=[];
+ }catch(e){}
  container.replaceChildren();
  for(let i=0;i<MAX_CONTACTS;i++){
-  const c=contacts[i]||{name:'',phone:''},row=document.createElement('div');row.className='contact-row';
-  const label=document.createElement('label');label.textContent='Trusted Contact '+(i+1);
-  const name=document.createElement('input');name.className='contact-input';name.placeholder='Contact name';name.maxLength=50;name.value=c.name||'';name.dataset.field='name';
-  const phone=document.createElement('input');phone.className='contact-input';phone.type='tel';phone.placeholder='Mobile number with country code';phone.maxLength=16;phone.value=c.phone||'';phone.dataset.field='phone';
-  row.append(label,name,phone);container.append(row)
+  const c=contacts[i]||{name:'',phone:''},row=document.createElement('div');
+  row.className='contact-row';
+  const label=document.createElement('label');
+  label.textContent='Trusted Contact '+(i+1);
+  const name=document.createElement('input');
+  name.className='contact-input';
+  name.placeholder='Contact name';
+  name.maxLength=50;
+  name.value=c.name||'';
+  name.dataset.field='name';
+  const phone=document.createElement('input');
+  phone.className='contact-input';
+  phone.type='tel';
+  phone.placeholder='Mobile number with country code';
+  phone.maxLength=16;
+  phone.value=c.phone||'';
+  phone.dataset.field='phone';
+  row.append(label,name,phone);
+  container.append(row);
  }
 }
+
 function saveContacts(){
  const contacts=[];
  for(const row of document.querySelectorAll('.contact-row')){
-  const name=row.querySelector('[data-field="name"]').value.trim(),phone=row.querySelector('[data-field="phone"]').value.trim();
+  const name=row.querySelector('[data-field="name"]').value.trim();
+  const phone=row.querySelector('[data-field="phone"]').value.trim();
   if(!name&&!phone)continue;
   const normalized=phone.replace(/[\s()-]/g,'');
-  if(!name||!/^\+?[0-9]{8,15}$/.test(normalized)){$('sosStatus').textContent='Enter a name and valid phone number for each contact.';return false}
-  contacts.push({name,phone:normalized})
+  if(!name||! /^\+?[0-9]{8,15}$/.test(normalized)){
+   $('sosStatus').textContent='Enter a name and valid phone number for each contact.';
+   return false;
+  }
+  contacts.push({name,phone:normalized});
  }
- if(!contacts.length){$('sosStatus').textContent='Please add at least one trusted contact.';return false}
- try{localStorage.setItem(CONTACT_STORAGE_KEY,JSON.stringify(contacts));$('sosStatus').textContent=contacts.length+' trusted contact(s) saved on this device.';return true}catch(e){$('sosStatus').textContent='Could not save contacts in this browser.';return false}
+ if(!contacts.length){
+  $('sosStatus').textContent='Please add at least one trusted contact.';
+  return false;
+ }
+ try{
+  localStorage.setItem(CONTACT_STORAGE_KEY,JSON.stringify(contacts));
+  $('sosStatus').textContent=contacts.length+' trusted contact(s) saved on this device.';
+  return true;
+ }catch(e){
+  $('sosStatus').textContent='Could not save contacts in this browser.';
+  return false;
+ }
 }
-function getSavedContacts(){try{const c=JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY)||'[]');return Array.isArray(c)?c:[]}catch(e){return []}}
+
+function getSavedContacts(){
+ try{
+  const c=JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY)||'[]');
+  return Array.isArray(c)?c:[];
+ }catch(e){return []}
+}
+
 function prepareSOS(){
- if(!saveContacts())return;const contacts=getSavedContacts();if(!contacts.length)return;
+ if(!saveContacts())return;
+ const contacts=getSavedContacts();
+ if(!contacts.length)return;
  if(!confirm('Prepare an SOS SMS for your trusted contacts? Your phone will request your location.'))return;
- if(!navigator.geolocation){openSOSMessage(contacts,'SOS EMERGENCY ALERT! I may need help. My location is unavailable.');return}
+ if(!navigator.geolocation){
+  openSOSMessage(contacts,'SOS EMERGENCY ALERT! I may need help. My location is unavailable.');
+  return;
+ }
  $('sosStatus').textContent='Getting current GPS location…';
  navigator.geolocation.getCurrentPosition(pos=>{
   const link='https://www.google.com/maps?q='+pos.coords.latitude+','+pos.coords.longitude;
-  openSOSMessage(contacts,'SOS EMERGENCY ALERT! I may need help. My current location: '+link+' Please contact me urgently.')
- },()=>openSOSMessage(contacts,'SOS EMERGENCY ALERT! I may need help. GPS location could not be obtained. Please contact me urgently.'),{enableHighAccuracy:true,timeout:15000,maximumAge:0})
+  openSOSMessage(contacts,'SOS EMERGENCY ALERT! I may need help. My current location: '+link+' Please contact me urgently.');
+ },()=>{
+  openSOSMessage(contacts,'SOS EMERGENCY ALERT! I may need help. GPS location could not be obtained. Please contact me urgently.');
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }
+
 function openSOSMessage(contacts,message){
  $('sosStatus').textContent='Messaging app opening. Check recipients and message, then press Send.';
- location.href='sms:'+contacts.map(c=>c.phone).join(',')+'?body='+encodeURIComponent(message)
+ location.href='sms:'+contacts.map(c=>c.phone).join(',')+'?body='+encodeURIComponent(message);
 }
+
 async function pickContacts(){
  const out=$('phoneContacts');
- if(!('contacts'in navigator)||!navigator.contacts.select){out.textContent='Contact Picker is not supported in this browser. You can use your phone contacts app to make a call.';return}
+ if(!('contacts'in navigator)||!navigator.contacts.select){
+  out.textContent='Contact Picker is not supported in this browser. You can use your phone contacts app to make a call.';
+  return;
+ }
  try{
   const contacts=await navigator.contacts.select(['name','tel'],{multiple:true});
   out.replaceChildren();
@@ -358,62 +479,137 @@ async function pickContacts(){
   contacts.forEach(c=>{
    const name=(c.name||['Contact'])[0],tel=(c.tel||[])[0];
    if(!tel)return;
-   const a=document.createElement('a');a.className='btn';a.href='tel:'+tel;a.textContent='📞 '+name+' · '+tel;out.append(a)
-  })
- }catch(e){out.textContent='Contact selection was cancelled or is unavailable.'}
+   const a=document.createElement('a');
+   a.className='btn';
+   a.href='tel:'+tel;
+   a.textContent='📞 '+name+' · '+tel;
+   out.append(a);
+  });
+ }catch(e){
+  out.textContent='Contact selection was cancelled or is unavailable.';
+ }
 }
+
 function toggleLanguage(){
  const current=document.documentElement.lang==='hi'?'en':'hi';
  document.documentElement.lang=current;
- alert(current==='hi'?'भाषा हिन्दी चुनी गई। कुछ सामग्री अभी अंग्रेज़ी में उपलब्ध है।':'English selected.')
+ alert(current==='hi'?'भाषा हिन्दी चुनी गई। कुछ सामग्री अभी अंग्रेज़ी में उपलब्ध है।':'English selected.');
 }
+
 let lastAIReply='';
+
 function addChatMessage(text,type){
- const item=document.createElement('div');item.className='chat-message '+type;item.textContent=text;$('chatMessages').append(item);$('chatMessages').scrollTop=$('chatMessages').scrollHeight;return item
+ const item=document.createElement('div');
+ item.className='chat-message '+type;
+ item.textContent=text;
+ $('chatMessages').append(item);
+ $('chatMessages').scrollTop=$('chatMessages').scrollHeight;
+ return item;
 }
+
 async function sendChatMessage(event){
- event.preventDefault();const input=$('chatInput'),send=$('chatSend'),status=$('chatStatus'),message=input.value.trim();if(!message)return;
- addChatMessage(message,'user');input.value='';input.disabled=true;send.disabled=true;send.textContent='Wait…';status.textContent='Connecting to LifeGuard AI…';
+ event.preventDefault();
+ const input=$('chatInput'),send=$('chatSend'),status=$('chatStatus'),message=input.value.trim();
+ if(!message)return;
+ addChatMessage(message,'user');
+ input.value='';
+ input.disabled=true;
+ send.disabled=true;
+ send.textContent='Wait…';
+ status.textContent='Connecting to LifeGuard AI…';
  const thinking=addChatMessage('Thinking…','ai');
  try{
-  const response=await fetch('https://humanity-everything.onrender.com/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
-  let data={};try{data=await response.json()}catch(e){}
+  const response=await fetch('https://humanity-everything.onrender.com/api/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message})
+  });
+  let data={};
+  try{data=await response.json()}catch(e){}
   if(!response.ok)throw new Error(data.error||'AI service is temporarily unavailable.');
   if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('No reply received. Please try again.');
-  lastAIReply=data.reply;thinking.textContent=data.reply;status.textContent='Answer received. Tap Listen to hear it.'
- }catch(error){thinking.textContent=error.message||'Could not connect. Please try again.';status.textContent='The free server may take time to wake up. Try again shortly.'}
- finally{input.disabled=false;send.disabled=false;send.textContent='Send ➤';input.focus()}
+  lastAIReply=data.reply;
+  thinking.textContent=data.reply;
+  status.textContent='Answer received. Tap Listen to hear it.';
+ }catch(error){
+  thinking.textContent=error.message||'Could not connect. Please try again.';
+  status.textContent='The free server may take time to wake up. Try again shortly.';
+ }finally{
+  input.disabled=false;
+  send.disabled=false;
+  send.textContent='Send ➤';
+  input.focus();
+ }
 }
+
 function clearChat(){
  if(!confirm('Clear the current conversation?'))return;
- $('chatMessages').replaceChildren();addChatMessage('Namaste! I am LifeGuard AI. Ask me a safety-related question.','ai');lastAIReply='';$('chatStatus').textContent='Chat cleared.';stopSpeaking()
+ $('chatMessages').replaceChildren();
+ addChatMessage('Namaste! I am LifeGuard AI. Ask me a safety-related question.','ai');
+ lastAIReply='';
+ $('chatStatus').textContent='Chat cleared.';
+ stopSpeaking();
 }
+
 let speechRecognition=null;
+
 function startVoiceInput(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition,status=$('chatStatus'),button=$('voiceInputBtn');
- if(!SR){status.textContent='Voice input is not supported in this browser. Try a supported Chrome browser.';return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const status=$('chatStatus'),button=$('voiceInputBtn');
+ if(!SR){
+  status.textContent='Voice input is not supported in this browser. Try a supported Chrome browser.';
+  return;
+ }
  if(speechRecognition){try{speechRecognition.stop()}catch(e){}}
- speechRecognition=new SR();speechRecognition.lang='en-IN';speechRecognition.continuous=false;speechRecognition.interimResults=false;speechRecognition.maxAlternatives=1;
- button.disabled=true;status.textContent='Listening… Please speak your question.';
- speechRecognition.onresult=e=>{$('chatInput').value=e.results[0][0].transcript;status.textContent='Voice captured. Tap Send.'};
+ speechRecognition=new SR();
+ speechRecognition.lang='en-IN';
+ speechRecognition.continuous=false;
+ speechRecognition.interimResults=false;
+ speechRecognition.maxAlternatives=1;
+ button.disabled=true;
+ status.textContent='Listening… Please speak your question.';
+ speechRecognition.onresult=e=>{
+  $('chatInput').value=e.results[0][0].transcript;
+  status.textContent='Voice captured. Tap Send.';
+ };
  speechRecognition.onerror=e=>{status.textContent='Voice input error: '+e.error};
  speechRecognition.onend=()=>button.disabled=false;
- try{speechRecognition.start()}catch(e){button.disabled=false;status.textContent='Could not start voice input.'}
+ try{speechRecognition.start()}catch(e){
+  button.disabled=false;
+  status.textContent='Could not start voice input.';
+ }
 }
+
 function speakText(text){
- if(!('speechSynthesis'in window)){ $('chatStatus').textContent='Voice output is not supported.';return}
- if(!text){$('chatStatus').textContent='No AI answer available yet.';return}
- speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-IN';
+ if(!('speechSynthesis'in window)){
+  $('chatStatus').textContent='Voice output is not supported.';
+  return;
+ }
+ if(!text){
+  $('chatStatus').textContent='No AI answer available yet.';
+  return;
+ }
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang='en-IN';
  u.onstart=()=>{$('chatStatus').textContent='Speaking AI answer…'};
  u.onend=()=>{$('chatStatus').textContent='Voice playback finished.'};
  u.onerror=()=>{$('chatStatus').textContent='Voice playback could not be completed.'};
- speechSynthesis.speak(u)
+ speechSynthesis.speak(u);
 }
+
 function speakLastReply(){speakText(lastAIReply)}
 function stopSpeaking(){if('speechSynthesis'in window)speechSynthesis.cancel()}
+
 $('chatForm').addEventListener('submit',sendChatMessage);
 renderContacts();
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDialog();$('menuOverlay').classList.remove('open')}});
+
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  closeDialog();
+  $('menuOverlay').classList.remove('open');
+ }
+});
 </script>
 </body>
 </html>
