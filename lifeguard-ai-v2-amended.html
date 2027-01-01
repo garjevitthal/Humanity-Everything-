@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,13 +11,14 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:15px}
 body{margin:0;padding:env(safe-area-inset-top) 14px calc(82px + env(safe-area-inset-bottom));font-family:Arial,system-ui,sans-serif;color:var(--navy);background:#fff}
-button,a{font:inherit}a{color:inherit;text-decoration:none}
+button,a,select{font:inherit}a{color:inherit;text-decoration:none}
 .wrap{max-width:760px;margin:auto}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 2px}
 .brand{display:flex;align-items:center;gap:10px}
 .logo{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#25dfff,#0755df);font-size:27px}
 .brand h1{font-size:1.55rem;margin:0}.brand h1 span{color:#287fc0}
 .tagline{margin:4px 0;color:var(--muted);font-size:.78rem;font-weight:bold}
+.header-actions{display:flex;align-items:center;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 14px;border:1px solid #b8d0ec;border-radius:14px;background:#eaf4ff;color:#0756a8;font-weight:800;cursor:pointer}
 .panel{margin:13px 0;padding:16px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 4px 16px #10233f0b}
 .section-title{font-size:1.25rem;margin:0 0 12px}
@@ -74,6 +74,32 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .dialog{position:fixed;z-index:120;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:18px}
 .dialog.open{display:flex}
 .dialog-card{background:white;border-radius:18px;padding:20px;width:min(500px,100%);max-height:85vh;overflow:auto}
+
+/* Docked Bell Live Alerts Styles */
+.bell-btn.urgent{background:#fff1f2;border-color:#fda4af;color:#9f1239;animation:bellPulse 1.4s infinite}
+@keyframes bellPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.bell-overlay{position:fixed;z-index:130;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:14px}
+.bell-overlay.open{display:flex}
+.bell-card{background:#fff;border-radius:20px;padding:18px;width:min(520px,100%);max-height:85vh;overflow:auto;box-shadow:0 12px 36px #0003}
+.bell-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.bell-head h2{font-size:1.15rem;margin:0}
+.urgent-bar{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:10px 0;border-radius:13px;background:#fff1f2;border:1px solid #fda4af;color:#9f1239;font-weight:800;font-size:.86rem}
+.urgent-bar.show{display:flex}
+.siren-btn{min-height:36px;padding:6px 11px;border:0;border-radius:10px;background:#be123c;color:#fff;font-weight:800;cursor:pointer}
+.spot-box{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:13px;background:#f3f8fc;border:1px solid var(--line);margin:10px 0;font-size:.84rem}
+.spot-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.spot-tools select{min-height:38px;padding:6px 9px;border:1px solid #b8d0ec;border-radius:11px;background:#fff;color:var(--navy);font-weight:700}
+.spot-tools .btn{min-height:38px;padding:6px 10px;font-size:.82rem}
+.cat-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.pill{flex:none;min-height:36px;padding:6px 11px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--navy);font-weight:700;font-size:.78rem;cursor:pointer}
+.pill.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.live-list{display:grid;gap:8px;max-height:300px;overflow-y:auto}
+.alert-item{padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:#f7fbfe;font-size:.84rem;line-height:1.45}
+.alert-item.urgent{background:#fff1f2;border-color:#fda4af;color:#9f1239}
+.alert-item-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800;margin-bottom:4px}
+.alert-tag{font-size:.72rem;padding:2px 7px;border-radius:8px;background:#dcefff;color:#0756a8}
+.alert-item.urgent .alert-tag{background:#ffe4e6;color:#9f1239}
+
 @media(min-width:620px){body{padding-left:22px;padding-right:22px}.mapbox{height:310px}.service-list{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:370px){.searchbar{gap:3px;padding:8px}.searchbar button{width:30px}.searchbar input{font-size:.9rem}.quick{grid-template-columns:1fr}.cat-row{gap:4px}.sos-actions{grid-template-columns:1fr}}
 </style>
@@ -86,7 +112,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
   <div class="logo">🛡️</div>
   <div><h1>Life<span>Guard</span> AI</h1><p class="tagline">One World · One Humanity</p></div>
  </div>
- <button class="btn" onclick="toggleMenu()" aria-label="Menu">⋮</button>
+ <div class="header-actions">
+  <button class="btn bell-btn" id="bellBtn" type="button" onclick="toggleBellModal()" aria-label="Live Alerts">🔔 <span id="bellCount">0</span></button>
+  <button class="btn" onclick="toggleMenu()" aria-label="Menu">⋮</button>
+ </div>
 </header>
 
 <section id="homeSearch">
@@ -219,6 +248,41 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
   <h2 id="dialogTitle"></h2>
   <div id="dialogBody"></div>
   <button class="btn" onclick="closeDialog()" style="width:100%;margin-top:12px">Close</button>
+ </div>
+</div>
+
+<!-- Docked Bell Live Alerts Modal -->
+<div class="bell-overlay" id="bellOverlay" onclick="if(event.target===this)toggleBellModal(false)">
+ <div class="bell-card" role="dialog" aria-modal="true" aria-labelledby="bellHeading">
+  <div class="bell-head">
+   <h2 id="bellHeading">🔔 Live Alerts · Your Standpoint</h2>
+   <button class="btn" type="button" onclick="toggleBellModal(false)" style="min-height:36px;padding:6px 12px">✕ Close</button>
+  </div>
+  <div class="urgent-bar" id="urgentBar" role="alert">
+   <span>🚨 Urgent Alert at Your Location!</span>
+   <button class="siren-btn" type="button" onclick="stopSiren()">🔇 Stop Siren</button>
+  </div>
+  <div class="spot-box">
+   <div>📍 Spot: <strong id="spotLabel">Detecting GPS...</strong></div>
+   <div class="spot-tools">
+    <select id="radiusSelect" aria-label="Alert radius" onchange="changeAlertRadius(this.value)">
+     <option value="25">25 km</option>
+     <option value="50" selected>50 km</option>
+     <option value="150">150 km</option>
+     <option value="350">350 km</option>
+    </select>
+    <button class="btn" type="button" onclick="detectAlertGPS(true)">🎯 GPS</button>
+    <button class="btn" type="button" onclick="refreshLiveAlerts()" title="Refresh">🔄</button>
+   </div>
+  </div>
+  <div class="cat-pills" id="catPills">
+   <button class="pill active" type="button" data-cat="all" onclick="setAlertCat('all')">All Alerts</button>
+   <button class="pill" type="button" data-cat="near" onclick="setAlertCat('near')">📍 Near Me</button>
+   <button class="pill" type="button" data-cat="weather" onclick="setAlertCat('weather')">⛈ Spot Weather</button>
+   <button class="pill" type="button" data-cat="ndma" onclick="setAlertCat('ndma')">📢 NDMA / Flood / Landslide</button>
+   <button class="pill" type="button" data-cat="quake" onclick="setAlertCat('quake')">🌍 Earthquake</button>
+  </div>
+  <div class="live-list" id="liveAlertList" aria-live="polite">Scanning live alerts for your location...</div>
  </div>
 </div>
 
@@ -527,13 +591,13 @@ async function sendChatMessage(event){
   let data={};
   try{data=await response.json()}catch(e){}
   if(!response.ok)throw new Error(data.error||'AI service is temporarily unavailable.');
-  if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('No reply received. Please try again.');
+  if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('No reply was received. Please try again.');
   lastAIReply=data.reply;
   thinking.textContent=data.reply;
-  status.textContent='Answer received. Tap Listen to hear it.';
+  status.textContent='Answer received. Tap Listen to hear the answer.';
  }catch(error){
   thinking.textContent=error.message||'Could not connect. Please try again.';
-  status.textContent='The free server may take time to wake up. Try again shortly.';
+  status.textContent='The free server may take a little time to wake up. Try again shortly.';
  }finally{
   input.disabled=false;
   send.disabled=false;
@@ -545,7 +609,7 @@ async function sendChatMessage(event){
 function clearChat(){
  if(!confirm('Clear the current conversation?'))return;
  $('chatMessages').replaceChildren();
- addChatMessage('Namaste! I am LifeGuard AI. Ask me a safety-related question.','ai');
+ addChatMessage('Namaste! I am LifeGuard AI. Ask me anything.','ai');
  lastAIReply='';
  $('chatStatus').textContent='Chat cleared.';
  stopSpeaking();
@@ -555,61 +619,197 @@ let speechRecognition=null;
 
 function startVoiceInput(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- const status=$('chatStatus'),button=$('voiceInputBtn');
- if(!SR){
-  status.textContent='Voice input is not supported in this browser. Try a supported Chrome browser.';
-  return;
- }
+ if(!SR){$('chatStatus').textContent='Voice input is not supported in this browser.';return}
  if(speechRecognition){try{speechRecognition.stop()}catch(e){}}
  speechRecognition=new SR();
  speechRecognition.lang='en-IN';
  speechRecognition.continuous=false;
  speechRecognition.interimResults=false;
- speechRecognition.maxAlternatives=1;
- button.disabled=true;
- status.textContent='Listening… Please speak your question.';
+ $('voiceInputBtn').disabled=true;
+ $('chatStatus').textContent='Listening… Please speak your question.';
  speechRecognition.onresult=e=>{
   $('chatInput').value=e.results[0][0].transcript;
-  status.textContent='Voice captured. Tap Send.';
+  $('chatStatus').textContent='Voice captured. Tap Send to ask LifeGuard AI.';
  };
- speechRecognition.onerror=e=>{status.textContent='Voice input error: '+e.error};
- speechRecognition.onend=()=>button.disabled=false;
- try{speechRecognition.start()}catch(e){
-  button.disabled=false;
-  status.textContent='Could not start voice input.';
- }
+ speechRecognition.onerror=e=>$('chatStatus').textContent='Voice input error: '+e.error;
+ speechRecognition.onend=()=>{$('voiceInputBtn').disabled=false};
+ try{speechRecognition.start()}catch(e){$('voiceInputBtn').disabled=false}
 }
 
-function speakText(text){
- if(!('speechSynthesis'in window)){
-  $('chatStatus').textContent='Voice output is not supported.';
-  return;
- }
- if(!text){
-  $('chatStatus').textContent='No AI answer available yet.';
-  return;
- }
- speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(text);
+function speakLastReply(){
+ if(!('speechSynthesis'in window)){$('chatStatus').textContent='Voice output is not supported in this browser.';return}
+ if(!lastAIReply){$('chatStatus').textContent='No AI answer is available to read yet.';return}
+ window.speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(lastAIReply);
  u.lang='en-IN';
- u.onstart=()=>{$('chatStatus').textContent='Speaking AI answer…'};
- u.onend=()=>{$('chatStatus').textContent='Voice playback finished.'};
- u.onerror=()=>{$('chatStatus').textContent='Voice playback could not be completed.'};
- speechSynthesis.speak(u);
+ u.onstart=()=>$('chatStatus').textContent='Speaking AI answer…';
+ u.onend=()=>$('chatStatus').textContent='Voice playback finished.';
+ window.speechSynthesis.speak(u);
 }
 
-function speakLastReply(){speakText(lastAIReply)}
-function stopSpeaking(){if('speechSynthesis'in window)speechSynthesis.cancel()}
+function stopSpeaking(){if('speechSynthesis'in window)window.speechSynthesis.cancel()}
 
 $('chatForm').addEventListener('submit',sendChatMessage);
 renderContacts();
 
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){
-  closeDialog();
-  $('menuOverlay').classList.remove('open');
+/* ================= Docked Bell Live Alerts Logic ================= */
+let alertCoords={lat:23.2599,lon:77.4126};
+let alertRadiusKm=50;
+let activeAlertCat='all';
+let allLiveAlerts=[];
+let sirenCtx=null,sirenTimer=null;
+
+function toggleBellModal(force){
+ const el=$('bellOverlay');
+ const open=typeof force==='boolean'?force:!el.classList.contains('open');
+ el.classList.toggle('open',open);
+ if(open&&!allLiveAlerts.length)detectAlertGPS(false);
+}
+
+function setAlertCat(cat){
+ activeAlertCat=cat;
+ document.querySelectorAll('#catPills .pill').forEach(p=>p.classList.toggle('active',p.dataset.cat===cat));
+ renderLiveAlerts();
+}
+
+function changeAlertRadius(val){
+ alertRadiusKm=Number(val)||50;
+ refreshLiveAlerts();
+}
+
+function detectAlertGPS(manual){
+ const spot=$('spotLabel');
+ if(!navigator.geolocation){
+  spot.textContent='GPS unsupported · India default';
+  refreshLiveAlerts();
+  return;
  }
-});
+ spot.textContent='Detecting GPS...';
+ navigator.geolocation.getCurrentPosition(pos=>{
+  alertCoords={lat:pos.coords.latitude,lon:pos.coords.longitude};
+  spot.textContent=alertCoords.lat.toFixed(3)+', '+alertCoords.lon.toFixed(3);
+  refreshLiveAlerts();
+ },()=>{
+  spot.textContent=manual?'GPS denied · Tap 🎯 GPS':'Default area (Tap 🎯 GPS)';
+  refreshLiveAlerts();
+ },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+}
+
+function haversineKm(lat1,lon1,lat2,lon2){
+ const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;
+ const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+ return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+async function refreshLiveAlerts(){
+ const list=$('liveAlertList');
+ list.textContent='Scanning live alerts for your location...';
+ const found=[];
+
+ try{
+  const wRes=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+alertCoords.lat+'&longitude='+alertCoords.lon+'&current=temperature_2m,precipitation,weather_code,wind_speed_10m');
+  if(wRes.ok){
+   const wData=await wRes.json(),cur=wData.current||{};
+   const code=Number(cur.weather_code||0),wind=Number(cur.wind_speed_10m||0),rain=Number(cur.precipitation||0);
+   const severe=code>=95||wind>=55||rain>=15;
+   found.push({
+    cat:'weather',
+    near:true,
+    urgent:severe,
+    title:severe?'⛈ Severe Spot Weather Alert':'🌤 Current Spot Weather',
+    dist:'0 km',
+    desc:'Temp: '+(cur.temperature_2m??'--')+'°C · Wind: '+wind+' km/h · Precip: '+rain+' mm.'
+   });
+  }
+ }catch(e){}
+
+ try{
+  const start=new Date(Date.now()-48*3600*1000).toISOString();
+  const qRes=await fetch('https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude='+alertCoords.lat+'&longitude='+alertCoords.lon+'&maxradiuskm='+alertRadiusKm+'&starttime='+encodeURIComponent(start)+'&minmagnitude=2.0');
+  if(qRes.ok){
+   const qData=await qRes.json();
+   (qData.features||[]).slice(0,8).forEach(f=>{
+    const p=f.properties||{},g=f.geometry||{};
+    const [qLon,qLat]=g.coordinates||[alertCoords.lon,alertCoords.lat];
+    const dist=Math.round(haversineKm(alertCoords.lat,alertCoords.lon,qLat,qLon));
+    const mag=Number(p.mag||0);
+    found.push({
+     cat:'quake',
+     near:dist<=50,
+     urgent:mag>=4.5&&dist<=150,
+     title:'🌍 M'+mag.toFixed(1)+' Earthquake · '+(p.place||'Nearby'),
+     dist:dist+' km',
+     desc:'Recorded '+new Date(p.time).toLocaleString()+' (USGS).'
+    });
+   });
+  }
+ }catch(e){}
+
+ found.push({
+  cat:'ndma',
+  near:true,
+  urgent:false,
+  title:'📢 NDMA / Flood / Landslide Feed',
+  dist:'India Official',
+  desc:'Verify live state & district CAP warnings at sachet.ndma.gov.in or ndma.gov.in.'
+ });
+
+ allLiveAlerts=found;
+ const count=allLiveAlerts.filter(a=>a.cat!=='ndma'||a.urgent).length;
+ const hasUrgent=allLiveAlerts.some(a=>a.urgent);
+ $('bellCount').textContent=String(count);
+ $('bellBtn').classList.toggle('urgent',hasUrgent);
+ $('urgentBar').classList.toggle('show',hasUrgent);
+ if(hasUrgent)startSiren();else stopSiren();
+ renderLiveAlerts();
+}
+
+function renderLiveAlerts(){
+ const list=$('liveAlertList');
+ const items=allLiveAlerts.filter(a=>activeAlertCat==='all'?true:activeAlertCat==='near'?a.near:a.cat===activeAlertCat);
+ if(!items.length){
+  list.textContent='No alerts in this category within '+alertRadiusKm+' km.';
+  return;
+ }
+ list.replaceChildren();
+ items.forEach(a=>{
+  const el=document.createElement('div');
+  el.className='alert-item'+(a.urgent?' urgent':'');
+  el.innerHTML='<div class="alert-item-top"><span>'+a.title+'</span><span class="alert-tag">'+a.dist+'</span></div><div>'+a.desc+'</div>';
+  list.append(el);
+ });
+}
+
+function startSiren(){
+ if(sirenTimer)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  sirenCtx=new AC();
+  const beep=()=>{
+   if(!sirenCtx)return;
+   const o=sirenCtx.createOscillator(),g=sirenCtx.createGain();
+   o.type='sine';
+   o.frequency.setValueAtTime(880,sirenCtx.currentTime);
+   o.frequency.exponentialRampToValueAtTime(520,sirenCtx.currentTime+0.45);
+   g.gain.setValueAtTime(0.12,sirenCtx.currentTime);
+   g.gain.exponentialRampToValueAtTime(0.001,sirenCtx.currentTime+0.5);
+   o.connect(g);g.connect(sirenCtx.destination);
+   o.start();o.stop(sirenCtx.currentTime+0.5);
+  };
+  beep();
+  sirenTimer=setInterval(beep,1200);
+ }catch(e){}
+}
+
+function stopSiren(){
+ if(sirenTimer){clearInterval(sirenTimer);sirenTimer=null}
+ if(sirenCtx){try{sirenCtx.close()}catch(e){}sirenCtx=null}
+ $('urgentBar').classList.remove('show');
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleBellModal(false)});
+detectAlertGPS(false);
 </script>
 </body>
 </html>
