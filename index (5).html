@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>LifeGuard AI</title>
+<meta name="description" content="LifeGuard AI safety information, emergency guidance and nearby help.">
+<style>
+:root{color-scheme:light;--ink:#111827;--muted:#64748b;--line:#e5e7eb;--blue:#1769e0;--soft:#f8fafc}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font-family:Arial,system-ui,sans-serif;padding:env(safe-area-inset-top) 14px calc(90px + env(safe-area-inset-bottom));transition:background .25s,color .25s;top:0!important}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+#boot{max-width:600px;margin:18vh auto;text-align:center;padding:24px;color:var(--muted)}
+.wrap{max-width:760px;margin:auto}
+header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 2px}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#eef4ff;font-size:27px}
+.brand h1{font-size:clamp(1.3rem,5vw,2rem);margin:0;line-height:1.1}.brand h1 span{color:var(--blue)}.tagline{margin:4px 0 0;color:var(--muted);font-size:.8rem;font-weight:700}
+.icon-btn{width:44px;height:44px;border:1px solid var(--line);border-radius:14px;background:#fff;color:#111;display:grid;place-items:center}
+.icon-btn svg,.bottom svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.panel{margin:13px 0;padding:16px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 5px 18px #11182708}
+.section-title{font-size:1.15rem;margin:0 0 12px;font-weight:850}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 14px;border:1px solid #cbd5e1;border-radius:13px;background:#fff;color:#111827;font-weight:750;text-decoration:none}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}.btn.danger{background:#fff1f2;color:#9f1239;border-color:#fecdd3}
+#panicButton{width:100%;min-height:64px;font-size:1.1rem;margin:8px 0}
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.quick-grid .btn{min-height:68px;flex-direction:column;text-align:center}
+.note{font-size:.82rem;line-height:1.5;color:var(--muted)}
+#aiAssistant[hidden],#sos[hidden]{display:none!important}
+.chat-messages{display:grid;gap:9px;max-height:320px;overflow:auto;padding:10px;background:#f8fafc;border:1px solid var(--line);border-radius:13px}
+.chat-message{padding:10px 12px;border-radius:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}
+.chat-message.user{justify-self:end;background:#e8f0ff}.chat-message.ai{justify-self:start;background:#fff;border:1px solid var(--line)}
+.chat-form textarea,.field{width:100%;min-height:45px;padding:11px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:var(--ink);font:inherit}
+.chat-form textarea{margin-top:9px;min-height:70px}.chat-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chat-controls .btn{flex:1}
+.contact-list{display:grid;gap:8px}.contact-row{padding:10px;border:1px solid #fecdd3;border-radius:12px;background:#fff7f8}.contact-input{width:100%;padding:10px;margin-top:6px;border:1px solid #e5b8c0;border-radius:9px}
+.sos-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.sos-actions>*{flex:1}
+.mapbox{height:300px;border-radius:15px;overflow:hidden;border:1px solid var(--line);background:#f1f5f9}.mapbox iframe{width:100%;height:100%;border:0}
+.map-tools{display:flex;gap:8px;margin:10px 0}.map-tools input{flex:1;min-width:0}
+#nearbyResults{margin-top:8px}
+.bottom{position:fixed;z-index:30;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#ffffffed;border-top:1px solid var(--line);backdrop-filter:blur(14px)}
+.bottom button{height:54px;border:0;border-radius:14px;background:transparent;color:#111;display:grid;place-items:center}
+.bottom button:active,.bottom button.active{background:#f1f5f9}
+.menu-scrim,.panel-scrim{position:fixed;inset:0;z-index:80;background:#0f172a66;display:none}
+.menu-scrim.open,.panel-scrim.open{display:block}
+.menu-drawer{position:fixed;z-index:81;top:0;right:0;height:100%;width:min(360px,88vw);padding:calc(18px + env(safe-area-inset-top)) 16px 24px;background:#fff;overflow:auto;transform:translateX(105%);transition:transform .2s}
+.menu-drawer.open{transform:translateX(0)}
+.menu-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.menu-list{display:grid;gap:7px}
+.menu-item{width:100%;text-align:left;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-weight:700}
+.modal-panel{position:fixed;z-index:82;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 26px));max-height:82vh;overflow:auto;background:#fff;border-radius:20px;padding:18px;display:none;box-shadow:0 20px 70px #0003}
+.modal-panel.open{display:block}.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.modal-head h2{font-size:1.15rem;margin:0}
+.feature-grid{display:none!important}
+.hidden-original{display:none!important}
+.small-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+.lg-news-box{max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:13px;padding:10px;background:#f8fafc}
+.lg-news-item{padding:8px 4px;border-bottom:1px solid var(--line);font-size:.88rem}
+.lg-news-item:last-child{border-bottom:0}
+.lg-news-item a{font-weight:700;color:var(--blue);text-decoration:none;display:block}
+.lg-video-wrap{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:#000;margin-top:10px}
+.lg-video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.lg-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lg-qr-card{display:none;margin-top:12px;padding:12px;border:1.5px dashed var(--blue);border-radius:14px;background:#f0f7ff;text-align:center;color:#111827}
+.lg-fa-display{display:none;margin-top:10px;padding:12px;border-radius:12px;background:#f8fafc;border:1px solid var(--line);font-size:.9rem;line-height:1.5}
+.lg-call-overlay{display:none;position:fixed;inset:0;z-index:9999;background:linear-gradient(180deg,#0f172a,#020617);color:#fff;flex-direction:column;justify-content:space-between;align-items:center;padding:60px 20px}
+.goog-te-banner-frame.skiptranslate{display:none!important}
+#google_translate_element select{padding:8px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#111827;font-weight:700;width:100%}
+
+body.lg-dark-theme{background:#090d16;color:#f8fafc}
+body.lg-dark-theme .panel,body.lg-dark-theme .menu-drawer,body.lg-dark-theme .modal-panel,body.lg-dark-theme .bottom{background:#111827;color:#f8fafc;border-color:#1f2937}
+body.lg-dark-theme .btn,body.lg-dark-theme .menu-item,body.lg-dark-theme .icon-btn,body.lg-dark-theme .field{background:#1f2937;color:#f8fafc;border-color:#374151}
+body.lg-dark-theme .lg-news-box,body.lg-dark-theme .lg-fa-display,body.lg-dark-theme .chat-messages{background:#0f172a;border-color:#1f2937;color:#f8fafc}
+body.lg-dark-theme .bottom button{color:#f8fafc}
+
+@media(max-width:380px){body{padding-left:9px;padding-right:9px}.panel{padding:12px}.mapbox{height:240px}.map-tools,.lg-grid-2{flex-direction:column;grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="boot"><strong>🛡️ LifeGuard AI</strong><p>Loading LifeGuard AI in All Languages…</p></div>
+<script>
+(async function(){
+'use strict';
+const SOURCE='https://raw.githubusercontent.com/garjevitthal/Humanity-Everything-/89818918f9867fe8897875850145ef0d3d218891/index.html';
+try{
+ const response=await fetch(SOURCE,{cache:'no-store'});
+ if(!response.ok) throw new Error('Original LifeGuard AI source could not be loaded.');
+ const source=await response.text();
+ const doc=new DOMParser().parseFromString(source,'text/html');
+ if(!doc.querySelector('.wrap header')) throw new Error('Original app layout was not found.');
+ const style=doc.createElement('style');style.textContent=document.querySelector('style').textContent;doc.head.appendChild(style);
+ const header=doc.querySelector('.wrap header');
+ const oldLang=header.querySelector('button[onclick*="toggleLanguage"]');if(oldLang)oldLang.remove();
+ 
+ const headControls=doc.createElement('div');
+ headControls.style.cssText='display:flex;gap:8px;align-items:center';
+ const langQuickBtn=doc.createElement('button');
+ langQuickBtn.className='icon-btn';langQuickBtn.id='lgLangQuickBtn';langQuickBtn.type='button';langQuickBtn.title='All Languages';langQuickBtn.textContent='🌐';
+ const themeBtn=doc.createElement('button');
+ themeBtn.className='icon-btn';themeBtn.id='lgThemeBtn';themeBtn.type='button';themeBtn.title='Dark / High-Contrast Mode';themeBtn.textContent='🌓';
+ const menuButton=doc.createElement('button');menuButton.className='icon-btn';menuButton.id='menuOpen';menuButton.type='button';menuButton.setAttribute('aria-label','Open menu');menuButton.title='Menu';menuButton.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>';
+ headControls.append(langQuickBtn,themeBtn,menuButton);
+ header.append(headControls);
+
+ const cyber=doc.querySelector('.quick');if(cyber)cyber.remove();
+ const oldFeature=doc.querySelector('.feature-grid');if(oldFeature){const p=oldFeature.closest('.panel');if(p)p.remove();}
+ const oldBottom=doc.querySelector('.bottom');if(oldBottom)oldBottom.remove();
+ const ai=doc.getElementById('aiAssistant');if(ai){ai.hidden=true;ai.classList.add('panel');}
+ const sos=doc.getElementById('sos');if(sos){sos.hidden=true;}
+ const sosPanel=doc.getElementById('sos');
+ if(sosPanel){
+  const cyberLink=doc.createElement('a');cyberLink.className='btn';cyberLink.href='tel:1930';cyberLink.style.cssText='width:100%;margin:0 0 10px';cyberLink.textContent='🛡️ Cyber Help 1930';sosPanel.insertBefore(cyberLink,sosPanel.children[2]||null);
+ }
+
+ const wrap=doc.querySelector('.wrap');
+
+ const langBar=doc.createElement('div');
+ langBar.className='panel';
+ langBar.id='lgUniversalLangBar';
+ langBar.style.cssText='padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap';
+ langBar.innerHTML='<span style="font-weight:800;font-size:.9rem">🌐 Select Language (All Languages):</span><div id="google_translate_element" style="min-width:180px;flex:1"></div>';
+ header.insertAdjacentElement('afterend',langBar);
+
+ const newModules=doc.createElement('div');
+ newModules.id='lgNewSafetySuite';
+ newModules.innerHTML=`
+ <section class="panel" id="lgDisasterNewsSection">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px">
+   <h2 class="section-title" style="margin:0">📰 Live Disaster &amp; Weather News</h2>
+   <button type="button" class="btn" id="lgRefreshNewsBtn" style="min-height:36px;padding:6px 12px;font-size:.8rem">🔄 Refresh</button>
+  </div>
+  <div class="lg-news-box" id="lgNewsFeed">
+   <p class="note">Loading live disaster &amp; weather alerts…</p>
+  </div>
+ </section>
+
+ <section class="panel" id="lgVideoSection">
+  <h2 class="section-title">🎥 Emergency &amp; First-Aid Videos</h2>
+  <div class="small-actions" style="margin-top:0">
+   <button type="button" class="btn primary" data-vid="cpr">❤️ CPR Guide</button>
+   <button type="button" class="btn" data-vid="quake">🌍 Earthquake</button>
+   <button type="button" class="btn" data-vid="flood">🌊 Flood Safety</button>
+   <button type="button" class="btn" data-vid="fire">🔥 Fire Safety</button>
+  </div>
+  <div class="lg-video-wrap">
+   <iframe id="lgVideoFrame" src="https://www.youtube.com/embed/cosVBV96E2g" title="Emergency Safety Video" loading="lazy" allowfullscreen></iframe>
+  </div>
+ </section>
+
+ <section class="panel" id="lgMedicalIdSection">
+  <h2 class="section-title">🩺 Digital Medical ID Card (QR Code)</h2>
+  <div class="lg-grid-2">
+   <input type="text" class="field" id="lgMedName" placeholder="Full Name">
+   <input type="text" class="field" id="lgMedBlood" placeholder="Blood Group (O+, B+)">
+   <input type="text" class="field" id="lgMedAllergy" placeholder="Allergies / Conditions">
+   <input type="tel" class="field" id="lgMedIce" placeholder="Emergency Contact No.">
+  </div>
+  <button type="button" class="btn primary" id="lgSaveMedBtn" style="width:100%;margin-top:10px">💾 Save ID &amp; Generate QR Code</button>
+  <div class="lg-qr-card" id="lgQrCard">
+   <p style="margin:0 0 8px;font-weight:800;font-size:.85rem">🚨 EMERGENCY MEDICAL QR</p>
+   <img id="lgQrImg" src="" alt="Medical QR Code" style="width:140px;height:140px;border-radius:8px;border:1px solid #cbd5e1">
+   <p id="lgQrText" style="margin:8px 0 0;font-weight:700;font-size:.85rem"></p>
+  </div>
+ </section>
+
+ <section class="panel" id="lgFirstAidSection">
+  <h2 class="section-title">🩹 Offline Voice &amp; Text First-Aid Guide</h2>
+  <p class="note" style="margin-top:0">Select an emergency for step-by-step text &amp; voice instructions:</p>
+  <div class="small-actions">
+   <button type="button" class="btn" data-fa="cpr">❤️ CPR</button>
+   <button type="button" class="btn" data-fa="snake">🐍 Snake Bite</button>
+   <button type="button" class="btn" data-fa="burn">🔥 Burns</button>
+   <button type="button" class="btn" data-fa="bleed">🩸 Heavy Bleeding</button>
+  </div>
+  <div class="lg-fa-display" id="lgFaDisplay">
+   <strong id="lgFaTitle" style="display:block;margin-bottom:6px;color:var(--blue)"></strong>
+   <div id="lgFaBody"></div>
+   <div class="small-actions">
+    <button type="button" class="btn primary" id="lgFaSpeakBtn">🔊 Listen (Voice)</button>
+    <button type="button" class="btn" id="lgFaStopBtn">⏹ Stop</button>
+   </div>
+  </div>
+ </section>
+
+ <section class="panel" id="lgTacticalSection">
+  <h2 class="section-title">🛡️ Tactical Safety &amp; Evidence Backup</h2>
+  <div class="lg-grid-2">
+   <button type="button" class="btn" id="lgFakeCallBtn">📞 Fake Escape Call (3s)</button>
+   <button type="button" class="btn danger" id="lgRecBtn">🎙️ Record Audio Evidence</button>
+  </div>
+  <p class="note" id="lgTacStatus" style="margin-top:8px;font-weight:700"></p>
+  <audio id="lgEvidenceAudio" controls style="display:none;width:100%;margin-top:8px"></audio>
+ </section>
+ `;
+ const aboutSec=doc.getElementById('about');
+ if(aboutSec) wrap.insertBefore(newModules,aboutSec);
+ else wrap.append(newModules);
+
+ const callModal=doc.createElement('div');
+ callModal.className='lg-call-overlay';callModal.id='lgCallOverlay';
+ callModal.innerHTML=`
+  <div style="text-align:center">
+   <p style="color:#93c5fd">Incoming Voice Call…</p>
+   <h1 style="font-size:2rem;margin:10px 0">Home / Emergency 📞</h1>
+   <p id="lgCallTimer" style="color:#4ade80;font-size:1.1rem">Ringing…</p>
+  </div>
+  <div style="display:flex;gap:45px;margin-bottom:40px">
+   <button type="button" id="lgAcceptCallBtn" style="width:72px;height:72px;border-radius:50%;border:0;background:#22c55e;color:#fff;font-weight:800">Accept</button>
+   <button type="button" id="lgDeclineCallBtn" style="width:72px;height:72px;border-radius:50%;border:0;background:#ef4444;color:#fff;font-weight:800">Decline</button>
+  </div>
+ `;
+ doc.body.append(callModal);
+
+ const bottom=doc.createElement('nav');bottom.className='bottom';bottom.setAttribute('aria-label','Main navigation');
+ bottom.innerHTML=`
+ <button type="button" aria-label="Home" title="Home" data-action="home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></button>
+ <button type="button" aria-label="Search" title="Search" data-action="search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.5 4.5"/></svg></button>
+ <button type="button" aria-label="Call" title="Call" data-action="call"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 1.7L7.2 10a16 16 0 0 0 6 6l1.6-1.8a2 2 0 0 1 1.7-.6l3 .5a2 2 0 0 1 1.5 2.8z"/></svg></button>
+ <button type="button" aria-label="AI" title="AI" data-action="ai"><svg viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="13" rx="3"/><path d="M9 11h.01M15 11h.01M9 15h6M12 2v4M2 12h3M19 12h3M8 19v3M16 19v3"/></svg></button>`;
+ doc.body.append(bottom);
+ const scrim=doc.createElement('div');scrim.className='menu-scrim';scrim.id='menuScrim';doc.body.append(scrim);
+ const drawer=doc.createElement('aside');drawer.className='menu-drawer';drawer.id='menuDrawer';drawer.setAttribute('aria-label','App menu');
+ drawer.innerHTML=`<div class="menu-head"><h2>LifeGuard AI</h2><button class="icon-btn" id="menuClose" aria-label="Close menu">✕</button></div>
+ <div class="menu-list">
+ <button class="menu-item" data-panel="settings">⚙️ App Settings &amp; Dark Mode</button>
+ <button class="menu-item" data-panel="language">🌐 All Languages (100+)</button>
+ <button class="menu-item" data-panel="privacy">🔒 Privacy Policy</button>
+ <button class="menu-item" data-panel="feedback">💬 Help &amp; Feedback</button>
+ <button class="menu-item" data-panel="spam">🚩 Spam Report</button>
+ <button class="menu-item" data-panel="about">🛡️ About LifeGuard AI</button>
+ <button class="menu-item" data-panel="sos">🚨 Panic &amp; SOS</button>
+ <button class="menu-item" data-panel="navigation">🗺️ Navigation</button>
+ <button class="menu-item" data-panel="google">🔎 Google Search</button>
+ </div>`;
+ doc.body.append(drawer);
+ const panelScrim=doc.createElement('div');panelScrim.className='panel-scrim';panelScrim.id='panelScrim';doc.body.append(panelScrim);
+ const modal=doc.createElement('section');modal.className='modal-panel';modal.id='appModal';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');doc.body.append(modal);
+ const panels={
+ settings:`<h2>App Settings</h2><p class="note">Display &amp; safety data settings for this browser.</p><label style="display:block;margin:8px 0"><input type="checkbox" id="compactMode"> Compact layout</label><label style="display:block;margin:8px 0"><input type="checkbox" id="darkModeCheck"> High-Contrast Dark Mode</label><div class="small-actions"><button class="btn primary" id="lgBackupBtn">📥 Download Full Safety Backup</button></div>`,
+ language:`<h2>All Languages (100+ Languages)</h2><p class="note">Use the language selector at the top of the page to translate the entire app into Hindi, Marathi, English, Gujarati, Tamil, Telugu, Bengali, Punjabi, Urdu, Arabic, French, Spanish, and 100+ world languages.</p><div class="small-actions"><button class="btn primary" id="lgFocusLangBtn">🌐 Open Language Selector</button></div>`,
+ privacy:`<h2>Privacy Policy</h2><p class="note">Trusted contact numbers and Medical ID are saved locally in this browser on this device. SOS location is requested only when you activate SOS. Location is included in an SMS draft for your review. Nearby Help requests location only after you tap its location button. Embedded maps and external websites are operated by third parties and have their own privacy policies. LifeGuard AI does not continuously track your location.</p>`,
+ feedback:`<h2>Help &amp; Feedback</h2><p class="note">Describe a problem or suggestion. This prepares a message for you to copy.</p><textarea class="field" id="feedbackText" rows="5" placeholder="Write your feedback…"></textarea><div class="small-actions"><button class="btn primary" id="copyFeedback">Copy feedback</button></div><p class="note" id="feedbackStatus" aria-live="polite"></p>`,
+ spam:`<h2>Spam Report</h2><p class="note">For suspected online or financial cybercrime in India, use the official National Cyber Crime Reporting Portal. For cyber financial fraud, call 1930 promptly. Do not share OTPs, passwords or banking PINs.</p><div class="small-actions"><a class="btn primary" href="https://cybercrime.gov.in/" target="_blank" rel="noopener">Open official cybercrime portal</a><a class="btn" href="tel:1930">Call 1930</a></div>`,
+ about:`<h2>About LifeGuard AI</h2><p class="note">LifeGuard AI · One World · One Humanity is a safety-information tool designed to make emergency numbers, safety guidance and public support resources easier to access. It does not automatically contact emergency services, send SMS in the background, continuously track location, diagnose illness or replace professional help.</p>`,
+ google:`<h2>Google Search</h2><form id="googleForm"><input class="field" id="googleQuery" placeholder="Search Google…" required><div class="small-actions"><button class="btn primary" type="submit">Search Google</button></div></form>`,
+ call:`<h2>Call</h2><p class="note">Choose an emergency number only when appropriate. Your device’s phone app will handle the call.</p><div class="small-actions"><a class="btn danger" href="tel:112">Emergency 112</a><a class="btn" href="tel:1930">Cyber Help 1930</a><a class="btn" href="tel:108">Ambulance 108</a></div><p class="note">For a personal contact, enter a phone number:</p><input class="field" id="callNumber" type="tel" placeholder="Phone number"><div class="small-actions"><button class="btn primary" id="startCall">Continue to call</button></div>`,
+ search:`<h2>Search this app</h2><input class="field" id="appSearch" placeholder="Search sections and features…"><div id="searchResults" class="note">Try: SOS, news, video, medical, first-aid, hospital, police, AI, navigation.</div>`,
+ navigation:`<h2>In-app Map &amp; Navigation</h2><p class="note">Search a destination to view it on the embedded map. Allow location access to use your current location.</p><div class="map-tools"><input class="field" id="destination" placeholder="Enter destination"><button class="btn primary" id="showDestination">Show route</button></div><div class="mapbox"><iframe id="appMap" title="Map and destination preview" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://www.google.com/maps?q=India&output=embed"></iframe></div><div class="small-actions"><button class="btn" id="useLocation">Use my location</button></div><p class="note" id="mapStatus" aria-live="polite"></p>`
+ };
+ function openMenu(){drawer.classList.add('open');scrim.classList.add('open')}
+ function closeMenu(){drawer.classList.remove('open');scrim.classList.remove('open')}
+ function openPanel(name){
+  closeMenu();
+  if(name==='sos'){const p=doc.getElementById('sos');p.hidden=false;p.scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(name==='navigation'){modal.innerHTML=panels.navigation;wireNavigation();}
+  else modal.innerHTML=(panels[name]||'<h2>Panel</h2>')+'<div class="small-actions"><button class="btn" id="modalClose">Close</button></div>';
+  modal.classList.add('open');panelScrim.classList.add('open');
+  const close=modal.querySelector('#modalClose');if(close)close.addEventListener('click',closePanel);
+  if(name==='search')wireSearch();
+  if(name==='google'){modal.querySelector('#googleForm').addEventListener('submit',e=>{e.preventDefault();const q=modal.querySelector('#googleQuery').value.trim();if(q)window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener');});}
+  if(name==='call'){modal.querySelector('#startCall').addEventListener('click',()=>{const n=modal.querySelector('#callNumber').value.trim();if(n)location.href='tel:'+n.replace(/[^\d+]/g,'');});}
+  if(name==='feedback'){modal.querySelector('#copyFeedback').addEventListener('click',async()=>{const t=modal.querySelector('#feedbackText').value;try{await navigator.clipboard.writeText(t);modal.querySelector('#feedbackStatus').textContent='Feedback copied. You can paste it into your message app.';}catch(e){modal.querySelector('#feedbackStatus').textContent='Copy is unavailable in this browser.';}});}
+  if(name==='language'){modal.querySelector('#lgFocusLangBtn').addEventListener('click',()=>{closePanel();doc.getElementById('lgUniversalLangBar').scrollIntoView({behavior:'smooth',block:'center'});});}
+  if(name==='settings'){
+   modal.querySelector('#compactMode').addEventListener('change',e=>doc.body.classList.toggle('compact-mode',e.target.checked));
+   const dm=modal.querySelector('#darkModeCheck');
+   dm.checked=doc.body.classList.contains('lg-dark-theme');
+   dm.addEventListener('change',e=>{doc.body.classList.toggle('lg-dark-theme',e.target.checked);localStorage.setItem('lg_dark_theme',e.target.checked?'1':'0');});
+   modal.querySelector('#lgBackupBtn').addEventListener('click',()=>{
+    const blob=new Blob([JSON.stringify(localStorage,null,2)],{type:'application/json'});
+    const a=doc.createElement('a');a.href=URL.createObjectURL(blob);a.download='LifeGuard_Backup_'+Date.now()+'.json';a.click();
+   });
+  }
+ }
+ function closePanel(){modal.classList.remove('open');panelScrim.classList.remove('open')}
+ function wireSearch(){
+  const input=modal.querySelector('#appSearch'),out=modal.querySelector('#searchResults');
+  const items=[...doc.querySelectorAll('.wrap h1,.wrap h2,.wrap h3,.wrap a,.wrap button,.wrap .section-title')];
+  input.addEventListener('input',()=>{const q=input.value.trim().toLowerCase();out.replaceChildren();if(!q){out.textContent='Try: SOS, news, video, medical, first-aid, hospital, police, AI, navigation.';return;}
+   const matches=items.filter(el=>(el.innerText||el.textContent||'').toLowerCase().includes(q)).slice(0,12);
+   if(!matches.length){out.textContent='No matching section found.';return;}
+   matches.forEach(el=>{const b=doc.createElement('button');b.className='menu-item';b.textContent=(el.innerText||el.textContent||'').trim().slice(0,90);b.addEventListener('click',()=>{closePanel();el.scrollIntoView({behavior:'smooth',block:'center'});});out.append(b);});
+  });
+ }
+ function wireNavigation(){
+  const frame=modal.querySelector('#appMap'),status=modal.querySelector('#mapStatus');
+  modal.querySelector('#showDestination').addEventListener('click',()=>{const q=modal.querySelector('#destination').value.trim();if(!q){status.textContent='Enter a destination first.';return;}frame.src='https://www.google.com/maps?q='+encodeURIComponent(q)+'&output=embed';status.textContent='Showing the destination on the embedded map.';});
+  modal.querySelector('#useLocation').addEventListener('click',()=>{if(!navigator.geolocation){status.textContent='Location is not supported by this browser.';return;}status.textContent='Requesting location permission…';navigator.geolocation.getCurrentPosition(pos=>{const c=pos.coords.latitude+','+pos.coords.longitude;frame.src='https://www.google.com/maps?q='+encodeURIComponent(c)+'&output=embed';status.textContent='Your location is shown on the map. Enter a destination to preview it.';},()=>status.textContent='Location permission was not granted.',{enableHighAccuracy:true,timeout:12000,maximumAge:30000});});
+ }
+ menuButton.addEventListener('click',openMenu);doc.getElementById('menuClose').addEventListener('click',closeMenu);scrim.addEventListener('click',closeMenu);panelScrim.addEventListener('click',closePanel);
+ drawer.addEventListener('click',e=>{const b=e.target.closest('[data-panel]');if(b)openPanel(b.dataset.panel);});
+ bottom.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;if(a==='home')window.scrollTo({top:0,behavior:'smooth'});if(a==='search')openPanel('search');if(a==='call')openPanel('call');if(a==='ai'){closePanel();const p=doc.getElementById('aiAssistant');p.hidden=false;p.scrollIntoView({behavior:'smooth',block:'start'});}});
+ doc.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closePanel();}});
+
+ const addonScript=doc.createElement('script');
+ addonScript.textContent=`
+ function googleTranslateElementInit(){
+  new google.translate.TranslateElement({
+   pageLanguage:'en',
+   autoDisplay:false
+  },'google_translate_element');
+ }
+
+ (function(){
+  const lBtn=document.getElementById('lgLangQuickBtn');
+  if(lBtn) lBtn.addEventListener('click',()=>{
+   document.getElementById('lgUniversalLangBar').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+
+  const tBtn=document.getElementById('lgThemeBtn');
+  if(localStorage.getItem('lg_dark_theme')==='1') document.body.classList.add('lg-dark-theme');
+  if(tBtn) tBtn.addEventListener('click',()=>{
+   const isDark=document.body.classList.toggle('lg-dark-theme');
+   localStorage.setItem('lg_dark_theme',isDark?'1':'0');
+  });
+
+  async function loadDisasterNews(){
+   const box=document.getElementById('lgNewsFeed');
+   if(!box) return;
+   box.innerHTML='<p class="note">Loading live disaster &amp; weather alerts…</p>';
+   try{
+    const rss=encodeURIComponent('https://news.google.com/rss/search?q=India+disaster+weather+alert+NDMA+IMD&hl=en-IN&gl=IN&ceid=IN:en');
+    const res=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+rss);
+    const data=await res.json();
+    if(data.items && data.items.length){
+     box.innerHTML=data.items.slice(0,8).map(item=>'<div class="lg-news-item"><a href="'+item.link+'" target="_blank" rel="noopener">🔸 '+item.title+'</a><span class="note" style="font-size:.75rem">'+new Date(item.pubDate).toLocaleString()+'</span></div>').join('');
+    }else{
+     box.innerHTML='<p class="note">No new disaster alerts right now.</p>';
+    }
+   }catch(e){
+    box.innerHTML='<p class="note">Unable to load live feed. Check internet connection or tap Refresh.</p>';
+   }
+  }
+  loadDisasterNews();
+  const refBtn=document.getElementById('lgRefreshNewsBtn');
+  if(refBtn) refBtn.addEventListener('click',loadDisasterNews);
+
+  const vidMap={
+   cpr:'https://www.youtube.com/embed/cosVBV96E2g',
+   quake:'https://www.youtube.com/embed/BLEPakj1YTY',
+   flood:'https://www.youtube.com/embed/43M5mZuzHF8',
+   fire:'https://www.youtube.com/embed/GVBamXXVD30'
+  };
+  document.querySelectorAll('#lgVideoSection [data-vid]').forEach(btn=>{
+   btn.addEventListener('click',()=>{
+    const key=btn.getAttribute('data-vid');
+    document.getElementById('lgVideoFrame').src=vidMap[key]||vidMap.cpr;
+    document.querySelectorAll('#lgVideoSection [data-vid]').forEach(b=>b.classList.remove('primary'));
+    btn.classList.add('primary');
+   });
+  });
+
+  const MED_KEY='lifeguard_isolated_med_id_v1';
+  function renderMedCard(d){
+   if(!d || (!d.name && !d.blood)) return;
+   const payload='EMERGENCY MEDICAL ID\nName: '+d.name+'\nBlood: '+d.blood+'\nAllergy: '+(d.allergy||'None')+'\nICE: '+(d.ice||'112');
+   document.getElementById('lgQrImg').src='https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent(payload);
+   document.getElementById('lgQrText').textContent=d.name+' | Blood: '+d.blood+' | ICE: '+d.ice;
+   document.getElementById('lgQrCard').style.display='block';
+  }
+  try{
+   const saved=JSON.parse(localStorage.getItem(MED_KEY)||'null');
+   if(saved){
+    document.getElementById('lgMedName').value=saved.name||'';
+    document.getElementById('lgMedBlood').value=saved.blood||'';
+    document.getElementById('lgMedAllergy').value=saved.allergy||'';
+    document.getElementById('lgMedIce').value=saved.ice||'';
+    renderMedCard(saved);
+   }
+  }catch(_){}
+  document.getElementById('lgSaveMedBtn').addEventListener('click',()=>{
+   const d={
+    name:document.getElementById('lgMedName').value.trim(),
+    blood:document.getElementById('lgMedBlood').value.trim(),
+    allergy:document.getElementById('lgMedAllergy').value.trim(),
+    ice:document.getElementById('lgMedIce').value.trim()
+   };
+   localStorage.setItem(MED_KEY,JSON.stringify(d));
+   renderMedCard(d);
+  });
+
+  const faGuides={
+   cpr:{t:'❤️ CPR (Cardiac Arrest / Unresponsive)',b:'1. Lay the person flat on a firm surface. 2. Place both hands in the center of the chest. 3. Push hard and fast at 100 to 120 compressions per minute. 4. Call 108 or 112 immediately.'},
+   snake:{t:'🐍 Snake Bite First-Aid',b:'1. Keep the person calm and still to slow venom spread. 2. Keep the bitten area below heart level. 3. Do NOT cut the wound or suck out venom. 4. Go to the nearest hospital immediately.'},
+   burn:{t:'🔥 Burns First-Aid',b:'1. Cool the burn under cool running water for 15 to 20 minutes. 2. Do NOT apply ice, toothpaste, oil, or butter. 3. Cover loosely with a clean cloth.'},
+   bleed:{t:'🩸 Severe Bleeding Control',b:'1. Press a clean cloth firmly on the wound. 2. Raise the injured limb above heart level if possible. 3. Keep firm pressure until medical help arrives.'}
+  };
+  document.querySelectorAll('#lgFirstAidSection [data-fa]').forEach(btn=>{
+   btn.addEventListener('click',()=>{
+    const item=faGuides[btn.getAttribute('data-fa')];
+    if(!item) return;
+    document.getElementById('lgFaTitle').textContent=item.t;
+    document.getElementById('lgFaBody').textContent=item.b;
+    document.getElementById('lgFaDisplay').style.display='block';
+   });
+  });
+  document.getElementById('lgFaSpeakBtn').addEventListener('click',()=>{
+   const translatedText=document.getElementById('lgFaBody').innerText;
+   if('speechSynthesis' in window && translatedText){
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(translatedText);
+    const activeLang=document.documentElement.lang||navigator.language||'en-IN';
+    u.lang=activeLang;
+    window.speechSynthesis.speak(u);
+   }
+  });
+  document.getElementById('lgFaStopBtn').addEventListener('click',()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();});
+
+  let callInt=null;
+  document.getElementById('lgFakeCallBtn').addEventListener('click',()=>{
+   document.getElementById('lgTacStatus').textContent='⏳ Fake call starting in 3 seconds…';
+   setTimeout(()=>{
+    document.getElementById('lgCallOverlay').style.display='flex';
+    document.getElementById('lgCallTimer').textContent='Ringing…';
+   },3000);
+  });
+  document.getElementById('lgAcceptCallBtn').addEventListener('click',()=>{
+   let s=0;clearInterval(callInt);
+   callInt=setInterval(()=>{s++;document.getElementById('lgCallTimer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');},1000);
+  });
+  document.getElementById('lgDeclineCallBtn').addEventListener('click',()=>{
+   clearInterval(callInt);document.getElementById('lgCallOverlay').style.display='none';
+  });
+
+  let rec=null,chunks=[],isRec=false;
+  const recBtn=document.getElementById('lgRecBtn');
+  recBtn.addEventListener('click',async()=>{
+   if(!isRec){
+    try{
+     const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+     rec=new MediaRecorder(stream);chunks=[];
+     rec.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data);};
+     rec.onstop=()=>{
+      const blob=new Blob(chunks,{type:'audio/webm'});
+      const url=URL.createObjectURL(blob);
+      const aud=document.getElementById('lgEvidenceAudio');
+      aud.src=url;aud.style.display='block';
+      const a=document.createElement('a');a.href=url;a.download='LifeGuard_Evidence_'+Date.now()+'.webm';a.click();
+      document.getElementById('lgTacStatus').textContent='✔ Audio evidence saved and downloaded!';
+     };
+     rec.start();isRec=true;recBtn.textContent='⏹ Stop & Save Audio';
+     document.getElementById('lgTacStatus').textContent='🔴 Recording audio evidence…';
+    }catch(e){
+     document.getElementById('lgTacStatus').textContent='⚠️ Please allow microphone permission to record.';
+    }
+   }else{
+    rec.stop();rec.stream.getTracks().forEach(t=>t.stop());
+    isRec=false;recBtn.textContent='🎙️ Record Audio Evidence';
+   }
+  });
+ })();
+ `;
+ doc.body.append(addonScript);
+
+ const gtScript=doc.createElement('script');
+ gtScript.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+ doc.body.append(gtScript);
+
+ const boot=doc.getElementById('boot');if(boot)boot.remove();
+ doc.open();doc.write('<!DOCTYPE html>
+'+doc.documentElement.outerHTML);doc.close();
+}catch(err){const b=document.getElementById('boot');if(b)b.innerHTML='<strong>LifeGuard AI could not load</strong><p>'+String(err.message||err)+'</p><p>Please check your internet connection and reload.</p>';}
+})();
+</script>
+</body>
+</html>
