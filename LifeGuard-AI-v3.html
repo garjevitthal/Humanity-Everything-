@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>LifeGuard AI</title>
+<meta name="description" content="LifeGuard AI safety information and emergency support.">
+<style>
+:root{--blue:#0878ef;--navy:#10233f;--muted:#526783;--line:#d7e3f2}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:15px}
+body{margin:0;padding:env(safe-area-inset-top) 14px calc(82px + env(safe-area-inset-bottom));font-family:Arial,system-ui,sans-serif;color:var(--navy);background:#fff}
+button,a,select{font:inherit}a{color:inherit;text-decoration:none}
+.wrap{max-width:760px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 2px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#25dfff,#0755df);font-size:27px}
+.brand h1{font-size:1.55rem;margin:0}.brand h1 span{color:#287fc0}
+.tagline{margin:4px 0;color:var(--muted);font-size:.78rem;font-weight:bold}
+.header-actions{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 14px;border:1px solid #b8d0ec;border-radius:14px;background:#eaf4ff;color:#0756a8;font-weight:800;cursor:pointer}
+.panel{margin:13px 0;padding:16px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 4px 16px #10233f0b}
+.section-title{font-size:1.25rem;margin:0 0 12px}
+.hidden{display:none!important}
+#homeSearch{padding:35px 0 18px}
+.searchbar{width:100%;display:flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid #dfe5ed;border-radius:30px;box-shadow:0 2px 8px #00000012;background:#fff}
+.searchbar input{min-width:0;flex:1;width:100%;border:0;outline:0;font-size:1rem;background:transparent;color:var(--navy)}
+.searchbar button{flex:none;width:34px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#4285f4;font-size:20px;cursor:pointer;padding:0}
+.searchbar button:active{background:#edf5ff}
+.searchbar .search-icon{font-size:19px;color:#4285f4;flex:none}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.quick a{min-height:58px}
+.ai{text-align:left}
+.chat-messages{display:grid;gap:9px;max-height:340px;overflow:auto;padding:11px;border-radius:13px;background:#f3f8fc;border:1px solid var(--line);min-height:70px}
+.chat-message{max-width:96%;padding:10px 12px;border-radius:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}
+.chat-message.user{justify-self:end;background:#dcefff}
+.chat-message.ai{justify-self:start;background:white;border:1px solid var(--line)}
+.chat-form textarea{width:100%;min-height:50px;margin-top:9px;padding:11px;border:1px solid #9dc8e5;border-radius:12px;font:inherit}
+.chat-controls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:9px}
+.chat-controls .btn{font-size:.82rem}
+.chat-status,.note{font-size:.78rem;color:var(--muted);line-height:1.5;margin-top:9px}
+.sos-panel{border:2px solid #e7a1aa}
+.contact-list{display:grid;gap:8px}
+.contact-row{padding:10px;border:1px solid #e7c4c9;border-radius:12px;background:#fff7f8}
+.contact-input{width:100%;min-height:43px;padding:10px;margin:5px 0;border-radius:10px;border:1px solid #a5dfff;font:inherit}
+.sos-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.nearby{border:1px solid #c9e2ef}
+.nearby-sub{text-align:center;font-weight:800;color:#287fc0;margin:0 0 13px}
+.nearby-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.mapbox{height:245px;border-radius:16px;overflow:hidden;border:2px solid #a5eaff;background:#eef5fa;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:var(--muted)}
+.cat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.cat-row .btn{font-size:.8rem;padding:9px 4px}
+#nearbyResults{font-size:.8rem;line-height:1.5;margin-top:10px}
+.services-toggle{width:100%;justify-content:space-between;text-align:left;min-height:60px}
+.service-list{display:none;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:13px}
+.service-list.open{display:grid}
+.service-item{min-height:85px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:11px;border-radius:14px;background:#f7fbfe;border:1px solid var(--line)}
+.service-item strong{font-size:.88rem}.service-item small{color:var(--muted);line-height:1.35}
+.alert-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.alert-grid .btn{min-height:60px}
+.download{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bottom{position:fixed;z-index:50;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px #10233f12}
+.bottom button{border:0;background:transparent;color:#526783;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px}
+.bottom button.active{color:var(--blue)}
+.bottom .nav-icon{font-size:1.35rem}.bottom small{font-size:.68rem}
+#menuOverlay{position:fixed;z-index:100;inset:0;background:#0005;display:none}
+#menuOverlay.open{display:block}
+.menu{position:absolute;right:12px;top:65px;width:min(310px,calc(100% - 24px));max-height:82vh;overflow:auto;background:white;border:1px solid var(--line);border-radius:17px;padding:10px;box-shadow:0 8px 30px #0002}
+.menu button{display:block;width:100%;padding:12px 13px;text-align:left;border:0;border-radius:10px;background:white;color:var(--navy);font-weight:600;cursor:pointer}
+.menu button:active{background:#edf5ff}
+.menu-sep{border:0;border-top:1px solid var(--line);margin:6px 0}
+.menu-label{font-size:.72rem;font-weight:800;color:var(--muted);padding:6px 13px 2px;text-transform:uppercase}
+#phonePanel a{width:100%;margin:5px 0}
+.dialog{position:fixed;z-index:120;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:18px}
+.dialog.open{display:flex}
+.dialog-card{background:white;border-radius:18px;padding:20px;width:min(500px,100%);max-height:85vh;overflow:auto}
+
+/* Docked Bell Live Alerts Styles */
+.bell-btn.urgent{background:#fff1f2;border-color:#fda4af;color:#9f1239;animation:bellPulse 1.4s infinite}
+@keyframes bellPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.bell-overlay{position:fixed;z-index:130;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:14px}
+.bell-overlay.open{display:flex}
+.bell-card{background:#fff;border-radius:20px;padding:18px;width:min(520px,100%);max-height:85vh;overflow:auto;box-shadow:0 12px 36px #0003}
+.bell-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.bell-head h2{font-size:1.15rem;margin:0}
+.urgent-bar{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:10px 0;border-radius:13px;background:#fff1f2;border:1px solid #fda4af;color:#9f1239;font-weight:800;font-size:.86rem}
+.urgent-bar.show{display:flex}
+.siren-btn{min-height:36px;padding:6px 11px;border:0;border-radius:10px;background:#be123c;color:#fff;font-weight:800;cursor:pointer}
+.spot-box{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:13px;background:#f3f8fc;border:1px solid var(--line);margin:10px 0;font-size:.84rem}
+.spot-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.spot-tools select{min-height:38px;padding:6px 9px;border:1px solid #b8d0ec;border-radius:11px;background:#fff;color:var(--navy);font-weight:700}
+.spot-tools .btn{min-height:38px;padding:6px 10px;font-size:.82rem}
+.cat-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.pill{flex:none;min-height:36px;padding:6px 11px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--navy);font-weight:700;font-size:.78rem;cursor:pointer}
+.pill.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.live-list{display:grid;gap:8px;max-height:300px;overflow-y:auto}
+.alert-item{padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:#f7fbfe;font-size:.84rem;line-height:1.45}
+.alert-item.urgent{background:#fff1f2;border-color:#fda4af;color:#9f1239}
+.alert-item-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800;margin-bottom:4px}
+.alert-tag{font-size:.72rem;padding:2px 7px;border-radius:8px;background:#dcefff;color:#0756a8}
+.alert-item.urgent .alert-tag{background:#ffe4e6;color:#9f1239}
+
+/* Fullscreen Strobe & Fake Call Overlays for Menu Tools */
+#strobeOverlay{position:fixed;inset:0;z-index:200;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#strobeOverlay.active{display:flex;animation:strobeFlash 0.4s infinite}
+@keyframes strobeFlash{0%,49%{background:#ffffff;color:#000}50%,100%{background:#dc2626;color:#fff}}
+#fakeCallOverlay{position:fixed;inset:0;z-index:210;background:linear-gradient(180deg,#0f172a,#1e293b);color:#fff;display:none;flex-direction:column;justify-content:space-between;align-items:center;padding:60px 24px}
+#fakeCallOverlay.active{display:flex}
+.call-actions{display:flex;gap:40px;margin-bottom:30px}
+.call-circle{width:68px;height:68px;border-radius:50%;border:0;font-size:28px;color:#fff;cursor:pointer;display:grid;place-items:center}
+
+@media(min-width:620px){body{padding-left:22px;padding-right:22px}.service-list{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:370px){.searchbar{gap:3px;padding:8px}.searchbar button{width:30px}.searchbar input{font-size:.9rem}.quick{grid-template-columns:1fr}.cat-row{gap:4px}.sos-actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header id="top">
+ <div class="brand">
+  <div class="logo">🛡️</div>
+  <div><h1>Life<span>Guard</span> AI</h1><p class="tagline" id="uiTagline">One World · One Humanity</p></div>
+ </div>
+ <div class="header-actions">
+  <button class="btn bell-btn" id="bellBtn" type="button" onclick="toggleBellModal()" aria-label="Live Alerts">🔔 <span id="bellCount">0</span></button>
+  <button class="btn" onclick="toggleMenu()" aria-label="Menu">⋮</button>
+ </div>
+</header>
+
+<section id="homeSearch">
+ <form class="searchbar" onsubmit="localSearch(event)">
+  <span class="search-icon">⌕</span>
+  <input id="googleQuery" type="search" placeholder="Search anything..." aria-label="Search">
+  <button type="button" onclick="startGoogleVoice()" aria-label="Voice Search">🎙️</button>
+  <button type="button" onclick="openGoogleLens()" aria-label="Lens">📷</button>
+  <button type="submit" aria-label="Search">➜</button>
+ </form>
+ <input type="file" id="lensFile" accept="image/*" hidden onchange="searchWithLens(this)">
+</section>
+
+<div class="quick">
+ <a class="btn" href="tel:112" id="uiQuick112">📞 Emergency 112</a>
+ <a class="btn" href="tel:1930" id="uiQuick1930">🛡️ Cyber Crime 1930</a>
+</div>
+
+<section class="panel sos-panel hidden" id="sos">
+ <h2 class="section-title" id="uiSosTitle">🚨 SOS Emergency Alert</h2>
+ <button class="btn" onclick="togglePanicSOS()" style="width:100%" id="uiSosClose">✖ Close SOS Panel</button>
+ <a class="btn" href="tel:112" style="width:100%;margin:10px 0" id="uiSosCall">📞 CALL EMERGENCY 112</a>
+ <p class="note" id="uiSosNote">Save trusted contacts on this device. SOS prepares an SMS draft with your location and battery percentage for you to review and send.</p>
+ <div class="contact-list" id="contactList"></div>
+ <div class="sos-actions">
+  <button class="btn" onclick="saveContacts()" id="uiSaveContacts">💾 Save Contacts</button>
+  <button class="btn" onclick="prepareSOS()" id="uiPrepareSos">🚨 Prepare SOS SMS</button>
+ </div>
+ <p class="note" id="sosStatus" role="status"></p>
+</section>
+
+<section class="panel hidden" id="phonePanel">
+ <h2 class="section-title" id="uiPhoneTitle">📞 Phone Directory</h2>
+ <a class="btn" href="tel:112" id="uiDir112">🚨 Emergency 112</a>
+ <a class="btn" href="tel:1930" id="uiDir1930">🛡️ Cyber Crime 1930</a>
+ <button class="btn" style="width:100%;margin-top:10px" onclick="pickContacts()" id="uiPickContacts">👥 Select Phone Contacts</button>
+ <p class="note">Contact selection is available only in supported browsers. You choose which contacts to share; this app cannot automatically read your entire phonebook.</p>
+ <div id="phoneContacts"></div>
+</section>
+
+<section class="panel ai hidden" id="aiAssistant">
+ <h2 class="section-title" id="uiAiTitle">✨ Ask LifeGuard AI</h2>
+ <div class="chat-messages" id="chatMessages" role="log" aria-live="polite"><div class="chat-message ai" id="uiAiWelcome">Namaste! I am LifeGuard AI. Ask me about CPR, Burns, Snakebite, Bleeding, or Choking.</div></div>
+ <form class="chat-form" id="chatForm" onsubmit="handleChatSubmit(event)">
+  <textarea id="chatInput" maxlength="2000" placeholder="Ask anything..." required></textarea>
+  <div class="chat-controls">
+   <button class="btn" id="chatSend" type="submit">Send ➤</button>
+   <button class="btn" id="voiceInputBtn" type="button" onclick="startVoiceInput()">🎙️ Speak</button>
+   <button class="btn" type="button" onclick="speakLastReply()">🔊 Listen</button>
+   <button class="btn" type="button" onclick="stopSpeaking()">⏹ Stop Voice</button>
+   <button class="btn" type="button" onclick="clearChat()">🧹 Clear Chat</button>
+  </div>
+ </form>
+ <div class="chat-status" id="chatStatus" role="status"></div>
+</section>
+
+<section class="panel nearby" id="nearby">
+ <h2 class="section-title" id="uiNearbyTitle">📍 Nearby Help · India</h2>
+ <p class="nearby-sub" id="uiNearbySub">Hospitals · Police · Medical Stores</p>
+ <div class="nearby-tools">
+  <button class="btn" onclick="findNearby()" id="uiFindNear">🎯 Find Near Me</button>
+  <button class="btn" id="goButton" onclick="shareLiveLocation()">📋 Copy GPS</button>
+ </div>
+ <div class="mapbox"><div id="nearbyGpsBox">Tap “Find Near Me” to lock your GPS coordinates.</div></div>
+ <div class="cat-row">
+  <button class="btn" onclick="setCategory('hospital')" id="uiCatHosp">🏥 Hospitals</button>
+  <button class="btn" onclick="setCategory('police')" id="uiCatPol">👮 Police</button>
+  <button class="btn" onclick="setCategory('pharmacy')" id="uiCatMed">💊 Medical</button>
+ </div>
+ <div id="nearbyResults" class="note" aria-live="polite">Tap “Find Near Me” to request your location and check nearby emergency helplines.</div>
+ <p class="note">Location is requested only when you tap the button. In an emergency, call 112.</p>
+</section>
+
+<section class="panel" id="services">
+ <button class="btn services-toggle" onclick="toggleServices()" aria-expanded="false" aria-controls="serviceList"><span id="uiServicesTitle">🧰 Safety &amp; Support Services</span> <span>＋</span></button>
+ <div class="service-list" id="serviceList">
+  <div class="service-item"><strong>🛡️ Disaster Management</strong><small>National disaster preparedness &amp; emergency kit checklist</small></div>
+  <div class="service-item"><strong>🌦️ Weather Alert</strong><small>Monitor local storm, heatwave &amp; heavy rain advisories</small></div>
+  <div class="service-item"><strong>🌀 Cyclone Alert</strong><small>Move to safe shelter and disconnect electrical mains</small></div>
+  <div class="service-item"><strong>🌧️ Rain Alert</strong><small>Avoid waterlogged roads and downed power lines</small></div>
+  <div class="service-item"><strong>🌊 Flood Alert</strong><small>Move to higher ground immediately during flash floods</small></div>
+  <div class="service-item"><strong>🌍 Earthquake Alert</strong><small>Drop, Cover, and Hold On away from glass windows</small></div>
+  <div class="service-item"><strong>🔥 Forest Fire Alert</strong><small>Stay low below smoke and evacuate upwind</small></div>
+  <div class="service-item"><strong>🌫️ Air Quality</strong><small>Wear N95 mask during severe air pollution levels</small></div>
+  <div class="service-item"><strong>🔐 Cyber Safety</strong><small>Dial 1930 immediately for online financial fraud</small></div>
+  <div class="service-item"><strong>🏥 Health Support</strong><small>Dial 108 for emergency ambulance services</small></div>
+  <div class="service-item"><strong>🩹 First Aid Guide</strong><small>Apply firm pressure to stop bleeding; keep airway clear</small></div>
+  <div class="service-item"><strong>📢 SACHET Alerts</strong><small>Check live spot alerts via the top bell icon</small></div>
+ </div>
+</section>
+
+<section class="panel" id="alerts">
+ <h2 class="section-title" id="uiAlertsTitle">🔔 Official Alerts &amp; Notifications</h2>
+ <div class="alert-grid">
+  <button class="btn" onclick="toggleBellModal(true)">🌤️ IMD Weather</button>
+  <button class="btn" onclick="toggleBellModal(true)">⚠️ NDMA Alerts</button>
+  <button class="btn" onclick="toggleBellModal(true)">🛡️ SACHET Alerts</button>
+  <button class="btn" onclick="toggleBellModal(true)">📢 Government Updates</button>
+ </div>
+ <p class="note">Tap any alert button or the bell icon at the top to view active safety advisories.</p>
+</section>
+
+<section class="panel download">
+ <div><h2 id="uiAppTitle">🤖 LifeGuard AI Android App</h2><p class="note" id="uiAppNote">Offline-ready safety companion.</p></div>
+ <button class="btn" onclick="openMedicalID()" id="uiAppBtn">🪪 Open Medical ID</button>
+</section>
+</div>
+
+<!-- Three-Dot (⋮) Menu Overlay: All 7 New Features Placed Exclusively Here -->
+<div id="menuOverlay" onclick="if(event.target===this)toggleMenu()">
+ <div class="menu">
+  <div class="menu-label" id="mGrpTools">⚡ Safety &amp; SOS Tools (7)</div>
+  <button onclick="toggleMenu();toggleSiren()" id="mSiren">🚨 1. Loud Emergency Siren</button>
+  <button onclick="toggleMenu();startStrobe()" id="mStrobe">🔦 2. SOS Flashlight Strobe</button>
+  <button onclick="toggleMenu();openMedicalID()" id="mMedId">🪪 3. Offline Medical ID Card</button>
+  <button onclick="toggleMenu();triggerFakeCall()" id="mFakeCall">📱 4. Fake Incoming Call</button>
+  <button onclick="toggleMenu();shareLiveLocation()" id="mShareGps">📍 5. Copy / Share Live GPS</button>
+  <button onclick="toggleMenu();navTo('ai')" id="mFirstAid">🩹 6. Offline First-Aid AI</button>
+  <button onclick="toggleMenu();togglePanicSOS()" id="mBatterySos">🆘 7. Battery-Aware SOS SMS</button>
+  <hr class="menu-sep">
+  <div class="menu-label" id="mGrpSettings">⚙️ Settings &amp; Info</div>
+  <button onclick="openMenuItem('settings')" id="mSettings">⚙️ App Settings</button>
+  <button onclick="toggleLanguage()" id="mLang">🌐 भाषा बदलें / Language (EN/HI)</button>
+  <button onclick="openMenuItem('privacy')" id="mPrivacy">🔒 Privacy Policy</button>
+  <button onclick="openMenuItem('help')" id="mHelp">❓ Help &amp; Feedback</button>
+  <button onclick="openMenuItem('spam')" id="mSpam">🚩 Spam Report</button>
+  <button onclick="openMenuItem('about')" id="mAbout">ℹ️ About LifeGuard AI</button>
+  <button onclick="toggleMenu();showSection('nearby')" id="mNav">📍 Navigation</button>
+  <button onclick="toggleMenu()" id="mClose">✕ Close Menu</button>
+ </div>
+</div>
+
+<div class="dialog" id="infoDialog" onclick="if(event.target===this)closeDialog()">
+ <div class="dialog-card">
+  <h2 id="dialogTitle"></h2>
+  <div id="dialogBody"></div>
+  <button class="btn" onclick="closeDialog()" style="width:100%;margin-top:12px" id="uiDialogClose">Close</button>
+ </div>
+</div>
+
+<!-- Docked Bell Live Alerts Modal -->
+<div class="bell-overlay" id="bellOverlay" onclick="if(event.target===this)toggleBellModal(false)">
+ <div class="bell-card" role="dialog" aria-modal="true" aria-labelledby="bellHeading">
+  <div class="bell-head">
+   <h2 id="bellHeading">🔔 Live Alerts · Your Standpoint</h2>
+   <button class="btn" type="button" onclick="toggleBellModal(false)" style="min-height:36px;padding:6px 12px">✕ Close</button>
+  </div>
+  <div class="urgent-bar" id="urgentBar" role="alert">
+   <span>🚨 Urgent Alert at Your Location!</span>
+   <button class="siren-btn" type="button" onclick="stopSiren()">🔇 Stop Siren</button>
+  </div>
+  <div class="spot-box">
+   <div>📍 Spot: <strong id="spotLabel">Tap GPS to scan</strong></div>
+   <div class="spot-tools">
+    <select id="radiusSelect" aria-label="Alert radius">
+     <option value="25">25 km</option>
+     <option value="50" selected>50 km</option>
+     <option value="150">150 km</option>
+     <option value="350">350 km</option>
+    </select>
+    <button class="btn" type="button" onclick="detectAlertGPS()">🎯 GPS</button>
+    <button class="btn" type="button" onclick="refreshLiveAlerts()" title="Refresh">🔄</button>
+   </div>
+  </div>
+  <div class="cat-pills" id="catPills">
+   <button class="pill active" type="button" onclick="filterAlerts('all',this)">All Alerts</button>
+   <button class="pill" type="button" onclick="filterAlerts('weather',this)">⛈ Weather</button>
+   <button class="pill" type="button" onclick="filterAlerts('ndma',this)">📢 NDMA / Flood</button>
+   <button class="pill" type="button" onclick="filterAlerts('quake',this)">🌍 Earthquake</button>
+  </div>
+  <div class="live-list" id="liveAlertList" aria-live="polite"></div>
+ </div>
+</div>
+
+<!-- Fullscreen SOS Strobe Overlay -->
+<div id="strobeOverlay">
+ <div style="font-size:4rem">🔦</div>
+ <h1 style="font-size:2rem;margin:10px 0">SOS EMERGENCY</h1>
+ <p style="font-weight:bold">Keep screen facing outward for visibility</p>
+ <button class="btn" type="button" onclick="stopStrobe()" style="margin-top:24px;background:#000;color:#fff;border-color:#000">✖ Turn Off Strobe</button>
+</div>
+
+<!-- Fake Incoming Call Overlay -->
+<div id="fakeCallOverlay">
+ <div style="text-align:center">
+  <div style="width:84px;height:84px;border-radius:50%;background:#334155;display:grid;place-items:center;font-size:40px;margin:0 auto 14px">👮</div>
+  <h2 style="margin:0;font-size:1.6rem">Control Room / Dad</h2>
+  <p id="fakeCallStatus" style="color:#94a3b8;margin-top:8px">Incoming Call...</p>
+ </div>
+ <div class="call-actions">
+  <button class="call-circle" type="button" style="background:#dc2626" onclick="endFakeCall()" aria-label="Decline">📵</button>
+  <button class="call-circle" type="button" style="background:#16a34a" onclick="acceptFakeCall()" aria-label="Accept">📞</button>
+ </div>
+</div>
+
+<nav class="bottom" aria-label="Main navigation">
+ <button class="active" onclick="navTo('home')"><span class="nav-icon">⌂</span><small id="navHome">Home</small></button>
+ <button onclick="navTo('search')"><span class="nav-icon">⌕</span><small id="navSearch">Search</small></button>
+ <button onclick="navTo('call')"><span class="nav-icon">☎</span><small id="navCall">Call</small></button>
+ <button onclick="navTo('ai')"><span class="nav-icon">✦</span><small id="navAi">AI</small></button>
+ <button onclick="navTo('sos')" aria-label="Panic and SOS"><span class="nav-icon">🚨</span><small id="navSos">SOS</small></button>
+</nav>
+
+<script>
+function $(id){return document.getElementById(id)}
+function showSection(id){$(id).scrollIntoView({behavior:'smooth',block:'start'})}
+
+function navTo(which){
+ document.querySelectorAll('.bottom button').forEach((b,i)=>
+  b.classList.toggle('active',['home','search','call','ai','sos'][i]===which)
+ );
+ if(which==='home'){hideMainPanels();window.scrollTo({top:0,behavior:'smooth'});return}
+ if(which==='search'){$('googleQuery').focus();window.scrollTo({top:0,behavior:'smooth'});return}
+ if(which==='call'){hideMainPanels();$('phonePanel').classList.remove('hidden');showSection('phonePanel');return}
+ if(which==='ai'){hideMainPanels();$('aiAssistant').classList.remove('hidden');showSection('aiAssistant');return}
+ if(which==='sos'){hideMainPanels();$('sos').classList.remove('hidden');showSection('sos')}
+}
+
+function hideMainPanels(){
+ $('phonePanel').classList.add('hidden');
+ $('aiAssistant').classList.add('hidden');
+ $('sos').classList.add('hidden');
+}
+
+function localSearch(e){
+ e.preventDefault();
+ const q=$('googleQuery').value.trim();
+ if(!q)return;
+ navTo('ai');
+ $('chatInput').value=q;
+ handleChatSubmit(new Event('submit'));
+}
+
+function startGoogleVoice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('Voice search is not supported in this browser.');return}
+ const recognition=new SR();
+ recognition.lang=currentLang==='hi'?'hi-IN':'en-IN';
+ recognition.onresult=e=>{
+  $('googleQuery').value=e.results[0][0].transcript;
+  localSearch(new Event('submit'));
+ };
+ recognition.start();
+}
+
+function openGoogleLens(){$('lensFile').click()}
+function searchWithLens(input){
+ if(!input.files||!input.files.length)return;
+ alert(currentLang==='hi'?'इमेज चुनी गई। ऑफलाइन मोड में कृपया समस्या लिखकर पूछें।':'Image selected. In offline mode, please describe your emergency in the AI chat.');
+ input.value='';
+}
+
+function toggleMenu(){$('menuOverlay').classList.toggle('open')}
+
+/* Language Switcher (Hindi / English) */
+let currentLang=localStorage.getItem('lifeguard_lang')||'en';
+const i18n={
+ en:{
+  tagline:'One World · One Humanity',
+  searchPh:'Search anything...',
+  q112:'📞 Emergency 112',
+  q1930:'🛡️ Cyber Crime 1930',
+  sosTitle:'🚨 SOS Emergency Alert',
+  sosClose:'✖ Close SOS Panel',
+  sosCall:'📞 CALL EMERGENCY 112',
+  sosNote:'Save trusted contacts on this device. SOS prepares an SMS draft with your location and battery percentage.',
+  saveContacts:'💾 Save Contacts',
+  prepSos:'🚨 Prepare SOS SMS',
+  phoneTitle:'📞 Phone Directory',
+  aiTitle:'✨ Ask LifeGuard AI',
+  aiWelcome:'Namaste! I am LifeGuard AI. Ask me about CPR, Burns, Snakebite, Bleeding, or Choking.',
+  nearbyTitle:'📍 Nearby Help · India',
+  nearbySub:'Hospitals · Police · Medical Stores',
+  findNear:'🎯 Find Near Me',
+  catHosp:'🏥 Hospitals',
+  catPol:'👮 Police',
+  catMed:'💊 Medical',
+  servicesTitle:'🧰 Safety & Support Services',
+  alertsTitle:'🔔 Official Alerts & Notifications',
+  mGrpTools:'⚡ Safety & SOS Tools (7)',
+  mSiren:'🚨 1. Loud Emergency Siren',
+  mStrobe:'🔦 2. SOS Flashlight Strobe',
+  mMedId:'🪪 3. Offline Medical ID Card',
+  mFakeCall:'📱 4. Fake Incoming Call',
+  mShareGps:'📍 5. Copy / Share Live GPS',
+  mFirstAid:'🩹 6. Offline First-Aid AI',
+  mBatterySos:'🆘 7. Battery-Aware SOS SMS',
+  mGrpSettings:'⚙️ Settings & Info',
+  mSettings:'⚙️ App Settings',
+  mLang:'🌐 भाषा बदलें: हिंदी (Hindi)',
+  mPrivacy:'🔒 Privacy Policy',
+  mHelp:'❓ Help & Feedback',
+  mSpam:'🚩 Spam Report',
+  mAbout:'ℹ️ About LifeGuard AI',
+  mNav:'📍 Navigation',
+  mClose:'✕ Close Menu',
+  navHome:'Home',navSearch:'Search',navCall:'Call',navAi:'AI',navSos:'SOS'
+ },
+ hi:{
+  tagline:'एक विश्व · एक मानवता',
+  searchPh:'कुछ भी खोजें (CPR, जलना, सांप, मदद)...',
+  q112:'📞 इमरजेंसी 112',
+  q1930:'🛡️ साइबर क्राइम 1930',
+  sosTitle:'🚨 SOS इमरजेंसी अलर्ट',
+  sosClose:'✖ SOS पैनल बंद करें',
+  sosCall:'📞 इमरजेंसी 112 पर कॉल करें',
+  sosNote:'इस डिवाइस पर भरोसेमंद नंबर सेव करें। SOS आपकी GPS लोकेशन और बैटरी % के साथ SMS तैयार करता है।',
+  saveContacts:'💾 नंबर सेव करें',
+  prepSos:'🚨 SOS SMS भेजें',
+  phoneTitle:'📞 फोन डायरेक्टरी',
+  aiTitle:'✨ LifeGuard AI से पूछें',
+  aiWelcome:'नमस्ते! मैं LifeGuard AI हूँ। मुझसे CPR, जलने, सांप काटने, खून बहने या दम घुटने के प्राथमिक उपचार पूछें।',
+  nearbyTitle:'📍 नज़दीकी मदद · भारत',
+  nearbySub:'अस्पताल · पुलिस · मेडिकल स्टोर',
+  findNear:'🎯 मेरी लोकेशन खोजें',
+  catHosp:'🏥 अस्पताल',
+  catPol:'👮 पुलिस',
+  catMed:'💊 मेडिकल',
+  servicesTitle:'🧰 सुरक्षा और सहायता सेवाएं',
+  alertsTitle:'🔔 आधिकारिक अलर्ट और सूचनाएं',
+  mGrpTools:'⚡ सेफ्टी और SOS टूल्स (7)',
+  mSiren:'🚨 1. तेज़ इमरजेंसी सायरन',
+  mStrobe:'🔦 2. SOS फ्लैशलाइट स्ट्रोब',
+  mMedId:'🪪 3. ऑफलाइन मेडिकल ID कार्ड',
+  mFakeCall:'📱 4. फेक इनकमिंग कॉल',
+  mShareGps:'📍 5. लाइव GPS कॉपी/शेयर करें',
+  mFirstAid:'🩹 6. ऑफलाइन फर्स्ट-एड AI',
+  mBatterySos:'🆘 7. बैटरी + लोकेशन SOS SMS',
+  mGrpSettings:'⚙️ सेटिंग्स और जानकारी',
+  mSettings:'⚙️ ऐप सेटिंग्स',
+  mLang:'🌐 Switch Language: English',
+  mPrivacy:'🔒 प्राइवेसी पॉलिसी',
+  mHelp:'❓ सहायता और फ़ीडबैक',
+  mSpam:'🚩 स्पैम रिपोर्ट',
+  mAbout:'ℹ️ LifeGuard AI के बारे में',
+  mNav:'📍 नेविगेशन',
+  mClose:'✕ मेनू बंद करें',
+  navHome:'होम',navSearch:'खोजें',navCall:'कॉल',navAi:'AI',navSos:'SOS'
+ }
+};
+
+function applyLanguage(){
+ const t=i18n[currentLang];
+ $('uiTagline').textContent=t.tagline;
+ $('googleQuery').placeholder=t.searchPh;
+ $('uiQuick112').textContent=t.q112;
+ $('uiQuick1930').textContent=t.q1930;
+ $('uiSosTitle').textContent=t.sosTitle;
+ $('uiSosClose').textContent=t.sosClose;
+ $('uiSosCall').textContent=t.sosCall;
+ $('uiSosNote').textContent=t.sosNote;
+ $('uiSaveContacts').textContent=t.saveContacts;
+ $('uiPrepareSos').textContent=t.prepSos;
+ $('uiPhoneTitle').textContent=t.phoneTitle;
+ $('uiAiTitle').textContent=t.aiTitle;
+ $('uiAiWelcome').textContent=t.aiWelcome;
+ $('uiNearbyTitle').textContent=t.nearbyTitle;
+ $('uiNearbySub').textContent=t.nearbySub;
+ $('uiFindNear').textContent=t.findNear;
+ $('uiCatHosp').textContent=t.catHosp;
+ $('uiCatPol').textContent=t.catPol;
+ $('uiCatMed').textContent=t.catMed;
+ $('uiServicesTitle').textContent=t.servicesTitle;
+ $('uiAlertsTitle').textContent=t.alertsTitle;
+ $('mGrpTools').textContent=t.mGrpTools;
+ $('mSiren').textContent=sirenOsc?(currentLang==='hi'?'🔇 सायरन बंद करें':'🔇 Stop Siren'):t.mSiren;
+ $('mStrobe').textContent=t.mStrobe;
+ $('mMedId').textContent=t.mMedId;
+ $('mFakeCall').textContent=t.mFakeCall;
+ $('mShareGps').textContent=t.mShareGps;
+ $('mFirstAid').textContent=t.mFirstAid;
+ $('mBatterySos').textContent=t.mBatterySos;
+ $('mGrpSettings').textContent=t.mGrpSettings;
+ $('mSettings').textContent=t.mSettings;
+ $('mLang').textContent=t.mLang;
+ $('mPrivacy').textContent=t.mPrivacy;
+ $('mHelp').textContent=t.mHelp;
+ $('mSpam').textContent=t.mSpam;
+ $('mAbout').textContent=t.mAbout;
+ $('mNav').textContent=t.mNav;
+ $('mClose').textContent=t.mClose;
+ $('navHome').textContent=t.navHome;
+ $('navSearch').textContent=t.navSearch;
+ $('navCall').textContent=t.navCall;
+ $('navAi').textContent=t.navAi;
+ $('navSos').textContent=t.navSos;
+}
+
+function toggleLanguage(){
+ currentLang=currentLang==='en'?'hi':'en';
+ localStorage.setItem('lifeguard_lang',currentLang);
+ applyLanguage();
+}
+
+function openMenuItem(type){
+ toggleMenu();
+ let title='',body='';
+ if(type==='about'){
+  title=currentLang==='hi'?'LifeGuard AI के बारे में':'About LifeGuard AI';
+  body=currentLang==='hi'?'LifeGuard AI एक सुरक्षा उपकरण है जो इमरजेंसी नंबर, SOS, सायरन, मेडिकल ID और प्राथमिक उपचार की जानकारी प्रदान करता है।':'LifeGuard AI is a safety-information tool for emergency numbers, safety guidance and public support resources.';
+ }
+ if(type==='privacy'){
+  title=currentLang==='hi'?'प्राइवेसी पॉलिसी':'Privacy Policy';
+  body=currentLang==='hi'?'आपके कॉन्टैक्ट नंबर और मेडिकल ID केवल आपके ब्राउज़र में सुरक्षित रहते हैं।':'Trusted contact numbers and Medical ID are saved locally in this browser. Location is requested only when you activate SOS or Nearby Help.';
+ }
+ if(type==='settings'){
+  title=currentLang==='hi'?'ऐप सेटिंग्स':'App Settings';
+  body=`<p>${currentLang==='hi'?'अपनी पसंदीदा भाषा चुनें:':'Choose your preferred language:'}</p>
+        <button class="btn" onclick="toggleLanguage();closeDialog()" style="width:100%">🌐 ${currentLang==='hi'?'English में बदलें':'हिंदी (Hindi) में बदलें'}</button>`;
+ }
+ if(type==='help'){
+  title=currentLang==='hi'?'सहायता और फ़ीडबैक':'Help & Feedback';
+  body=currentLang==='hi'?'आपात स्थिति में 112 पर कॉल करें। साइबर धोखाधड़ी के लिए 1930 डायल करें।':'For emergencies call 112. For cyber financial fraud call 1930.';
+ }
+ if(type==='spam'){
+  title=currentLang==='hi'?'स्पैम और साइबर रिपोर्ट':'Spam Report';
+  body=currentLang==='hi'?'संदिग्ध कॉल या ऑनलाइन धोखाधड़ी की रिपोर्ट करने के लिए 1930 पर कॉल करें।':'For suspicious calls, messages or online fraud, call 1930 immediately.';
+ }
+ $('dialogTitle').textContent=title;
+ $('dialogBody').innerHTML=body;
+ $('infoDialog').classList.add('open');
+}
+
+function closeDialog(){$('infoDialog').classList.remove('open')}
+function togglePanicSOS(){
+ const panel=$('sos');
+ panel.classList.toggle('hidden');
+ if(!panel.classList.contains('hidden'))showSection('sos');
+}
+function toggleServices(){
+ const list=$('serviceList'),open=list.classList.toggle('open');
+ document.querySelector('.services-toggle').setAttribute('aria-expanded',String(open));
+ document.querySelector('.services-toggle span').textContent=open?'−':'＋';
+}
+
+function setCategory(type){
+ const msgEn={
+  hospital:'🏥 Hospitals: Dial 108 for ambulance or 112 for emergency medical help.',
+  police:'👮 Police: Dial 100 or 112 to reach the nearest police station.',
+  pharmacy:'💊 Medical: Visit nearest 24x7 hospital pharmacy or dial 104.'
+ };
+ const msgHi={
+  hospital:'🏥 अस्पताल: एम्बुलेंस के लिए 108 या इमरजेंसी के लिए 112 डायल करें।',
+  police:'👮 पुलिस: नज़दीकी पुलिस सहायता के लिए 100 या 112 डायल करें।',
+  pharmacy:'💊 मेडिकल: नज़दीकी 24x7 अस्पताल मेडिकल स्टोर पर जाएं या 104 डायल करें।'
+ };
+ $('nearbyResults').textContent=(currentLang==='hi'?msgHi:msgEn)[type];
+}
+
+function findNearby(){
+ const box=$('nearbyGpsBox');
+ if(!navigator.geolocation){box.textContent='Location is not supported by this browser.';return}
+ box.textContent=currentLang==='hi'?'लोकेशन प्राप्त की जा रही है…':'Requesting location permission…';
+ navigator.geolocation.getCurrentPosition(pos=>{
+  box.innerHTML=`<strong>GPS Locked</strong><br>Lat: ${pos.coords.latitude.toFixed(5)} | Lng: ${pos.coords.longitude.toFixed(5)}`;
+  $('nearbyResults').textContent=currentLang==='hi'?'लोकेशन तैयार है। कॉपी करने के लिए Copy GPS दबाएं।':'Location ready. Tap Copy GPS to share coordinates.';
+ },()=>{
+  box.textContent=currentLang==='hi'?'लोकेशन की अनुमति नहीं मिली।':'Location permission was not granted.';
+ },{enableHighAccuracy:true,timeout:12000});
+}
+
+/* Feature 7: Trusted Contacts & Battery-Aware SOS SMS */
+const CONTACT_STORAGE_KEY='lifeguard_trusted_contacts_v1',MAX_CONTACTS=5;
+function renderContacts(){
+ const container=$('contactList');
+ let contacts=[];
+ try{contacts=JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY)||'[]')}catch(e){}
+ container.replaceChildren();
+ for(let i=0;i<MAX_CONTACTS;i++){
+  const c=contacts[i]||{name:'',phone:''},row=document.createElement('div');
+  row.className='contact-row';
+  row.innerHTML=`<label>Trusted Contact ${i+1}</label>
+   <input class="contact-input" placeholder="Contact name" maxlength="50" value="${c.name||''}" data-field="name">
+   <input class="contact-input" type="tel" placeholder="Mobile number with country code" maxlength="16" value="${c.phone||''}" data-field="phone">`;
+  container.append(row);
+ }
+}
+
+function saveContacts(){
+ const rows=document.querySelectorAll('#contactList .contact-row'),list=[];
+ rows.forEach(r=>{
+  const name=r.querySelector('[data-field="name"]').value.trim();
+  const phone=r.querySelector('[data-field="phone"]').value.trim();
+  if(name||phone)list.push({name,phone});
+ });
+ localStorage.setItem(CONTACT_STORAGE_KEY,JSON.stringify(list));
+ $('sosStatus').textContent=(currentLang==='hi'?'✅ सेव किए गए कॉन्टैक्ट्स: ':'✅ Saved contacts: ')+list.length;
+}
+
+async function prepareSOS(){
+ const contacts=JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY)||'[]').filter(c=>c.phone);
+ if(!contacts.length){
+  $('sosStatus').textContent=currentLang==='hi'?'⚠️ कृपया पहले कम से कम एक नंबर सेव करें।':'⚠️ Please save at least one phone number first.';
+  return;
+ }
+ $('sosStatus').textContent=currentLang==='hi'?'⏳ GPS लोकेशन और बैटरी देखी जा रही है...':'⏳ Fetching GPS location & battery status...';
+ let batInfo='';
+ if(navigator.getBattery){
+  try{const b=await navigator.getBattery();batInfo=` | Battery: ${Math.round(b.level*100)}%`}catch(e){}
+ }
+ const sendSMS=(locText)=>{
+  const phones=contacts.map(c=>c.phone).join(',');
+  const msg=encodeURIComponent(`🚨 EMERGENCY SOS! I need urgent help.${locText}${batInfo} - LifeGuard AI`);
+  window.location.href=`sms:${phones}?body=${msg}`;
+ };
+ if(navigator.geolocation){
+  navigator.geolocation.getCurrentPosition(
+   p=>sendSMS(` GPS: ${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`),
+   ()=>sendSMS(' (GPS unavailable)'),
+   {timeout:6000}
+  );
+ }else sendSMS('');
+}
+
+async function pickContacts(){
+ if(!('contacts' in navigator && 'ContactsManager' in window)){
+  alert('Contact picker is available only in supported mobile browsers.');return;
+ }
+ try{
+  const props=await navigator.contacts.select(['name','tel'],{multiple:true});
+  $('phoneContacts').innerHTML=props.map(p=>`<p class="note">👤 <b>${p.name?.[0]||'Contact'}</b>: <a href="tel:${p.tel?.[0]}">${p.tel?.[0]}</a></p>`).join('');
+ }catch(e){}
+}
+
+/* Feature 1: Loud Emergency Siren */
+let audioCtx=null,sirenOsc=null,sirenInt=null;
+function toggleSiren(){
+ if(sirenOsc){stopSiren();return}
+ audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+ sirenOsc=audioCtx.createOscillator();
+ const gain=audioCtx.createGain();
+ sirenOsc.type='sawtooth';
+ sirenOsc.frequency.value=650;
+ gain.gain.value=0.9;
+ sirenOsc.connect(gain);gain.connect(audioCtx.destination);
+ sirenOsc.start();
+ let high=false;
+ sirenInt=setInterval(()=>{if(sirenOsc)sirenOsc.frequency.setValueAtTime(high?650:1150,audioCtx.currentTime);high=!high},400);
+ applyLanguage();
+}
+function stopSiren(){
+ if(sirenInt)clearInterval(sirenInt);
+ if(sirenOsc){try{sirenOsc.stop();sirenOsc.disconnect()}catch(e){}sirenOsc=null}
+ $('urgentBar').classList.remove('show');
+ applyLanguage();
+}
+
+/* Feature 2: SOS Flashlight Strobe */
+function startStrobe(){$('strobeOverlay').classList.add('active')}
+function stopStrobe(){$('strobeOverlay').classList.remove('active')}
+
+/* Feature 3: Offline Medical ID Card */
+function openMedicalID(){
+ const d=JSON.parse(localStorage.getItem('lifeguard_med_id')||'{}');
+ $('dialogTitle').textContent=currentLang==='hi'?'🪪 इमरजेंसी मेडिकल ID कार्ड':'🪪 Emergency Medical ID Card';
+ $('dialogBody').innerHTML=`
+  <p class="note">${currentLang==='hi'?'यह जानकारी आपके फोन में ऑफलाइन सेव रहती है:':'Saved locally on this device for emergency responders:'}</p>
+  <input class="contact-input" id="medName" placeholder="Full Name / पूरा नाम" value="${d.name||''}">
+  <input class="contact-input" id="medBlood" placeholder="Blood Group / ब्लड ग्रुप (e.g. O+, B+)" value="${d.blood||''}">
+  <input class="contact-input" id="medAllergy" placeholder="Allergies / एलर्जी" value="${d.allergy||''}">
+  <input class="contact-input" id="medCond" placeholder="Medical Conditions / दवाइयां" value="${d.cond||''}">
+  <button class="btn" onclick="saveMedicalID()" style="width:100%;margin-top:8px">💾 Save Medical ID</button>
+  <p class="note" id="medStatus"></p>`;
+ $('infoDialog').classList.add('open');
+}
+function saveMedicalID(){
+ const d={name:$('medName').value,blood:$('medBlood').value,allergy:$('medAllergy').value,cond:$('medCond').value};
+ localStorage.setItem('lifeguard_med_id',JSON.stringify(d));
+ $('medStatus').textContent=currentLang==='hi'?'✅ मेडिकल ID सेव हो गया।':'✅ Medical ID saved securely.';
+}
+
+/* Feature 4: Fake Incoming Call */
+let fakeCallTimer=null;
+function triggerFakeCall(){
+ $('fakeCallOverlay').classList.add('active');
+ $('fakeCallStatus').textContent=currentLang==='hi'?'इनकमिंग कॉल...':'Incoming Call...';
+ if(navigator.vibrate)navigator.vibrate([400,200,400,200,400]);
+}
+function acceptFakeCall(){
+ let sec=0;
+ $('fakeCallStatus').textContent='00:00';
+ fakeCallTimer=setInterval(()=>{sec++;$('fakeCallStatus').textContent='00:'+String(sec).padStart(2,'0')},1000);
+}
+function endFakeCall(){
+ clearInterval(fakeCallTimer);
+ $('fakeCallOverlay').classList.remove('active');
+}
+
+/* Feature 5: Copy / Share Live GPS */
+function shareLiveLocation(){
+ if(!navigator.geolocation){alert('GPS not supported');return}
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const text=`Emergency GPS Location: Lat ${pos.coords.latitude.toFixed(5)}, Lng ${pos.coords.longitude.toFixed(5)}`;
+  if(navigator.share){navigator.share({title:'My Live Location',text})}
+  else{navigator.clipboard?.writeText(text);alert(text)}
+ },()=>alert(currentLang==='hi'?'कृपया लोकेशन की अनुमति दें।':'Please allow location permission.'));
+}
+
+/* Feature 6: Offline First-Aid AI */
+const firstAidDB={
+ cpr:'🫀 CPR Steps:
+1. Call 112 immediately.
+2. Place hands in center of chest.
+3. Push hard & fast (100-120/min, 2 inches deep).
+4. Continue until help arrives.',
+ burn:'🔥 Burn First-Aid:
+1. Cool burn under cool running water for 10-20 mins.
+2. Do NOT apply ice, butter, or toothpaste.
+3. Cover loosely with clean cloth.',
+ snake:'🐍 Snakebite First-Aid:
+1. Keep person calm and still.
+2. Keep bitten limb below heart level.
+3. Do NOT cut, suck venom, or tie tight tourniquet.
+4. Rush to nearest hospital with anti-venom.',
+ bleed:'🩸 Severe Bleeding:
+1. Apply firm, direct pressure with clean cloth.
+2. Do not remove soaked cloth—add more on top.
+3. Elevate injured area if possible.',
+ choke:'😮 Choking:
+1. Give 5 firm back blows between shoulder blades.
+2. Give 5 quick upward abdominal thrusts above navel.
+3. Repeat until object comes out.'
+};
+let lastAIReply='';
+function handleChatSubmit(e){
+ e.preventDefault();
+ const input=$('chatInput'),text=input.value.trim();
+ if(!text)return;
+ appendMsg(text,'user');
+ input.value='';
+ const q=text.toLowerCase();
+ let reply=currentLang==='hi'
+  ?'तत्काल सहायता के लिए 112 पर कॉल करें। आप CPR, Burn, Snakebite, Bleeding या Choking के बारे में पूछ सकते हैं।'
+  :'For immediate emergencies call 112. Ask about: CPR, Burns, Snakebite, Bleeding, or Choking.';
+ for(const k in firstAidDB){if(q.includes(k)){reply=firstAidDB[k];break}}
+ setTimeout(()=>{appendMsg(reply,'ai');lastAIReply=reply},200);
+}
+function appendMsg(txt,role){
+ const div=document.createElement('div');
+ div.className='chat-message '+role;
+ div.textContent=txt;
+ $('chatMessages').append(div);
+ $('chatMessages').scrollTop=$('chatMessages').scrollHeight;
+}
+function startVoiceInput(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('chatStatus').textContent='Voice input not supported.';return}
+ const r=new SR();r.lang=currentLang==='hi'?'hi-IN':'en-IN';
+ $('chatStatus').textContent='🎙️ Listening...';
+ r.onresult=e=>{$('chatInput').value=e.results[0][0].transcript;$('chatStatus').textContent='';$('chatForm').requestSubmit()};
+ r.start();
+}
+function speakLastReply(){
+ if(!lastAIReply||!('speechSynthesis' in window))return;
+ window.speechSynthesis.cancel();
+ window.speechSynthesis.speak(new SpeechSynthesisUtterance(lastAIReply));
+}
+function stopSpeaking(){window.speechSynthesis?.cancel()}
+function clearChat(){$('chatMessages').innerHTML=`<div class="chat-message ai">${i18n[currentLang].aiWelcome}</div>`}
+
+/* Docked Bell Live Alerts */
+const sampleAlerts=[
+ {cat:'weather',urgent:true,title:'Heavy Rain & Thunderstorm Advisory',desc:'Exercise caution in low-lying areas and avoid waterlogged roads.'},
+ {cat:'ndma',urgent:false,title:'Heat & Hydration Safety',desc:'Stay hydrated and avoid direct sun between 12 PM - 3 PM.'},
+ {cat:'quake',urgent:false,title:'Seismic Safety Reminder',desc:'Keep an emergency go-bag ready with torch, water, and medicines.'}
+];
+function toggleBellModal(force){
+ const el=$('bellOverlay');
+ const open=typeof force==='boolean'?force:!el.classList.contains('open');
+ el.classList.toggle('open',open);
+ if(open)refreshLiveAlerts();
+}
+function detectAlertGPS(){
+ $('spotLabel').textContent='Locating...';
+ navigator.geolocation?.getCurrentPosition(
+  p=>{$('spotLabel').textContent=`${p.coords.latitude.toFixed(2)}°N, ${p.coords.longitude.toFixed(2)}°E`;refreshLiveAlerts()},
+  ()=>{$('spotLabel').textContent='India (Default)'}
+ );
+}
+function refreshLiveAlerts(){filterAlerts('all')}
+function filterAlerts(cat,btn){
+ if(btn){document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));btn.classList.add('active')}
+ const list=cat==='all'?sampleAlerts:sampleAlerts.filter(a=>a.cat===cat);
+ $('bellCount').textContent=sampleAlerts.length;
+ const hasUrgent=list.some(a=>a.urgent);
+ $('urgentBar').classList.toggle('show',hasUrgent);
+ $('bellBtn').classList.toggle('urgent',hasUrgent);
+ $('liveAlertList').innerHTML=list.map(a=>`
+  <div class="alert-item ${a.urgent?'urgent':''}">
+   <div class="alert-item-top"><span>${a.title}</span><span class="alert-tag">${a.cat.toUpperCase()}</span></div>
+   <div>${a.desc}</div>
+  </div>`).join('');
+}
+
+renderContacts();
+applyLanguage();
+$('bellCount').textContent=sampleAlerts.length;
+</script>
+</body>
+</html>
