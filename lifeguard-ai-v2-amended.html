@@ -459,5 +459,276 @@ try{
 }catch(err){const b=document.getElementById('boot');if(b)b.innerHTML='<strong>LifeGuard AI could not load</strong><p>'+String(err.message||err)+'</p><p>Please check your internet connection and reload.</p>';}
 })();
 </script>
+ <style>
+.lg-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0;padding:12px 15px;border:1px solid #d7e1ec;border-radius:18px;background:#fff}
+.lg-news-box{max-height:220px;overflow-y:auto;border:1px solid #d7e1ec;border-radius:13px;padding:10px;background:#f3f8fc}
+.lg-news-item{padding:8px 4px;border-bottom:1px solid #d7e1ec;font-size:.88rem}
+.lg-news-item:last-child{border-bottom:0}
+.lg-news-item a{font-weight:800;color:#287fc0;display:block}
+.lg-video-wrap{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:15px;background:#000;margin-top:10px}
+.lg-video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.lg-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lg-field{width:100%;min-height:44px;padding:10px;border:1px solid #9dc8e5;border-radius:11px;background:#fff;color:#061746;font:inherit}
+.lg-qr-card{display:none;margin-top:12px;padding:14px;border:2px dashed #287fc0;border-radius:15px;background:#f3f8fc;text-align:center}
+.lg-fa-box{display:none;margin-top:10px;padding:12px;border-radius:13px;background:#f3f8fc;border:1px solid #c9ddeb;font-size:.9rem;line-height:1.5}
+.lg-call-screen{display:none;position:fixed;inset:0;z-index:9999;background:linear-gradient(180deg,#0f172a,#020617);color:#fff;flex-direction:column;justify-content:space-between;align-items:center;padding:60px 20px}
+.goog-te-banner-frame.skiptranslate{display:none!important}
+body{top:0!important}
+#google_translate_element select{padding:8px;border-radius:10px;border:1px solid #9dc8e5;background:#fff;color:#061746;font-weight:700;width:100%}
+body.lg-dark{background:#090d16!important;color:#f8fafc!important}
+body.lg-dark .panel,body.lg-dark .lg-bar,body.lg-dark .bottom{background:#111827!important;color:#f8fafc!important;border-color:#1f2937!important}
+body.lg-dark .lg-news-box,body.lg-dark .lg-fa-box,body.lg-dark .chat-messages,body.lg-dark .service-item{background:#0f172a!important;color:#f8fafc!important;border-color:#1f2937!important}
+body.lg-dark h1,body.lg-dark h2,body.lg-dark h3,body.lg-dark .tagline,body.lg-dark .note{color:#e2e8f0!important}
+@media(max-width:420px){.lg-grid-2{grid-template-columns:1fr}}
+</style>
+
+<div class="lg-call-screen" id="lgCallOverlay">
+ <div style="text-align:center">
+  <p style="color:#93c5fd">Incoming Voice Call…</p>
+  <h1 style="font-size:2rem;margin:10px 0">Home / Emergency 📞</h1>
+  <p id="lgCallTimer" style="color:#4ade80;font-size:1.1rem">Ringing…</p>
+ </div>
+ <div style="display:flex;gap:45px;margin-bottom:40px">
+  <button type="button" id="lgAcceptCall" style="width:72px;height:72px;border-radius:50%;border:0;background:#22c55e;color:#fff;font-weight:800">Accept</button>
+  <button type="button" id="lgDeclineCall" style="width:72px;height:72px;border-radius:50%;border:0;background:#ef4444;color:#fff;font-weight:800">Decline</button>
+ </div>
+</div>
+
+<script>
+function googleTranslateElementInit(){
+ new google.translate.TranslateElement({
+  pageLanguage:'en',
+  includedLanguages:'hi,mr,en,gu,ta,te,bn,kn,ml,pa,or,as,ur',
+  autoDisplay:false
+ },'google_translate_element');
+}
+
+(function(){
+ const wrap=document.querySelector('.wrap');
+ const header=document.querySelector('.wrap header');
+ if(!wrap||!header) return;
+
+ const darkBtn=document.createElement('button');
+ darkBtn.className='btn';darkBtn.type='button';darkBtn.title='Dark Mode';darkBtn.textContent='🌓';
+ darkBtn.style.padding='8px 12px';
+ if(localStorage.getItem('lg_dark')==='1') document.body.classList.add('lg-dark');
+ darkBtn.onclick=()=>{
+  const on=document.body.classList.toggle('lg-dark');
+  localStorage.setItem('lg_dark',on?'1':'0');
+ };
+ header.appendChild(darkBtn);
+
+ const langBar=document.createElement('div');
+ langBar.className='lg-bar';
+ langBar.innerHTML='<span style="font-weight:800;font-size:.9rem">🇮🇳 Indian Languages:</span><div id="google_translate_element" style="min-width:170px;flex:1"></div>';
+ header.insertAdjacentElement('afterend',langBar);
+
+ const suite=document.createElement('div');
+ suite.innerHTML=`
+ <section class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px">
+   <h2 class="section-title" style="margin:0">📰 Live Disaster &amp; Weather News</h2>
+   <button type="button" class="btn" id="lgNewsRefresh" style="min-height:38px;padding:6px 12px;font-size:.82rem">🔄 Refresh</button>
+  </div>
+  <div class="lg-news-box" id="lgNewsBox"><p class="note">Loading live India disaster &amp; weather updates…</p></div>
+ </section>
+
+ <section class="panel">
+  <h2 class="section-title">🎥 Emergency &amp; First-Aid Videos</h2>
+  <div class="lg-grid-2" style="margin-bottom:8px">
+   <button type="button" class="btn" data-yt="cosVBV96E2g">❤️ CPR Guide</button>
+   <button type="button" class="btn" data-yt="BLEPakj1YTY">🌍 Earthquake</button>
+   <button type="button" class="btn" data-yt="43M5mZuzHF8">🌊 Flood Safety</button>
+   <button type="button" class="btn" data-yt="cnn-5703-4c">🔥 Fire Safety</button>
+  </div>
+  <div class="lg-video-wrap"><iframe id="lgYtFrame" src="https://youtube.com" title="Safety Video" loading="lazy" allowfullscreen></iframe></div>
+ </section>
+
+ <section class="panel">
+  <h2 class="section-title">🩺 Digital Medical ID Card (QR)</h2>
+  <div class="lg-grid-2">
+   <input type="text" class="lg-field" id="lgMName" placeholder="Full Name">
+   <input type="text" class="lg-field" id="lgMBlood" placeholder="Blood Group (O+, B+)">
+   <input type="text" class="lg-field" id="lgMAllergy" placeholder="Allergies / Medical Condition">
+   <input type="tel" class="lg-field" id="lgMIce" placeholder="Emergency Contact No.">
+  </div>
+  <button type="button" class="btn" id="lgSaveMed" style="width:100%;margin-top:10px">💾 Save ID &amp; Generate QR Code</button>
+  <div class="lg-qr-card" id="lgQrBox">
+   <p style="margin:0 0 8px;font-weight:900;font-size:.88rem">🚨 EMERGENCY MEDICAL QR</p>
+   <img id="lgQrImg" src="" alt="Medical QR" style="width:140px;height:140px;border-radius:10px;border:1px solid #9dc8e5">
+   <p id="lgQrInfo" style="margin:8px 0 0;font-weight:800;font-size:.85rem"></p>
+  </div>
+ </section>
+
+ <section class="panel">
+  <h2 class="section-title">🩹 Offline Voice First-Aid Guide</h2>
+  <div class="lg-grid-2">
+   <button type="button" class="btn" data-fa="cpr">❤️ CPR Steps</button>
+   <button type="button" class="btn" data-fa="snake">🐍 Snake Bite</button>
+   <button type="button" class="btn" data-fa="burn">🔥 Burns</button>
+   <button type="button" class="btn" data-fa="bleed">🩸 Heavy Bleeding</button>
+  </div>
+  <div class="lg-fa-box" id="lgFaBox">
+   <strong id="lgFaTitle" style="display:block;margin-bottom:6px;color:#287fc0"></strong>
+   <div id="lgFaText"></div>
+   <div class="lg-grid-2" style="margin-top:10px">
+    <button type="button" class="btn" id="lgFaSpeak">🔊 Listen (Voice)</button>
+    <button type="button" class="btn" id="lgFaStop">⏹ Stop Voice</button>
+   </div>
+  </div>
+ </section>
+
+ <section class="panel">
+  <h2 class="section-title">🛡️ Tactical Safety &amp; Evidence</h2>
+  <div class="lg-grid-2">
+   <button type="button" class="btn" id="lgFakeCallBtn">📞 Fake Escape Call (3s)</button>
+   <button type="button" class="btn" id="lgRecBtn">🎙️ Record Audio Evidence</button>
+  </div>
+  <p class="note" id="lgTacMsg" style="font-weight:800"></p>
+  <audio id="lgAudioPlayer" controls style="display:none;width:100%;margin-top:8px"></audio>
+ </section>
+ `;
+ const about=document.getElementById('about');
+ if(about) wrap.insertBefore(suite,about); else wrap.appendChild(suite);
+
+ async function fetchNews(){
+  const box=document.getElementById('lgNewsBox');
+  box.innerHTML='<p class="note">Fetching latest India disaster &amp; weather alerts…</p>';
+  try{
+   const rss='https://google.com';
+   const r=await fetch('https://rss2json.com);
+   const d=await r.json();
+   if(!d.items||!d.items.length) throw new Error();
+   box.innerHTML=d.items.slice(0,8).map(i=>`<div class="lg-news-item"><a href="${i.link}" target="_blank" rel="noopener">${i.title}</a><small class="note">${new Date(i.pubDate).toLocaleString('en-IN')}</small></div>`).join('');
+  }catch(_){
+   box.innerHTML='<p class="note">Unable to load live feed right now. Check official <a href="https://ndma.gov.in" target="_blank" style="text-decoration:underline">NDMA SACHET Portal</a> or <a href="https://imd.gov.in" target="_blank" style="text-decoration:underline">IMD Weather</a>.</p>';
+  }
+ }
+ document.getElementById('lgNewsRefresh').onclick=fetchNews;
+ fetchNews();
+
+ document.querySelectorAll('[data-yt]').forEach(b=>{
+  b.onclick=()=>{document.getElementById('lgYtFrame').src='https://youtube.com;};
+ });
+
+ function showMedQR(data){
+  if(!data||!data.name) return;
+  const txt=`EMERGENCY MEDICAL ID | Name: ${data.name} | Blood: ${data.blood||'N/A'} | Allergy: ${data.allergy||'None'} | ICE: ${data.ice||'112'}`;
+  document.getElementById('lgQrImg').src='https://qrserver.com;
+  document.getElementById('lgQrInfo').textContent=`${data.name} (${data.blood||'N/A'}) · Emergency: ${data.ice||'112'}`;
+  document.getElementById('lgQrBox').style.display='block';
+ }
+ try{
+  const saved=JSON.parse(localStorage.getItem('lg_med_id')||'null');
+  if(saved){
+   document.getElementById('lgMName').value=saved.name||'';
+   document.getElementById('lgMBlood').value=saved.blood||'';
+   document.getElementById('lgMAllergy').value=saved.allergy||'';
+   document.getElementById('lgMIce').value=saved.ice||'';
+   showMedQR(saved);
+  }
+ }catch(_){}
+ document.getElementById('lgSaveMed').onclick=()=>{
+  const data={
+Use code with caution.
+name:document.getElementById('lgMName').value.trim(),
+blood:document.getElementById('lgMBlood').value.trim(),
+allergy:document.getElementById('lgMAllergy').value.trim(),
+ice:document.getElementById('lgMIce').value.trim()
+};
+if(!data.name){alert('Please enter your Full Name first.');return;}
+localStorage.setItem('lg_med_id',JSON.stringify(data));
+showMedQR(data);
+};
+const faGuides={
+cpr:{t:'❤️ CPR (Cardiopulmonary Resuscitation)',s:'1. Call 112 immediately. 2. Place the person flat on their back on a firm surface. 3. Place the heel of one hand in the center of the chest and your other hand on top. 4. Push hard and fast at 100 to 120 compressions per minute, about 2 inches deep, until help arrives.'},
+snake:{t:'🐍 Snake Bite First-Aid',s:'1. Keep the victim calm and completely still so venom spreads slowly. 2. Keep the bitten limb below heart level. 3. Remove tight rings or watches. 4. Do NOT cut the wound, suck venom, or apply ice. 5. Rush to the nearest hospital immediately.'},
+burn:{t:'🔥 Burn Injury First-Aid',s:'1. Cool the burn under cool running water for 10 to 20 minutes. 2. Do NOT apply ice, butter, toothpaste, or oil. 3. Cover loosely with a clean, non-fluffy cloth. 4. Seek medical help for severe or large burns.'},
+bleed:{t:'🩸 Heavy Bleeding Control',s:'1. Apply firm, direct pressure on the wound using a clean cloth or bandage. 2. Do not remove the cloth if blood soaks through; add another cloth on top. 3. Keep the injured area raised if possible and call 112.'}
+};
+let currentFaSpeech='';
+document.querySelectorAll('[data-fa]').forEach(b=>{
+b.onclick=()=>{
+const g=faGuides[b.dataset.fa];
+document.getElementById('lgFaTitle').textContent=g.t;
+document.getElementById('lgFaText').textContent=g.s;
+document.getElementById('lgFaBox').style.display='block';
+currentFaSpeech=g.t+'. '+g.s;
+};
+});
+document.getElementById('lgFaSpeak').onclick=()=>{
+if('speechSynthesis' in window && currentFaSpeech){
+window.speechSynthesis.cancel();
+const u=new SpeechSynthesisUtterance(currentFaSpeech);u.lang='en-IN';
+window.speechSynthesis.speak(u);
+}
+};
+document.getElementById('lgFaStop').onclick=()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();};
+let callTimerInt=null,ringCtx=null;
+function stopFakeCall(){
+document.getElementById('lgCallOverlay').style.display='none';
+if(callTimerInt) clearInterval(callTimerInt);
+if(ringCtx){try{ringCtx.close();}catch(){}}
+}
+document.getElementById('lgFakeCallBtn').onclick=()=>{
+const msg=document.getElementById('lgTacMsg');
+msg.textContent='Fake call scheduled in 3 seconds…';
+setTimeout(()=>{
+msg.textContent='';
+document.getElementById('lgCallTimer').textContent='Ringing…';
+document.getElementById('lgCallOverlay').style.display='flex';
+try{
+ringCtx=new (window.AudioContext||window.webkitAudioContext)();
+const osc=ringCtx.createOscillator();osc.type='sine';osc.frequency.value=440;
+osc.connect(ringCtx.destination);osc.start();
+setTimeout(()=>{try{osc.stop();}catch(){}},2500);
+}catch(){}
+},3000);
+};
+document.getElementById('lgAcceptCall').onclick=()=>{
+if(ringCtx){try{ringCtx.close();}catch(){}}
+let sec=0;
+document.getElementById('lgCallTimer').textContent='00:00';
+callTimerInt=setInterval(()=>{
+sec++;
+const m=String(Math.floor(sec/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0');
+document.getElementById('lgCallTimer').textContent=m+':'+s;
+},1000);
+};
+document.getElementById('lgDeclineCall').onclick=stopFakeCall;
+let mediaRec=null,audioChunks=[];
+const recBtn=document.getElementById('lgRecBtn');
+recBtn.onclick=async()=>{
+const msg=document.getElementById('lgTacMsg');
+if(mediaRec && mediaRec.state==='recording'){
+mediaRec.stop();
+recBtn.textContent='🎙️ Record Audio Evidence';
+msg.textContent='Recording saved below.';
+return;
+}
+try{
+const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+audioChunks=[];
+mediaRec=new MediaRecorder(stream);
+mediaRec.ondataavailable=e=>{if(e.data.size>0)audioChunks.push(e.data);};
+mediaRec.onstop=()=>{
+const blob=new Blob(audioChunks,{type:'audio/webm'});
+const url=URL.createObjectURL(blob);
+const player=document.getElementById('lgAudioPlayer');
+player.src=url;player.style.display='block';
+stream.getTracks().forEach(t=>t.stop());
+};
+mediaRec.start();
+recBtn.textContent='⏹ Stop Recording';
+msg.textContent='🔴 Recording audio evidence… Tap again to stop.';
+}catch(_){
+msg.textContent='Microphone permission denied or unavailable.';
+}
+};
+const gt=document.createElement('script');
+gt.src='google.com';
+document.body.appendChild(gt);
+})();
+ 
 </body>
 </html>
